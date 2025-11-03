@@ -1,4 +1,4 @@
-namespace pharma_identity_service;
+namespace Pharma.Identity.API;
 
 public class WeatherForecast
 {

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace pharma_identity_service.Controllers;
+namespace Pharma.Identity.API.Controllers;
 
 [ApiController]
 [Route("[controller]")]
