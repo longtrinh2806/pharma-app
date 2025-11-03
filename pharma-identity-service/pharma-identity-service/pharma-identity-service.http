@@ -1,0 +1,6 @@
+@pharma_identity_service_HostAddress = http://localhost:5011
+
+GET {{pharma_identity_service_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
