@@ -1,7 +1,5 @@
-version: '3.8'
-
 services:
-  pharma-identity-api:
+  pharma-identity-service:
     build:
       context: .
       dockerfile: Pharma.Identity.API/Dockerfile
@@ -9,11 +7,9 @@ services:
     ports:
       - "8080:8080"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8080
-      - ASPNETCORE_HTTPS_PORT=
       - ASPNETCORE_HTTP_PORTS=8080
-      - DOTNET_RUNNING_IN_CONTAINER=true
     networks:
       - pharma-network
     healthcheck:
@@ -22,7 +18,6 @@ services:
       timeout: 10s
       retries: 3
       start_period: 30s
-    restart: unless-stopped
 
 networks:
   pharma-network:
