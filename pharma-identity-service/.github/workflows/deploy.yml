@@ -21,7 +21,7 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           source: "."
-          target: "/home/ubuntu/pharma-app/pharma-identity-service"
+          target: "/home/ubuntu/pharma-app/"
           overwrite: true
       
       - name: Deploy on EC2
