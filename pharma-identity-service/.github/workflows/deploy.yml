@@ -33,6 +33,9 @@ jobs:
           script_stop: true
           script: |
             set -e
+            
+            export PATH=$PATH:/usr/libexec/docker/cli-plugins
+            
             cd /home/ubuntu/pharma-app/pharma-identity-service
             
             echo "🧹 Stopping previous containers..."
