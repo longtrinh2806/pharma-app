@@ -23,8 +23,6 @@ jobs:
           script_stop: true
           script: |
             set -e
-            
-            export PATH=$PATH:/usr/libexec/docker/cli-plugins
 
             echo "📂 Navigating to project folder..."
             cd /home/ubuntu/pharma-app/pharma-identity-service
