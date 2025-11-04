@@ -66,6 +66,6 @@ jobs:
             sudo docker ps
             
             echo "🌐 Checking API health endpoint..."
-            curl -f http://localhost/api/health || (echo "❌ Health check failed!" && exit 1)
+            curl -f http://localhost:8080/api/health || (echo "❌ Health check failed!" && exit 1)
             
             echo "✅ Deployment verified successfully!"
