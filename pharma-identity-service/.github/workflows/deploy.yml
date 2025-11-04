@@ -32,6 +32,9 @@ jobs:
             git reset --hard origin/develop
 
             echo "🧹 Stopping previous containers..."
+            
+            cd pharma-identity-service
+            
             sudo docker-compose down || true
 
             echo "🛠️ Building new Docker images..."
