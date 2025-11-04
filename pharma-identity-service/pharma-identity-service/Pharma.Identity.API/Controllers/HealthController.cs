@@ -19,6 +19,7 @@ public class HealthController(ILogger<HealthController> logger) : ControllerBase
             Version = "1.0.0",
             Environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "Production"
         };
+        
 
         return Ok(response);
     }
