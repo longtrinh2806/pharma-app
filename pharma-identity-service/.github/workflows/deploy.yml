@@ -1,0 +1,72 @@
+name: 🚀 Deploy to EC2 with Local Docker Compose
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [develop] # deploy khi PR được merge vào develop
+
+jobs:
+  deploy:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy project files to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "."
+          target: "/home/ubuntu/pharma-app/pharma-identity-service"
+          overwrite: true
+      
+      - name: Deploy on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -e
+            cd /home/ubuntu/pharma-app/pharma-identity-service
+            
+            echo "🧹 Stopping previous containers..."
+            sudo docker compose down || true
+            
+            echo "🛠️ Building new Docker images..."
+            sudo docker compose -f docker-compose.yml build --no-cache
+            
+            echo "🚀 Starting new containers..."
+            sudo docker compose -f docker-compose.yml up -d
+            
+            echo "🧽 Cleaning up old images..."
+            sudo docker system prune -af
+            
+            echo "✅ Deployment complete!"
+      
+      # ----------------------------------------
+      # 4️⃣ Verify deployment health
+      # ----------------------------------------
+      - name: Verify deployment
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script_stop: true
+          script: |
+            echo "⏳ Waiting for services to start..."
+            sleep 15
+            
+            echo "🔍 Checking running containers..."
+            sudo docker ps
+            
+            echo "🌐 Checking API health endpoint..."
+            curl -f http://localhost/api/health || (echo "❌ Health check failed!" && exit 1)
+            
+            echo "✅ Deployment verified successfully!"
