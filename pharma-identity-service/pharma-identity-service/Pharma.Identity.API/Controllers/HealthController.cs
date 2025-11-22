@@ -22,34 +22,4 @@ public class HealthController(ILogger<HealthController> logger) : ControllerBase
         
         return Ok(response);
     }
-
-    [HttpGet("ready")]
-    public IActionResult Ready()
-    {
-        logger.LogInformation("Readiness check endpoint called");
-        
-        var response = new
-        {
-            Status = "Ready",
-            Timestamp = DateTime.UtcNow,
-            Service = "Pharma Identity Service"
-        };
-
-        return Ok(response);
-    }
-
-    [HttpGet("live")]
-    public IActionResult Live()
-    {
-        logger.LogInformation("Liveness check endpoint called");
-        
-        var response = new
-        {
-            Status = "Live",
-            Timestamp = DateTime.UtcNow,
-            Service = "Pharma Identity Service"
-        };
-
-        return Ok(response);
-    }
 }
