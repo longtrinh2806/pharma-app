@@ -1,10 +1,15 @@
+using Pharma.Identity.Domain.Abstractions;
+
 namespace Pharma.Identity.Domain.Entities;
 
-public class User
+public class User : AuditableEntity
 {
-    public Guid UserId { get; set; }
-    public string Email { get; set; } = null!;
-    public string FirstName { get; set; } = null!;
-    public string LastName { get; set; } = null!;
-    public DateTime CreatedAt { get; set; }
+    public required Ulid UserId { get; set; }
+    public required string Email { get; set; }
+
+    public required string Password { get; set; }
+
+    public string? FirstName { get; set; }
+
+    public string? LastName { get; set; }
 }

@@ -18,7 +18,8 @@ public static class Login
 public class LoginResponse
 {
     public bool IsSuccess { get; set; }
-    public string Token { get; set; } = string.Empty;
-    public string Message { get; set; } = string.Empty;
-    public DateTime ExpiresAt { get; set; }
+
+    public string RefreshToken { get; set; } = string.Empty;
+
+    public string AccessToken { get; set; } = string.Empty;
 }

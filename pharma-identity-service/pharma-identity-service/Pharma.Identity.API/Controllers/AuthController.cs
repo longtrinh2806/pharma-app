@@ -12,12 +12,12 @@ public class AuthController(IMediator mediator) : Controller
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        var command = new Login.Command(request.Email, request.Password);
-        
-        var result = await mediator.Send(command);
+        var result = await mediator.Send(new Login.Command(request.Email, request.Password));
 
         if (!result.IsSuccess)
+        {
             return Unauthorized(result);
+        }
 
         return Ok(result);
     }

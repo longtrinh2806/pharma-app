@@ -9,9 +9,16 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("Users", Constants.IdentityDatabaseSchema);
-        
+
         builder.HasKey(u => u.UserId);
-        
+
+        builder.Property(u => u.UserId)
+            .HasConversion(
+                convertToProviderExpression: userId => userId.ToString(),
+                convertFromProviderExpression: userId => Ulid.Parse(userId)
+            )
+            .HasMaxLength(26);
+
         builder.Property(u => u.Email)
             .IsRequired()
             .HasMaxLength(256);
