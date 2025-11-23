@@ -65,9 +65,9 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnName("updated_by");
 
                     b.HasKey("UserId")
-                        .HasName("pk_users");
+                        .HasName("pk_user");
 
-                    b.ToTable("Users", "pharma_identity");
+                    b.ToTable("user", "pharma_identity");
                 });
 #pragma warning restore 612, 618
         }

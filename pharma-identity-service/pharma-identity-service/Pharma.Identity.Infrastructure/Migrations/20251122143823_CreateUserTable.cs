@@ -15,7 +15,7 @@ namespace Pharma.Identity.Infrastructure.Migrations
                 name: "pharma_identity");
 
             migrationBuilder.CreateTable(
-                name: "Users",
+                name: "user",
                 schema: "pharma_identity",
                 columns: table => new
                 {
@@ -31,7 +31,7 @@ namespace Pharma.Identity.Infrastructure.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("pk_users", x => x.user_id);
+                    table.PrimaryKey("pk_user", x => x.user_id);
                 });
         }
 
@@ -39,7 +39,7 @@ namespace Pharma.Identity.Infrastructure.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Users",
+                name: "user",
                 schema: "pharma_identity");
         }
     }

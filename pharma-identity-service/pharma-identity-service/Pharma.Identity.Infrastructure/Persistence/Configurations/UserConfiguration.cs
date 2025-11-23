@@ -8,7 +8,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.ToTable("Users", Constants.IdentityDatabaseSchema);
+        builder.ToTable("user", Constants.IdentityDatabaseSchema);
 
         builder.HasKey(u => u.UserId);
 

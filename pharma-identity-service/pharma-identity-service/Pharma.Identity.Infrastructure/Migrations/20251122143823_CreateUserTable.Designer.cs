@@ -12,7 +12,7 @@ using Pharma.Identity.Infrastructure.Persistence;
 namespace Pharma.Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251122124635_CreateUserTable")]
+    [Migration("20251122143823_CreateUserTable")]
     partial class CreateUserTable
     {
         /// <inheritdoc />
@@ -68,9 +68,9 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnName("updated_by");
 
                     b.HasKey("UserId")
-                        .HasName("pk_users");
+                        .HasName("pk_user");
 
-                    b.ToTable("Users", "pharma_identity");
+                    b.ToTable("user", "pharma_identity");
                 });
 #pragma warning restore 612, 618
         }
