@@ -23,11 +23,11 @@ public interface IGenericRepository<TEntity> where TEntity : class
 
     Task AddRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);
 
-    void Update(TEntity entity);
+    Task Update(TEntity entity);
 
-    void UpdateRange(IEnumerable<TEntity> entities);
+    Task UpdateRange(IEnumerable<TEntity> entities);
 
-    void Delete(TEntity entity);
+    Task Delete(TEntity entity);
 
-    void DeleteRange(IEnumerable<TEntity> entities);
+    Task DeleteRange(IEnumerable<TEntity> entities);
 }

@@ -77,7 +77,24 @@ public class ReadOnlyRepository<TEntity>(ReadOnlyDbContext dbContext)
 
         return query.Select(selector).ToListAsync(cancellationToken);
     }
-    
+
+    public Task<TEntity?> GetFirstOrDefaultAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null,
+        Expression<Func<TEntity, TEntity>>? selector = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var query = ApplyQueryOptions(DbSet, predicate, include);
+
+        if (selector != null)
+        {
+            query = query.Select(selector);
+        }
+
+        return query.FirstOrDefaultAsync(cancellationToken);
+    }
+
     public IQueryable<TEntity> GetQueryable(Expression<Func<TEntity, bool>> predicate)
     {
         return DbSet.Where(predicate);

@@ -24,7 +24,7 @@ public class UnitOfWork(ApplicationDbContext dbContext) : IUnitOfWork
         }
 
         var repositoryType = typeof(GenericRepository<>).MakeGenericType(type);
-        var repositoryInstance = Activator.CreateInstance(repositoryType, dbContext);
+        var repositoryInstance = Activator.CreateInstance(repositoryType, this);
 
         value = repositoryInstance!;
 
@@ -50,6 +50,8 @@ public class UnitOfWork(ApplicationDbContext dbContext) : IUnitOfWork
 
     public async Task CommitAsync(CancellationToken cancellationToken = default)
     {
+        await dbContext.SaveChangesAsync(cancellationToken);
+        
         if (_currentTransaction != null)
         {
             await _currentTransaction.CommitAsync(cancellationToken);

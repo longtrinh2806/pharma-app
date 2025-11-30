@@ -86,6 +86,7 @@ public static class DependencyInjection
 
         services.AddDbContext<ReadOnlyDbContext>(options => options.UseNpgsql(readonlyConnectionString));
 
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlyRepository<>));
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<AuditableEntityInterceptor>();

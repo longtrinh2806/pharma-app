@@ -9,15 +9,27 @@ namespace Pharma.Identity.Application.Features.Authentication.Commands.Register;
 public class RegisterCommandHandler(
     IMediator mediator,
     IPasswordHasher passwordHasher,
+    ICachingService cachingService,
     IGenericRepository<User> userRepository
 ) : IRequestHandler<RegisterCommand, OperationResult>
 {
     public async Task<OperationResult> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
-        var existingUser = await userRepository.GetFirstOrDefaultAsync(
-            user => user.Email == request.Email,
-            cancellationToken: cancellationToken
-        );
+        User? existingUser;
+        
+        var cachedUserKey = Constant.CacheKeys.PendingUser(request.Email);
+        var cachedUser = await cachingService.GetAsync<User>(cachedUserKey, cancellationToken);
+        if (cachedUser is not null)
+        {
+            existingUser = cachedUser;
+        }
+        else
+        {
+            existingUser = await userRepository.GetFirstOrDefaultAsync(
+                user => user.Email == request.Email,
+                cancellationToken: cancellationToken
+            );
+        }
 
         if (existingUser is not null)
         {

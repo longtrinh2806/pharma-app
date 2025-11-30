@@ -7,7 +7,10 @@ public static class OperationResultExtension
 {
     public static IResult ToResult(this OperationResult operationResult)
     {
-        return Results.StatusCode((int)operationResult.StatusCode);
+        return Results.Json(
+            operationResult,
+            statusCode: (int)operationResult.StatusCode
+        );
     }
 
     public static IResult ToResult<T>(this OperationResult<T> operationResult)

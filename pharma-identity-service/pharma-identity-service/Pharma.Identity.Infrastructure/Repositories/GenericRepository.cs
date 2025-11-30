@@ -6,8 +6,10 @@ using Pharma.Identity.Infrastructure.Persistence;
 
 namespace Pharma.Identity.Infrastructure.Repositories;
 
-public class GenericRepository<TEntity>(ApplicationDbContext dbContext)
-    : IGenericRepository<TEntity> where TEntity : class
+public class GenericRepository<TEntity>(
+    IUnitOfWork unitOfWork,
+    ApplicationDbContext dbContext
+) : IGenericRepository<TEntity> where TEntity : class
 {
     private DbSet<TEntity> DbSet => dbContext.Set<TEntity>();
 
@@ -40,32 +42,39 @@ public class GenericRepository<TEntity>(ApplicationDbContext dbContext)
     {
         var entry = await DbSet.AddAsync(entity, cancellationToken);
 
+        await unitOfWork.CommitAsync(cancellationToken);
+
         return entry.Entity;
     }
 
-    public Task AddRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
+    public async Task AddRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
     {
-        return DbSet.AddRangeAsync(entities, cancellationToken);
+        await DbSet.AddRangeAsync(entities, cancellationToken);
+        await unitOfWork.CommitAsync(cancellationToken);
     }
 
-    public void Update(TEntity entity)
+    public async Task Update(TEntity entity)
     {
         DbSet.Update(entity);
+        await unitOfWork.CommitAsync();
     }
 
-    public void UpdateRange(IEnumerable<TEntity> entities)
+    public async Task UpdateRange(IEnumerable<TEntity> entities)
     {
         DbSet.UpdateRange(entities);
+        await unitOfWork.CommitAsync();
     }
 
-    public void Delete(TEntity entity)
+    public async Task Delete(TEntity entity)
     {
         DbSet.Remove(entity);
+        await unitOfWork.CommitAsync();
     }
 
-    public void DeleteRange(IEnumerable<TEntity> entities)
+    public async Task DeleteRange(IEnumerable<TEntity> entities)
     {
         DbSet.RemoveRange(entities);
+        await  unitOfWork.CommitAsync();
     }
 
     private static IQueryable<TEntity> ApplyQueryOptions(
