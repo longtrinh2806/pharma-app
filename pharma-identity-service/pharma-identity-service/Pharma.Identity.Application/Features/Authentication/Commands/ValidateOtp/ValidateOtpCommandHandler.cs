@@ -1,3 +1,4 @@
+using FluentValidation;
 using MediatR;
 using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Application.Common.OperationResult;
@@ -5,33 +6,56 @@ using Pharma.Identity.Domain.Entities;
 
 namespace Pharma.Identity.Application.Features.Authentication.Commands.ValidateOtp;
 
-public class ValidateOtpCommandHandler(
-    IOtpService otpService,
-    ICachingService cachingService,
-    IGenericRepository<User> userRepository
-) : IRequestHandler<ValidateOtpCommand, OperationResult>
+public static class ValidateOtp
 {
-    public async Task<OperationResult> Handle(ValidateOtpCommand request, CancellationToken cancellationToken)
+    public record ValidateOtpCommand(string Email, string Otp) : IRequest<OperationResult>;
+
+    public class ValidateOtpValidator : AbstractValidator<ValidateOtpCommand>
     {
-        var isValidOtp = await otpService.VerifyOtpAsync(email: request.Email, otp: request.Otp, cancellationToken);
-
-        if (!isValidOtp)
+        public ValidateOtpValidator()
         {
-            return OperationResult.BadRequest("Invalid or expired OTP.");
+            RuleFor(x => x.Email)
+                .NotEmpty()
+                .WithMessage("Email is required")
+                .EmailAddress()
+                .WithMessage("Email format is invalid");
+
+            RuleFor(x => x.Otp)
+                .NotEmpty()
+                .WithMessage("Otp is required")
+                .Length(6)
+                .WithMessage("Otp must be 6 characters");
         }
+    }
 
-        var pendingUserCacheKey = Constant.CacheKeys.PendingUser(request.Email);
-
-        var pendingUser = await cachingService.GetAsync<User>(pendingUserCacheKey, cancellationToken);
-
-        if (pendingUser is null)
+    public class ValidateOtpCommandHandler(
+        IOtpService otpService,
+        ICachingService cachingService,
+        IGenericRepository<User> userRepository
+    ) : IRequestHandler<ValidateOtpCommand, OperationResult>
+    {
+        public async Task<OperationResult> Handle(ValidateOtpCommand request, CancellationToken cancellationToken)
         {
-            return OperationResult.BadRequest("No pending registration found for the provided email.");
+            var isValidOtp = await otpService.VerifyOtpAsync(email: request.Email, otp: request.Otp, cancellationToken);
+
+            if (!isValidOtp)
+            {
+                return OperationResult.BadRequest("Invalid or expired OTP.");
+            }
+
+            var pendingUserCacheKey = Constant.CacheKeys.PendingUser(request.Email);
+
+            var pendingUser = await cachingService.GetAsync<User>(pendingUserCacheKey, cancellationToken);
+
+            if (pendingUser is null)
+            {
+                return OperationResult.BadRequest("No pending registration found for the provided email.");
+            }
+
+            await userRepository.AddAsync(pendingUser, cancellationToken);
+            await cachingService.RemoveAsync(pendingUserCacheKey, cancellationToken);
+
+            return OperationResult.Ok();
         }
-
-        await userRepository.AddAsync(pendingUser, cancellationToken);
-        await cachingService.RemoveAsync(pendingUserCacheKey, cancellationToken);
-
-        return OperationResult.Ok();
     }
 }

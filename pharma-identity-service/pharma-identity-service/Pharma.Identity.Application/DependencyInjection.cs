@@ -2,7 +2,7 @@ using System.Reflection;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Pharma.Identity.Application.Common.Behaviors;
-using Pharma.Identity.Application.Features.Authentication.Commands.Register;
+using Pharma.Identity.Application.Features.Authentication.Commands;
 
 namespace Pharma.Identity.Application;
 
@@ -21,6 +21,6 @@ public static class DependencyInjection
 
         #endregion
 
-        services.AddValidatorsFromAssemblyContaining<RegisterCommandValidator>();
+        services.AddValidatorsFromAssemblyContaining<Register.RegisterCommandValidator>();
     }
 }
