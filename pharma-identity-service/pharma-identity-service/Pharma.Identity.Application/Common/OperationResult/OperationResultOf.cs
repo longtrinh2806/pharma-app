@@ -4,22 +4,24 @@ namespace Pharma.Identity.Application.Common.OperationResult;
 
 public class OperationResult<T> : BaseOperationResult
 {
+    private OperationResult(HttpStatusCode statusCode)
+    {
+        StatusCode = statusCode;
+    }
+
     public OperationResult(HttpStatusCode statusCode, T value)
     {
         StatusCode = statusCode;
         Value = value;
     }
 
-    private OperationResult(OperationResult result, T value = default!)
-    {
-        StatusCode = result.StatusCode;
-        Value = value;
-    }
-
     public T? Value { get; private set; }
 
-    public static implicit operator OperationResult<T>(OperationResult result)
+    public static implicit operator OperationResult<T>(OperationResult operationResult)
     {
-        return new OperationResult<T>(result);
+        return new OperationResult<T>(operationResult.StatusCode)
+        {
+            Errors = operationResult.Errors
+        };
     }
 }

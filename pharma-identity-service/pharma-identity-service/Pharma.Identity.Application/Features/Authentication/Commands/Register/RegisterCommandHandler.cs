@@ -16,20 +16,22 @@ public class RegisterCommandHandler(
     public async Task<OperationResult> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
         User? existingUser;
-        
         var cachedUserKey = Constant.CacheKeys.PendingUser(request.Email);
-        var cachedUser = await cachingService.GetAsync<User>(cachedUserKey, cancellationToken);
-        if (cachedUser is not null)
+
+        try
         {
-            existingUser = cachedUser;
+            existingUser = await cachingService.GetAsync<User>(cachedUserKey, cancellationToken);
         }
-        else
+        catch (Exception e)
         {
-            existingUser = await userRepository.GetFirstOrDefaultAsync(
-                user => user.Email == request.Email,
-                cancellationToken: cancellationToken
-            );
+            Console.WriteLine(e);
+            throw;
         }
+
+        existingUser ??= await userRepository.GetFirstOrDefaultAsync(
+            user => user.Email == request.Email,
+            cancellationToken: cancellationToken
+        );
 
         if (existingUser is not null)
         {

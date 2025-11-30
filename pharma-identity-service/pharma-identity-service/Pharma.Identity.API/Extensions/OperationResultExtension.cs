@@ -17,9 +17,9 @@ public static class OperationResultExtension
     {
         return operationResult.StatusCode switch
         {
-            HttpStatusCode.OK => Results.Ok(operationResult.Value),
+            HttpStatusCode.OK => Results.Ok(operationResult),
             HttpStatusCode.NoContent => Results.NoContent(),
-            HttpStatusCode.BadRequest => Results.BadRequest(operationResult.Errors),
+            HttpStatusCode.BadRequest => Results.BadRequest(operationResult),
             HttpStatusCode.Forbidden => Results.Forbid(),
             HttpStatusCode.Unauthorized => Results.Unauthorized(),
             _ => Results.StatusCode((int)operationResult.StatusCode)

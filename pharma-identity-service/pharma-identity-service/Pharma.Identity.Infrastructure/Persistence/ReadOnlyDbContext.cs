@@ -4,7 +4,7 @@ using Pharma.Identity.Infrastructure.Persistence.Configurations;
 
 namespace Pharma.Identity.Infrastructure.Persistence;
 
-public class ReadOnlyDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+public class ReadOnlyDbContext(DbContextOptions<ReadOnlyDbContext> options) : DbContext(options)
 {
     public DbSet<User> Users { get; init; }
 

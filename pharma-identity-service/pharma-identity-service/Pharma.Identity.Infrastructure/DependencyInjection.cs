@@ -16,12 +16,6 @@ public static class DependencyInjection
 {
     public static void AddInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
     {
-        var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")!;
-        var readonlyConnectionString = Environment.GetEnvironmentVariable("READONLY_DB_CONNECTION_STRING")!;
-        var redisConnectionString = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")!;
-        var defaultCacheExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("DEFAULT_CACHE_EXPIRATION_MINUTES"), out var result) ? result : 15;
-        var rabbitMqConnectionString = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING")!;
-
         #region Serilog Configuration
 
         Log.Logger = new LoggerConfiguration()
@@ -37,6 +31,9 @@ public static class DependencyInjection
         
         #region Caching Configuration
 
+        var redisConnectionString = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")!;
+        var defaultCacheExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("DEFAULT_CACHE_EXPIRATION_MINUTES"), out var result) ? result : 15;
+
         var cacheConfiguration = new CacheConfiguration
         {
             DefaultExpiration = TimeSpan.FromMinutes(defaultCacheExpirationMinutes)
@@ -48,17 +45,11 @@ public static class DependencyInjection
             options.Configuration = redisConnectionString;
         });
 
-        services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
-        {
-            options
-                .UseNpgsql(connectionString)
-                .UseSnakeCaseNamingConvention()
-                .AddInterceptors(serviceProvider.GetRequiredService<AuditableEntityInterceptor>());
-        });
-
         #endregion
 
         #region MassTransit Configuration
+
+        var rabbitMqConnectionString = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING")!;
 
         services.AddMassTransit(x =>
         {
@@ -84,7 +75,48 @@ public static class DependencyInjection
 
         #endregion
 
-        services.AddDbContext<ReadOnlyDbContext>(options => options.UseNpgsql(readonlyConnectionString));
+        #region Jwt Configuration
+        
+        var jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY")!;
+        var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")!;
+        var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")!;
+        var jwtAccessTokenExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("JWT_ACCESS_TOKEN_EXPIRATION_MINUTES"), out var accessTokenExp) ? accessTokenExp : 60;
+        var jwtRefreshTokenExpirationDays = int.TryParse(Environment.GetEnvironmentVariable("JWT_REFRESH_TOKEN_EXPIRATION_DAYS"), out var refreshTokenExp) ? refreshTokenExp : 7;
+        
+        var jwtConfiguration = new JwtTokenConfiguration
+        {
+            Audience = jwtAudience,
+            Issuer = jwtIssuer,
+            SecretKey = jwtSecretKey,
+            AccessTokenExpirationMinutes = jwtAccessTokenExpirationMinutes,
+            RefreshTokenExpirationDays = jwtRefreshTokenExpirationDays
+        };
+
+        services.AddSingleton<IJwtTokenConfiguration>(jwtConfiguration);
+
+        #endregion
+
+        #region DbContext Configuration
+
+        var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")!;
+        var readonlyConnectionString = Environment.GetEnvironmentVariable("READONLY_DB_CONNECTION_STRING")!;
+
+        services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
+        {
+            options
+                .UseNpgsql(connectionString)
+                .UseSnakeCaseNamingConvention()
+                .AddInterceptors(serviceProvider.GetRequiredService<AuditableEntityInterceptor>());
+        });
+        
+        services.AddDbContext<ReadOnlyDbContext>((options) =>
+        {
+            options
+                .UseNpgsql(readonlyConnectionString)
+                .UseSnakeCaseNamingConvention();
+        });
+
+        #endregion
 
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlyRepository<>));
@@ -94,6 +126,7 @@ public static class DependencyInjection
         services.AddScoped<ICachingService, RedisCachingService>();
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IOtpService, OtpService>();
+        services.AddScoped<IJwtTokenService, JwtTokenService>();
 
         services.AddHttpContextAccessor();
     }

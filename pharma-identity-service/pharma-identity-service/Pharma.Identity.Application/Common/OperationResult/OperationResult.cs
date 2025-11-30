@@ -10,7 +10,6 @@ public class OperationResult : BaseOperationResult
     }
 
     public static OperationResult Ok() => new OperationResult(HttpStatusCode.OK);
-
     public static OperationResult BadRequest(string? message = null)
         => new(HttpStatusCode.BadRequest) { Errors = { { "message", message } } };
 
