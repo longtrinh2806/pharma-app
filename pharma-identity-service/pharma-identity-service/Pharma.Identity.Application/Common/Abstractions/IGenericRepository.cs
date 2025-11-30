@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Query;
 
-namespace Pharma.Identity.Application.Common.Interfaces;
+namespace Pharma.Identity.Application.Common.Abstractions;
 
 public interface IGenericRepository<TEntity> where TEntity : class
 {
@@ -16,6 +16,8 @@ public interface IGenericRepository<TEntity> where TEntity : class
         Expression<Func<TEntity, bool>> predicate,
         CancellationToken cancellationToken = default
     );
+
+    Task<TEntity?> GetFirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
 
     Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default);
 

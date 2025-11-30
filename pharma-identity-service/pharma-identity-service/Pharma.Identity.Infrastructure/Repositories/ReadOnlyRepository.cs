@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
-using Pharma.Identity.Application.Common.Interfaces;
+using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Infrastructure.Persistence;
 
 namespace Pharma.Identity.Infrastructure.Repositories;

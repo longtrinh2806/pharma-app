@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Query;
 
-namespace Pharma.Identity.Application.Common.Interfaces;
+namespace Pharma.Identity.Application.Common.Abstractions;
 
 public interface IReadOnlyRepository<TEntity> where TEntity : class
 {

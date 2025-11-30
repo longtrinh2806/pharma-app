@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Pharma.Identity.Application.Common.Abstractions;
+namespace Pharma.Identity.Application.Common.OperationResult;
 
 public class OperationResult<T> : BaseOperationResult
 {

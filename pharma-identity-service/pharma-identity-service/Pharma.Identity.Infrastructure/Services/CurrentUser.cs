@@ -1,10 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
-using Pharma.Identity.Application.Common.Interfaces;
+using Pharma.Identity.Application.Common.Abstractions;
 
 namespace Pharma.Identity.Infrastructure.Services;
 
-public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICurrentUserService
+public class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
     public Ulid UserId
     {

@@ -5,6 +5,7 @@ namespace Pharma.Identity.Domain.Entities;
 public class User : AuditableEntity
 {
     public required Ulid UserId { get; set; }
+
     public required string Email { get; set; }
 
     public required string Password { get; set; }

@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Microsoft.Extensions.Caching.Distributed;
-using Pharma.Identity.Application.Common.Interfaces;
+using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Infrastructure.Configurations;
 
 namespace Pharma.Identity.Infrastructure.Services;

@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Pharma.Identity.Application.Common.Interfaces;
+using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Domain.Abstractions;
 
 namespace Pharma.Identity.Infrastructure.Persistence.Interceptors;
 
-public class AuditableEntityInterceptor(ICurrentUserService currentUserService) : SaveChangesInterceptor
+public class AuditableEntityInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -24,7 +24,7 @@ public class AuditableEntityInterceptor(ICurrentUserService currentUserService) 
     {
         if (context == null) return;
         
-        var currentUserEmail = currentUserService.UserEmail;
+        var currentUserEmail = currentUser.UserEmail;
 
         foreach (var entry in context.ChangeTracker.Entries<AuditableEntity>())
         {

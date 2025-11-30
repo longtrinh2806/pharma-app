@@ -1,24 +1,61 @@
 services:
-  pharma-identity-service:
-    build:
-      context: .
-      dockerfile: Pharma.Identity.API/Dockerfile
-    container_name: pharma-identity-service
-    ports:
-      - "8080:8080"
+  postgres:
+    image: postgres:18
+    container_name: postgres_db
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+:8080
-      - ASPNETCORE_HTTP_PORTS=8080
+      POSTGRES_DB: pharma-db
+      POSTGRES_USER: longtk5
+      POSTGRES_PASSWORD: 12345
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    restart: unless-stopped
     networks:
-      - pharma-network
+      - app_network
+
+  redis:
+    image: redis:8.0.5
+    container_name: redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: ["redis-server", "--appendonly", "yes"]
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080/api/health"]
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: longtk5
+      RABBITMQ_DEFAULT_PASS: 12345
+    ports:
+      - "5672:5672"    # AMQP port
+      - "15672:15672"  # Management UI port
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
       interval: 30s
       timeout: 10s
-      retries: 3
-      start_period: 30s
+      retries: 5
+    networks:
+      - app_network
+
+volumes:
+  postgres_data:
+  redis-data:
+  rabbitmq_data:
 
 networks:
-  pharma-network:
+  app_network:
     driver: bridge

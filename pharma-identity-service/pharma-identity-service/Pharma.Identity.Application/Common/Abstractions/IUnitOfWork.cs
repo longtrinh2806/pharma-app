@@ -1,4 +1,4 @@
-namespace Pharma.Identity.Application.Common.Interfaces;
+namespace Pharma.Identity.Application.Common.Abstractions;
 
 public interface IUnitOfWork : IDisposable
 {
@@ -9,4 +9,6 @@ public interface IUnitOfWork : IDisposable
     Task RollbackAsync(CancellationToken cancellationToken = default);
 
     Task CommitAsync(CancellationToken cancellationToken = default);
+
+    IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity : class;
 }

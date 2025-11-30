@@ -10,7 +10,9 @@
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DB_CONNECTION_STRING": "Host=localhost;Port=5432;Database=pharma-db;Username=longtk5;Password=12345;SSL Mode=Disable;Include Error Detail=true",
         "READONLY_DB_CONNECTION_STRING": "Host=localhost;Port=5432;Database=pharma-db;Username=longtk5;Password=12345;SSL Mode=Disable;Include Error Detail=true",
-        "REDIS_CONNECTION_STRING": "localhost:6379"
+        "REDIS_CONNECTION_STRING": "localhost:6379",
+        "DEFAULT_CACHE_EXPIRATION_MINUTES" : "15",
+        "RABBITMQ_CONNECTION_STRING": "amqp://longtk5:12345@localhost:5672"
       }
     },
     "Docker": {

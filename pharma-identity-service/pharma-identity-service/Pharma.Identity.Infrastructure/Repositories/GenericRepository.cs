@@ -1,15 +1,16 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
-using Pharma.Identity.Application.Common.Interfaces;
+using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Infrastructure.Persistence;
 
 namespace Pharma.Identity.Infrastructure.Repositories;
 
-public class GenericRepository<TEntity>(ApplicationDbContext dbContext) : IGenericRepository<TEntity> where TEntity : class
+public class GenericRepository<TEntity>(ApplicationDbContext dbContext)
+    : IGenericRepository<TEntity> where TEntity : class
 {
     private DbSet<TEntity> DbSet => dbContext.Set<TEntity>();
-    
+
     public async Task<List<TEntity>> FindAsync(
         Expression<Func<TEntity, bool>> predicate,
         Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null,
@@ -18,19 +19,27 @@ public class GenericRepository<TEntity>(ApplicationDbContext dbContext) : IGener
     )
     {
         var query = ApplyQueryOptions(DbSet, predicate, include, orderBy);
-        
+
         return await query.ToListAsync(cancellationToken);
     }
 
-    public async Task<List<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    public async Task<List<TEntity>> FindAsync(Expression<Func<TEntity, bool>> predicate,
+        CancellationToken cancellationToken = default)
     {
         return await FindAsync(predicate, null, null, cancellationToken);
+    }
+
+    public Task<TEntity?> GetFirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    {
+        var query = ApplyQueryOptions(DbSet, predicate, null, null);
+
+        return query.FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         var entry = await DbSet.AddAsync(entity, cancellationToken);
-        
+
         return entry.Entity;
     }
 
@@ -58,7 +67,7 @@ public class GenericRepository<TEntity>(ApplicationDbContext dbContext) : IGener
     {
         DbSet.RemoveRange(entities);
     }
-    
+
     private static IQueryable<TEntity> ApplyQueryOptions(
         IQueryable<TEntity> query,
         Expression<Func<TEntity, bool>>? predicate,

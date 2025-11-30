@@ -1,15 +1,36 @@
 using Microsoft.EntityFrameworkCore.Storage;
-using Pharma.Identity.Application.Common.Interfaces;
+using Pharma.Identity.Application.Common.Abstractions;
+using Pharma.Identity.Infrastructure.Repositories;
 
 namespace Pharma.Identity.Infrastructure.Persistence;
 
 public class UnitOfWork(ApplicationDbContext dbContext) : IUnitOfWork
 {
     private IDbContextTransaction? _currentTransaction;
+    private readonly Dictionary<Type, object> _repositories = new();
     
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         return await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public IGenericRepository<TEntity> GetRepository<TEntity>() where TEntity : class
+    {
+        var type = typeof(TEntity);
+
+        if (_repositories.TryGetValue(type, out var value))
+        {
+            return (IGenericRepository<TEntity>)value;
+        }
+
+        var repositoryType = typeof(GenericRepository<>).MakeGenericType(type);
+        var repositoryInstance = Activator.CreateInstance(repositoryType, dbContext);
+
+        value = repositoryInstance!;
+
+        _repositories[type] = value;
+
+        return (IGenericRepository<TEntity>)value;
     }
 
     public async Task BeginTransactionAsync(CancellationToken cancellationToken = default)

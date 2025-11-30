@@ -1,5 +1,5 @@
 using System.Net;
-using Pharma.Identity.Application.Common.Abstractions;
+using Pharma.Identity.Application.Common.OperationResult;
 
 namespace Pharma.Identity.API.Extensions;
 

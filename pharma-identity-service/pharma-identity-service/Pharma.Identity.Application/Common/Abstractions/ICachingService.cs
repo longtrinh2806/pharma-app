@@ -1,4 +1,4 @@
-namespace Pharma.Identity.Application.Common.Interfaces;
+namespace Pharma.Identity.Application.Common.Abstractions;
 
 public interface ICachingService
 {
