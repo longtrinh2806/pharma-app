@@ -4,7 +4,7 @@ using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Application.Common.OperationResult;
 using Pharma.Identity.Domain.Entities;
 
-namespace Pharma.Identity.Application.Features.Authentication.Commands.ValidateOtp;
+namespace Pharma.Identity.Application.Features.Authentication.Commands;
 
 public static class ValidateOtp
 {

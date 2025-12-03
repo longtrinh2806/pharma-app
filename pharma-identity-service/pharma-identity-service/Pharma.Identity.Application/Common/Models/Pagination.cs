@@ -1,6 +1,6 @@
 namespace Pharma.Identity.Application.Common.Models;
 
-public class pPagination<T>(IEnumerable<T> data, int totalCount, int pageNumber, int pageSize)
+public class Pagination<T>(IEnumerable<T> data, int totalCount, int pageNumber, int pageSize)
 {
     public IEnumerable<T> Data { get; set; } = data;
 

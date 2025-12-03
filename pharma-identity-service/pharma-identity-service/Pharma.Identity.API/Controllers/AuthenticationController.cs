@@ -2,7 +2,6 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Pharma.Identity.API.Extensions;
 using Pharma.Identity.Application.Features.Authentication.Commands;
-using Pharma.Identity.Application.Features.Authentication.Commands.ValidateOtp;
 using Pharma.Identity.Application.Features.Authentication.DTOs;
 
 namespace Pharma.Identity.API.Controllers;
