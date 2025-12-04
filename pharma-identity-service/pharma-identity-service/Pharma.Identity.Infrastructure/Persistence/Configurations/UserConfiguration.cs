@@ -22,5 +22,9 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.Email)
             .IsRequired()
             .HasMaxLength(256);
+
+        builder.HasMany(user => user.UserDevices)
+            .WithOne()
+            .HasForeignKey(user => user.UserId);
     }
 }
