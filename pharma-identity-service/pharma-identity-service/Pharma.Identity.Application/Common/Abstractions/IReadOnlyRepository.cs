@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Query;
+using Pharma.Identity.Application.Common.Models;
 
 namespace Pharma.Identity.Application.Common.Abstractions;
 
@@ -37,7 +38,7 @@ public interface IReadOnlyRepository<TEntity> where TEntity : class
         CancellationToken cancellationToken = default
     );
 
-    Task<List<TResult>> FindAsync<TResult>(
+    Task<Pagination<TResult>> FindAsync<TResult>(
         Expression<Func<TEntity, bool>> predicate,
         Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include,
         Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy,

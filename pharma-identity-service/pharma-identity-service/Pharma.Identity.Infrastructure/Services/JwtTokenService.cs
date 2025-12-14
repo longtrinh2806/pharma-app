@@ -4,7 +4,6 @@ using System.Security.Cryptography;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Pharma.Identity.Application.Common.Abstractions;
-using Pharma.Identity.Infrastructure.Configurations;
 
 namespace Pharma.Identity.Infrastructure.Services;
 

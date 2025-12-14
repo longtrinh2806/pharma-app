@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
 using Pharma.Identity.Application.Common.Abstractions;
+using Pharma.Identity.Application.Common.Models;
 using Pharma.Identity.Infrastructure.Persistence;
 
 namespace Pharma.Identity.Infrastructure.Repositories;
@@ -61,7 +62,7 @@ public class ReadOnlyRepository<TEntity>(ReadOnlyDbContext dbContext)
         return await FindAsync(predicate, null, null, cancellationToken);
     }
 
-    public Task<List<TResult>> FindAsync<TResult>(
+    public async Task<Pagination<TResult>> FindAsync<TResult>(
         Expression<Func<TEntity, bool>> predicate,
         Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include,
         Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy, Expression<Func<TEntity, TResult>> selector,
@@ -71,14 +72,18 @@ public class ReadOnlyRepository<TEntity>(ReadOnlyDbContext dbContext)
     {
         var offset = (pageNumber - 1) * pageSize;
 
-        var query = ApplyQueryOptions(DbSet, predicate, include, orderBy)
-            .Skip(offset)
-            .Take(pageSize);
+        var baseQuery = ApplyQueryOptions(DbSet, predicate, include, orderBy);
 
-        return query.Select(selector).ToListAsync(cancellationToken);
+        var totalCount = await baseQuery.CountAsync(cancellationToken);
+
+        var pagedQuery = baseQuery.Skip(offset).Take(pageSize);
+
+        var data = await pagedQuery.Select(selector).ToListAsync(cancellationToken);
+
+        return new Pagination<TResult>(data, totalCount, pageSize, pageNumber);
     }
 
-    public Task<TEntity?> GetFirstOrDefaultAsync(
+    public async Task<TEntity?> GetFirstOrDefaultAsync(
         Expression<Func<TEntity, bool>> predicate,
         Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null,
         Expression<Func<TEntity, TEntity>>? selector = null,
@@ -92,7 +97,7 @@ public class ReadOnlyRepository<TEntity>(ReadOnlyDbContext dbContext)
             query = query.Select(selector);
         }
 
-        return query.FirstOrDefaultAsync(cancellationToken);
+        return await query.FirstOrDefaultAsync(cancellationToken);
     }
 
     public IQueryable<TEntity> GetQueryable(Expression<Func<TEntity, bool>> predicate)
