@@ -12,28 +12,26 @@ public class UserRegisteredEventHandler(
     IPublishEndpoint publishEndpoint
 ) : INotificationHandler<UserRegisteredEvent>
 {
-    private const int UserExpirationInMinutes = 1;
-
     public async Task Handle(UserRegisteredEvent notification, CancellationToken cancellationToken)
     {
         var otp = await emailOtpService.GenerateEmailOtpAsync(
             notification.User.Email,
-            TimeSpan.FromMinutes(UserExpirationInMinutes),
+            TimeSpan.FromMinutes(Constant.CacheExpiration.EmailOtpMinutes),
             cancellationToken
         );
 
-        var cacheKey = Constant.CacheKeys.PendingUser(notification.User.Email);
+        var pendingUserCacheKey = Constant.CacheKeys.PendingUser(notification.User.Email);
 
         await cachingService.SetAsync(
-            key: cacheKey,
+            key: pendingUserCacheKey,
             value: notification.User,
-            expiration: TimeSpan.FromMinutes(UserExpirationInMinutes),
+            expiration: TimeSpan.FromMinutes(Constant.CacheExpiration.PendingUserMinutes),
             cancellationToken: cancellationToken
         );
 
         await publishEndpoint.Publish(
             new SendOtpMailMessage(notification.User.Email, otp),
-            context => { context.TimeToLive = TimeSpan.FromMinutes(UserExpirationInMinutes); },
+            context => { context.TimeToLive = TimeSpan.FromMinutes(Constant.CacheExpiration.EmailOtpMinutes); },
             cancellationToken
         );
     }

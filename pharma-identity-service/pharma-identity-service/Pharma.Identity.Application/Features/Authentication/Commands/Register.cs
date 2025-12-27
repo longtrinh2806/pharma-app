@@ -71,9 +71,7 @@ public static class Register
             {
                 UserId = Ulid.NewUlid(),
                 Email = request.Email,
-                Password = passwordHasher.HashPassword(request.Password),
-                IsTwoFactorEnabled = false,
-                IsAccountLocked = false
+                Password = passwordHasher.HashPassword(request.Password)
             };
 
             await mediator.Publish(new UserRegisteredEvent(newUser), cancellationToken);

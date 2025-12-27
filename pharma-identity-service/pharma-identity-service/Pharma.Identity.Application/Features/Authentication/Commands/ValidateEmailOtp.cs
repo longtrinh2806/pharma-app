@@ -6,13 +6,13 @@ using Pharma.Identity.Domain.Entities;
 
 namespace Pharma.Identity.Application.Features.Authentication.Commands;
 
-public static class ValidateOtp
+public static class ValidateEmailOtp
 {
-    public record ValidateOtpCommand(string Email, string Otp) : IRequest<OperationResult>;
+    public record ValidateEmailOtpCommand(string Email, string Otp) : IRequest<OperationResult>;
 
-    public class ValidateOtpValidator : AbstractValidator<ValidateOtpCommand>
+    public class ValidateEmailOtpValidator : AbstractValidator<ValidateEmailOtpCommand>
     {
-        public ValidateOtpValidator()
+        public ValidateEmailOtpValidator()
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
@@ -28,13 +28,13 @@ public static class ValidateOtp
         }
     }
 
-    public class ValidateOtpCommandHandler(
+    public class ValidateEmailOtpCommandHandler(
         IEmailOtpService emailOtpService,
         ICachingService cachingService,
         IGenericRepository<User> userRepository
-    ) : IRequestHandler<ValidateOtpCommand, OperationResult>
+    ) : IRequestHandler<ValidateEmailOtpCommand, OperationResult>
     {
-        public async Task<OperationResult> Handle(ValidateOtpCommand request, CancellationToken cancellationToken)
+        public async Task<OperationResult> Handle(ValidateEmailOtpCommand request, CancellationToken cancellationToken)
         {
             var isValidOtp = await emailOtpService.VerifyEmailOtpAsync(email: request.Email, otp: request.Otp, cancellationToken);
 
