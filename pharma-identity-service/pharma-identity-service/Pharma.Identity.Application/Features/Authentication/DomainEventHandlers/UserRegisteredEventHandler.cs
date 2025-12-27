@@ -9,10 +9,10 @@ namespace Pharma.Identity.Application.Features.Authentication.DomainEventHandler
 public class UserRegisteredEventHandler(
     IOtpService otpService,
     ICachingService cachingService,
-    ISendEndpointProvider sendEndpointProvider
+    IPublishEndpoint publishEndpoint
 ) : INotificationHandler<UserRegisteredEvent>
 {
-    private const int UserExpirationInMinutes = 3;
+    private const int UserExpirationInMinutes = 1;
 
     public async Task Handle(UserRegisteredEvent notification, CancellationToken cancellationToken)
     {
@@ -22,8 +22,13 @@ public class UserRegisteredEventHandler(
 
         await cachingService.SetAsync(cacheKey, notification.User, TimeSpan.FromMinutes(UserExpirationInMinutes), cancellationToken);
 
-        var sendEndpoint = await sendEndpointProvider.GetSendEndpoint(new Uri(Constant.QueueNames.SendOtpMail));
-
-        await sendEndpoint.Send(new SendOtpMailMessage(notification.User.Email, otp), cancellationToken);
+        await publishEndpoint.Publish(
+            new SendOtpMailMessage(notification.User.Email, otp),
+            context =>
+            {
+                context.TimeToLive = TimeSpan.FromMinutes(UserExpirationInMinutes);
+            },
+            cancellationToken
+        );
     }
 }

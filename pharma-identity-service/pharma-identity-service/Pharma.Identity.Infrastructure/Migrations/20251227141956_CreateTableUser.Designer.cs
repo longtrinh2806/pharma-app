@@ -12,8 +12,8 @@ using Pharma.Identity.Infrastructure.Persistence;
 namespace Pharma.Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20251122143823_CreateUserTable")]
-    partial class CreateUserTable
+    [Migration("20251227141956_CreateTableUser")]
+    partial class CreateTableUser
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -29,7 +29,7 @@ namespace Pharma.Identity.Infrastructure.Migrations
                 {
                     b.Property<string>("UserId")
                         .HasMaxLength(26)
-                        .HasColumnType("character varying(26)")
+                        .HasColumnType("varchar(26)")
                         .HasColumnName("user_id");
 
                     b.Property<DateTime>("CreatedAt")
@@ -50,6 +50,14 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("first_name");
 
+                    b.Property<bool>("IsAccountLocked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_account_locked");
+
+                    b.Property<bool>("IsTwoFactorEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_two_factor_enabled");
+
                     b.Property<string>("LastName")
                         .HasColumnType("text")
                         .HasColumnName("last_name");
@@ -58,6 +66,10 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("password");
+
+                    b.Property<string>("TotpSecretEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("totp_secret_encrypted");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")

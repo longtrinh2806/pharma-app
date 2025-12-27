@@ -26,7 +26,7 @@ namespace Pharma.Identity.Infrastructure.Migrations
                 {
                     b.Property<string>("UserId")
                         .HasMaxLength(26)
-                        .HasColumnType("character varying(26)")
+                        .HasColumnType("varchar(26)")
                         .HasColumnName("user_id");
 
                     b.Property<DateTime>("CreatedAt")
@@ -47,6 +47,14 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("first_name");
 
+                    b.Property<bool>("IsAccountLocked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_account_locked");
+
+                    b.Property<bool>("IsTwoFactorEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_two_factor_enabled");
+
                     b.Property<string>("LastName")
                         .HasColumnType("text")
                         .HasColumnName("last_name");
@@ -55,6 +63,10 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("password");
+
+                    b.Property<string>("TotpSecretEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("totp_secret_encrypted");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -68,74 +80,6 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasName("pk_user");
 
                     b.ToTable("user", "pharma_identity");
-                });
-
-            modelBuilder.Entity("Pharma.Identity.Domain.Entities.UserDevice", b =>
-                {
-                    b.Property<string>("UserDeviceId")
-                        .HasMaxLength(26)
-                        .HasColumnType("character varying(26)")
-                        .HasColumnName("user_device_id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("text")
-                        .HasColumnName("created_by");
-
-                    b.Property<string>("DeviceId")
-                        .IsRequired()
-                        .HasMaxLength(26)
-                        .HasColumnType("character varying(26)")
-                        .HasColumnName("device_id");
-
-                    b.Property<string>("DeviceType")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("device_type");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_active");
-
-                    b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("updated_at");
-
-                    b.Property<string>("UpdatedBy")
-                        .HasColumnType("text")
-                        .HasColumnName("updated_by");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(26)
-                        .HasColumnType("character varying(26)")
-                        .HasColumnName("user_id");
-
-                    b.HasKey("UserDeviceId")
-                        .HasName("pk_user_device");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_user_device_user_id");
-
-                    b.ToTable("user_device", "pharma_identity");
-                });
-
-            modelBuilder.Entity("Pharma.Identity.Domain.Entities.UserDevice", b =>
-                {
-                    b.HasOne("Pharma.Identity.Domain.Entities.User", null)
-                        .WithMany("UserDevices")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_device_user_user_id");
-                });
-
-            modelBuilder.Entity("Pharma.Identity.Domain.Entities.User", b =>
-                {
-                    b.Navigation("UserDevices");
                 });
 #pragma warning restore 612, 618
         }

@@ -13,4 +13,10 @@ public class User : AuditableEntity
     public string? FirstName { get; set; }
 
     public string? LastName { get; set; }
+
+    public bool IsTwoFactorEnabled { get; set; }
+    
+    public string? TotpSecretEncrypted { get; set; }
+    
+    public bool IsAccountLocked { get; set; }
 }

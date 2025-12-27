@@ -47,16 +47,14 @@ public static class Login
                 cancellationToken: cancellationToken
             );
 
-            if (user is null)
+            if (user is null || passwordHasher.VerifyPassword(request.Password, user.Password))
             {
                 return OperationResult.BadRequest("Invalid email or password");
             }
 
-            var isValidPassword = passwordHasher.VerifyPassword(request.Password, user.Password);
-
-            if (!isValidPassword)
+            if (user.IsAccountLocked)
             {
-                return OperationResult.BadRequest("Invalid email or password");
+                return OperationResult.BadRequest("Account is locked");
             }
 
             var refreshToken = jwtTokenService.GenerateRefreshToken();
@@ -78,11 +76,12 @@ public static class Login
                 logger.LogError(ex.Message);
             }
 
-            return OperationResult.Ok(new LoginResponse
-            {
-                AccessToken = accessToken,
-                RefreshToken = refreshToken
-            });
+            return OperationResult.Ok(new LoginResponse(
+                RequiresTwoFactor: false,
+                AccessToken: accessToken,
+                RefreshToken: refreshToken,
+                TwoFactorToken: null)
+            );
         }
     }
 }

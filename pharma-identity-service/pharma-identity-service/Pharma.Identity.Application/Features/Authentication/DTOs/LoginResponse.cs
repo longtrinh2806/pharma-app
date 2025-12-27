@@ -1,8 +1,3 @@
 namespace Pharma.Identity.Application.Features.Authentication.DTOs;
 
-public class LoginResponse
-{
-    public string RefreshToken { get; set; } = string.Empty;
-
-    public string AccessToken { get; set; } = string.Empty;
-}
+public record LoginResponse(bool RequiresTwoFactor, string? AccessToken, string? RefreshToken, string? TwoFactorToken);

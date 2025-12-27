@@ -4,8 +4,7 @@ namespace Pharma.Identity.Infrastructure.Services;
 
 public class OtpService(ICachingService cachingService) : IOtpService
 {
-    private const int OtpLength = 6;
-    private const int OtpExpirationMinutes = 3;
+    private const int OtpExpirationMinutes = 1;
     private readonly Random _random = new();
 
     public async Task<string> GenerateOtpAsync(string email, CancellationToken cancellationToken = default)
