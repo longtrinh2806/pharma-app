@@ -156,7 +156,7 @@ public static class DependencyInjection
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ICachingService, RedisCachingService>();
         services.AddScoped<IPasswordHasher, PasswordHasher>();
-        services.AddScoped<IOtpService, OtpService>();
+        services.AddScoped<IEmailOtpService, EmailOtpService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
 
         services.AddHttpContextAccessor();

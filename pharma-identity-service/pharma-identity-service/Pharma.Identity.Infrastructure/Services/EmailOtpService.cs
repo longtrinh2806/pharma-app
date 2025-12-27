@@ -2,12 +2,12 @@ using Pharma.Identity.Application.Common.Abstractions;
 
 namespace Pharma.Identity.Infrastructure.Services;
 
-public class OtpService(ICachingService cachingService) : IOtpService
+public class EmailOtpService(ICachingService cachingService) : IEmailOtpService
 {
-    private const int OtpExpirationMinutes = 1;
+    private const int DefaultOtpExpirationMinutes = 1;
     private readonly Random _random = new();
 
-    public async Task<string> GenerateOtpAsync(string email, CancellationToken cancellationToken = default)
+    public async Task<string> GenerateEmailOtpAsync(string email, TimeSpan? expiration = null, CancellationToken cancellationToken = default)
     {
         var otp = GenerateRandomOtp();
         var cachedKey = $"otp:{email}";
@@ -15,14 +15,14 @@ public class OtpService(ICachingService cachingService) : IOtpService
         await cachingService.SetAsync(
             key: cachedKey,
             value: otp,
-            expiration: TimeSpan.FromMinutes(OtpExpirationMinutes),
+            expiration: expiration ?? TimeSpan.FromMinutes(DefaultOtpExpirationMinutes),
             cancellationToken: cancellationToken
         );
 
         return otp;
     }
 
-    public async Task<bool> VerifyOtpAsync(string email, string otp, CancellationToken cancellationToken = default)
+    public async Task<bool> VerifyEmailOtpAsync(string email, string otp, CancellationToken cancellationToken = default)
     {
         var cachedKey = $"otp:{email}";
         var cachedOtp = await cachingService.GetAsync<string>( 

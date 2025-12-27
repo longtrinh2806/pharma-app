@@ -29,14 +29,14 @@ public static class ValidateOtp
     }
 
     public class ValidateOtpCommandHandler(
-        IOtpService otpService,
+        IEmailOtpService emailOtpService,
         ICachingService cachingService,
         IGenericRepository<User> userRepository
     ) : IRequestHandler<ValidateOtpCommand, OperationResult>
     {
         public async Task<OperationResult> Handle(ValidateOtpCommand request, CancellationToken cancellationToken)
         {
-            var isValidOtp = await otpService.VerifyOtpAsync(email: request.Email, otp: request.Otp, cancellationToken);
+            var isValidOtp = await emailOtpService.VerifyEmailOtpAsync(email: request.Email, otp: request.Otp, cancellationToken);
 
             if (!isValidOtp)
             {

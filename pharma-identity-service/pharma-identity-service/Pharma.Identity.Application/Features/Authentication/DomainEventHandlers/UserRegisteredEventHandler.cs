@@ -7,7 +7,7 @@ using Pharma.Identity.Application.Features.Authentication.Messages;
 namespace Pharma.Identity.Application.Features.Authentication.DomainEventHandlers;
 
 public class UserRegisteredEventHandler(
-    IOtpService otpService,
+    IEmailOtpService emailOtpService,
     ICachingService cachingService,
     IPublishEndpoint publishEndpoint
 ) : INotificationHandler<UserRegisteredEvent>
@@ -16,18 +16,24 @@ public class UserRegisteredEventHandler(
 
     public async Task Handle(UserRegisteredEvent notification, CancellationToken cancellationToken)
     {
-        var otp = await otpService.GenerateOtpAsync(notification.User.Email, cancellationToken);
+        var otp = await emailOtpService.GenerateEmailOtpAsync(
+            notification.User.Email,
+            TimeSpan.FromMinutes(UserExpirationInMinutes),
+            cancellationToken
+        );
 
         var cacheKey = Constant.CacheKeys.PendingUser(notification.User.Email);
 
-        await cachingService.SetAsync(cacheKey, notification.User, TimeSpan.FromMinutes(UserExpirationInMinutes), cancellationToken);
+        await cachingService.SetAsync(
+            key: cacheKey,
+            value: notification.User,
+            expiration: TimeSpan.FromMinutes(UserExpirationInMinutes),
+            cancellationToken: cancellationToken
+        );
 
         await publishEndpoint.Publish(
             new SendOtpMailMessage(notification.User.Email, otp),
-            context =>
-            {
-                context.TimeToLive = TimeSpan.FromMinutes(UserExpirationInMinutes);
-            },
+            context => { context.TimeToLive = TimeSpan.FromMinutes(UserExpirationInMinutes); },
             cancellationToken
         );
     }
