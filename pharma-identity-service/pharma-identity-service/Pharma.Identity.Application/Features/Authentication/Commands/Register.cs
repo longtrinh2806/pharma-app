@@ -11,7 +11,7 @@ public static class Register
 {
     public record RegisterCommand(string Email, string Password, string ConfirmPassword) : IRequest<OperationResult>;
 
-    public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
+    internal sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
     {
         public RegisterCommandValidator()
         {
@@ -35,7 +35,7 @@ public static class Register
         }
     }
 
-    public class RegisterCommandHandler(
+    internal sealed class RegisterCommandHandler(
         IMediator mediator,
         IPasswordHasher passwordHasher,
         ICachingService cachingService,

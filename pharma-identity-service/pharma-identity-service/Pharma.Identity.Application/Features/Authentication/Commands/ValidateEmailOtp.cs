@@ -10,7 +10,7 @@ public static class ValidateEmailOtp
 {
     public record ValidateEmailOtpCommand(string Email, string Otp) : IRequest<OperationResult>;
 
-    public class ValidateEmailOtpValidator : AbstractValidator<ValidateEmailOtpCommand>
+    internal sealed class ValidateEmailOtpValidator : AbstractValidator<ValidateEmailOtpCommand>
     {
         public ValidateEmailOtpValidator()
         {
@@ -28,7 +28,7 @@ public static class ValidateEmailOtp
         }
     }
 
-    public class ValidateEmailOtpCommandHandler(
+    internal sealed class ValidateEmailOtpCommandHandler(
         IEmailOtpService emailOtpService,
         ICachingService cachingService,
         IGenericRepository<User> userRepository

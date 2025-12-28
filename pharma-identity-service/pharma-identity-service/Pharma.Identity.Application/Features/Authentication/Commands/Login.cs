@@ -12,7 +12,7 @@ public static class Login
 {
     public record LoginCommand(string Email, string Password) : IRequest<OperationResult<LoginResponse>>;
 
-    public class LoginCommandValidator : AbstractValidator<LoginCommand>
+    internal sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
     {
         public LoginCommandValidator()
         {
@@ -30,7 +30,7 @@ public static class Login
         }
     }
 
-    public class LoginHandler(
+    internal sealed class LoginHandler(
         ILogger<LoginHandler> logger,
         ICachingService cachingService,
         IPasswordHasher passwordHasher,

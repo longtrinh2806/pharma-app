@@ -11,7 +11,7 @@ public static class ResendEmailOtp
 {
     public record ResendEmailOtpCommand(string Email) : IRequest<OperationResult>;
 
-    public class ResendEmailOtpCommandValidator : AbstractValidator<ResendEmailOtpCommand>
+    internal sealed class ResendEmailOtpCommandValidator : AbstractValidator<ResendEmailOtpCommand>
     {
         public ResendEmailOtpCommandValidator()
         {
@@ -23,7 +23,7 @@ public static class ResendEmailOtp
         }
     }
 
-    public class ResendEmailOtpCommandHandler(
+    internal sealed class ResendEmailOtpCommandHandler(
         IEmailOtpService emailOtpService,
         IPublishEndpoint publishEndpoint
     ) : IRequestHandler<ResendEmailOtpCommand, OperationResult>
