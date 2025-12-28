@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharma.Identity.API.Extensions;
 using Pharma.Identity.Application.Features.TwoFactorAuthentication.Commands;
+using Pharma.Identity.Application.Features.TwoFactorAuthentication.DTOs;
 
 namespace Pharma.Identity.API.Controllers;
 
@@ -15,6 +16,13 @@ public class TwoFactorAuthenticationController(IMediator mediator) : ControllerB
     public async Task<IResult> Initialize2FaSetupAsync(CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new Initialize2FaSetup.Initialize2FaSetupCommand(), cancellationToken);
+        return result.ToResult();
+    }
+    
+    [HttpPost("setup/verify")]
+    public async Task<IResult> Verify2FaSetupAsync([FromBody] Verify2FaSetupRequest request, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new Verify2FaSetup.Verify2FaSetupCommand(request.Totp), cancellationToken);
         return result.ToResult();
     }
 }
