@@ -29,8 +29,8 @@ public class AuthenticationController(IMediator mediator) : ControllerBase
         return result.ToResult();
     }
 
-    [HttpPost("validate-otp")]
-    public async Task<IResult> ValidateAsync([FromBody] ValidateOtpRequest request, CancellationToken cancellationToken)
+    [HttpPost("validate-email-otp")]
+    public async Task<IResult> ValidateEmailOtpAsync([FromBody] ValidateOtpRequest request, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(
             new ValidateEmailOtp.ValidateEmailOtpCommand(request.Email, request.Otp),

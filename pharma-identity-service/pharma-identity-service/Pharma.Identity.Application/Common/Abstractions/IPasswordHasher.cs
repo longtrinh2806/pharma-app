@@ -4,5 +4,5 @@ public interface IPasswordHasher
 {
     string HashPassword(string password);
 
-    bool VerifyPassword(string password, string hash);
+    bool IsPasswordValid(string password, string hash);
 }

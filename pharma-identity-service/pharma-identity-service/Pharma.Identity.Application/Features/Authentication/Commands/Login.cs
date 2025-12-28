@@ -47,7 +47,7 @@ public static class Login
                 cancellationToken: cancellationToken
             );
 
-            if (user is null || passwordHasher.VerifyPassword(request.Password, user.Password))
+            if (user is null || !passwordHasher.IsPasswordValid(request.Password, user.Password))
             {
                 return OperationResult.BadRequest("Invalid email or password");
             }
@@ -57,11 +57,18 @@ public static class Login
                 return OperationResult.BadRequest("Account is locked");
             }
 
+            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(user.UserId);
+            try
+            {
+                await cachingService.RemoveAsync(refreshTokenCacheKey, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Failed to remove old refresh token for user {UserId}", user.UserId);
+            }
+
             var refreshToken = jwtTokenService.GenerateRefreshToken();
             var accessToken = jwtTokenService.GenerateAccessToken(user.UserId, user.Email);
-
-            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(user.UserId);
-
             try
             {
                 await cachingService.SetAsync(
