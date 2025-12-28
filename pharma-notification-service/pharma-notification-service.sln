@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "pharma-notification-service", "pharma-notification-service\pharma-notification-service.csproj", "{C2B2E96E-DB28-4F05-9A45-299D0E92F826}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Pharma.Notification.API", "Pharma.Notification.API\Pharma.Notification.API.csproj", "{C2B2E96E-DB28-4F05-9A45-299D0E92F826}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
