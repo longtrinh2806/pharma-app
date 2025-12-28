@@ -22,9 +22,9 @@ public class AuthenticationController(IMediator mediator) : ControllerBase
     }
 
     [HttpPost("resend-email-otp")]
-    public async Task<IResult> ResendEmailOtpAsync([FromBody] string email, CancellationToken cancellationToken)
+    public async Task<IResult> ResendEmailOtpAsync([FromBody] ResendEmailOtpRequest request, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ResendEmailOtp.ResendEmailOtpCommand(email), cancellationToken);
+        var result = await mediator.Send(new ResendEmailOtp.ResendEmailOtpCommand(request.Email), cancellationToken);
 
         return result.ToResult();
     }
@@ -44,6 +44,17 @@ public class AuthenticationController(IMediator mediator) : ControllerBase
     public async Task<IResult> LoginAsync([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(new Login.LoginCommand(request.Email, request.Password), cancellationToken);
+
+        return result.ToResult();
+    }
+
+    [HttpPost("refresh-token")]
+    public async Task<IResult> RefreshTokenAsync([FromBody] RefreshTokenRequest request, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(
+            new RefreshToken.RefreshTokenCommand(request.RefreshToken),
+            cancellationToken
+        );
 
         return result.ToResult();
     }

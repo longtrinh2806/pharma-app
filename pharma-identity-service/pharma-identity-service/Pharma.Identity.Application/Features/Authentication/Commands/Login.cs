@@ -67,7 +67,7 @@ public static class Login
                 logger.LogWarning(ex, "Failed to remove old refresh token for user {UserId}", user.UserId);
             }
 
-            var refreshToken = jwtTokenService.GenerateRefreshToken();
+            var refreshToken = jwtTokenService.GenerateRefreshToken(user.UserId, user.Email);
             var accessToken = jwtTokenService.GenerateAccessToken(user.UserId, user.Email);
             try
             {
