@@ -149,6 +149,21 @@ public static class DependencyInjection
 
         #endregion
 
+        #region Encryption Configuration
+
+        var encryptionKey = Environment.GetEnvironmentVariable("ENCRYPTION_KEY")!;
+        var encryptionIv = Environment.GetEnvironmentVariable("ENCRYPTION_IV")!;
+
+        var encryptionConfiguration = new EncryptionConfiguration
+        {
+            Key = encryptionKey,
+            Iv = encryptionIv
+        };
+
+        services.AddSingleton(encryptionConfiguration);
+
+        #endregion
+
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlyRepository<>));
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
@@ -158,6 +173,8 @@ public static class DependencyInjection
         services.AddScoped<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IEmailOtpService, EmailOtpService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddScoped<IJwtTokenConfiguration, JwtTokenConfiguration>();
+        services.AddScoped<IEncryptionService, EncryptionService>();
 
         services.AddHttpContextAccessor();
     }

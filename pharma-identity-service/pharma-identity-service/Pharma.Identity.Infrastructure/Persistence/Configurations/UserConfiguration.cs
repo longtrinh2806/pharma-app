@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Pharma.Identity.Application;
 using Pharma.Identity.Domain.Entities;
 
 namespace Pharma.Identity.Infrastructure.Persistence.Configurations;
@@ -8,7 +9,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 {
     public void Configure(EntityTypeBuilder<User> builder)
     {
-        builder.ToTable("user", Constants.IdentityDatabaseSchema);
+        builder.ToTable("user", Constant.IdentityDatabaseSchema);
 
         builder.HasKey(u => u.UserId);
 

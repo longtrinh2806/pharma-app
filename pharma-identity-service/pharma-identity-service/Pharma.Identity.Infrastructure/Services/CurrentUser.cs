@@ -10,7 +10,7 @@ public class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUse
     {
         get
         {
-            var userIdClaim = httpContextAccessor.HttpContext?.User?.FindFirst("UserId")?.Value;
+            var userIdClaim = httpContextAccessor.HttpContext?.User.FindFirst("userId")?.Value;
 
             if (userIdClaim != null && Ulid.TryParse(userIdClaim, out var ulid))
             {
@@ -21,5 +21,5 @@ public class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUse
         }
     }
 
-    public string? UserEmail => httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.Email)?.Value ?? null;
+    public string? UserEmail => httpContextAccessor.HttpContext?.User.FindFirst(ClaimTypes.Email)?.Value ?? null;
 }

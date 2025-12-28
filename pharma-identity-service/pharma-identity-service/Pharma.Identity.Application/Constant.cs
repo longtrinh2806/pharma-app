@@ -6,6 +6,7 @@ public static class Constant
     {
         public static string PendingUser(string email) => $"pending-user:{email}";
         public static string RefreshToken(Ulid userId) => $"refresh-token:{userId}";
+        public static string TwoFactorSetup(Ulid userId) => $"two-factor-setup:{userId}";
     }
 
     public static class CacheExpiration
@@ -13,4 +14,8 @@ public static class Constant
         public const int PendingUserMinutes = 5;
         public const int EmailOtpMinutes = 1;
     }
+    
+    public const string IdentityDatabaseSchema = "pharma_identity";
+
+    public const string ApplicationName = "PharmaApp";
 }
