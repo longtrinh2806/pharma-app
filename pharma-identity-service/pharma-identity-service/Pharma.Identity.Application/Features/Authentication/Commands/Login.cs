@@ -33,7 +33,7 @@ public static class Login
     internal sealed class LoginHandler(
         ILogger<LoginHandler> logger,
         ICachingService cachingService,
-        IPasswordHasher passwordHasher,
+        IHasher hasher,
         IJwtTokenService jwtTokenService,
         IReadOnlyRepository<User> userRepository,
         IJwtTokenConfiguration jwtTokenConfiguration
@@ -47,7 +47,7 @@ public static class Login
                 cancellationToken: cancellationToken
             );
 
-            if (user is null || !passwordHasher.IsPasswordValid(request.Password, user.Password))
+            if (user is null || !hasher.IsValueValid(request.Password, user.Password))
             {
                 return OperationResult.BadRequest("Invalid email or password");
             }

@@ -6,33 +6,34 @@ using Pharma.Identity.Application.Features.TwoFactorAuthentication.DTOs;
 
 namespace Pharma.Identity.Application.Features.TwoFactorAuthentication.Commands;
 
-public static class InitializeSetup
+public static class Initialize2FaSetup
 {
-    public record InitializeSetupCommand : IRequest<OperationResult<InitializeSetupResponse>>;
+    public record Initialize2FaSetupCommand : IRequest<OperationResult<InitializeSetupResponse>>;
 
     internal sealed class Handler(
+        IHasher hasher,
         ILogger<Handler> logger,
         ICurrentUser currentUser,
         ITotpService totpService,
         ICachingService cachingService
-    ) : IRequestHandler<InitializeSetupCommand, OperationResult<InitializeSetupResponse>>
+    ) : IRequestHandler<Initialize2FaSetupCommand, OperationResult<InitializeSetupResponse>>
     {
-        
-
-        public async Task<OperationResult<InitializeSetupResponse>> Handle(InitializeSetupCommand request,
+        public async Task<OperationResult<InitializeSetupResponse>> Handle(Initialize2FaSetupCommand request,
             CancellationToken cancellationToken)
         {
             try
             {
                 var secretKey = totpService.GenerateSecretKey();
-                var encryptedSecretKey = totpService.EncryptSecretKeyAsync(secretKey, cancellationToken);
+                var encryptedSecretKey = await totpService.EncryptSecretKeyAsync(secretKey, cancellationToken);
                 var qrCodeUrl = totpService.GenerateQrCodeUrl(currentUser.UserEmail!, secretKey);
                 var backupCodes = totpService.GenerateBackupCodes();
+
+                var hashedBackupCodes = backupCodes.Select(hasher.HashValue).ToList();
 
                 var setupData = new
                 {
                     EncryptedSecretKey = encryptedSecretKey,
-                    BackupCodes = backupCodes,
+                    HashedBackupCodes = hashedBackupCodes,
                     Email = currentUser.UserEmail,
                     CreatedAt = DateTime.UtcNow
                 };

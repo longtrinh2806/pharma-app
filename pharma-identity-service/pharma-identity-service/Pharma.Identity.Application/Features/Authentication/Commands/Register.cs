@@ -37,7 +37,7 @@ public static class Register
 
     internal sealed class RegisterCommandHandler(
         IMediator mediator,
-        IPasswordHasher passwordHasher,
+        IHasher hasher,
         ICachingService cachingService,
         IGenericRepository<User> userRepository
     ) : IRequestHandler<RegisterCommand, OperationResult>
@@ -71,7 +71,7 @@ public static class Register
             {
                 UserId = Ulid.NewUlid(),
                 Email = request.Email,
-                Password = passwordHasher.HashPassword(request.Password)
+                Password = hasher.HashValue(request.Password)
             };
 
             await mediator.Publish(new UserRegisteredEvent(newUser), cancellationToken);

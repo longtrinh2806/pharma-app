@@ -47,6 +47,10 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("first_name");
 
+                    b.Property<string>("HashedBackupCodes")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("hashed_backup_codes");
+
                     b.Property<bool>("IsAccountLocked")
                         .HasColumnType("boolean")
                         .HasColumnName("is_account_locked");

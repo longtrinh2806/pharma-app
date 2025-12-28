@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations.Schema;
 using Pharma.Identity.Domain.Abstractions;
 
 namespace Pharma.Identity.Domain.Entities;
@@ -17,6 +18,9 @@ public class User : AuditableEntity
     public bool IsTwoFactorEnabled { get; set; }
     
     public string? TotpSecretEncrypted { get; set; }
+    
+    [Column(TypeName = "jsonb")]
+    public string? HashedBackupCodes { get; set; }
     
     public bool IsAccountLocked { get; set; }
 }

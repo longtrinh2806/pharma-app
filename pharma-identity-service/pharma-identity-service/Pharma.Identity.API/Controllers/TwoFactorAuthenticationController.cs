@@ -11,10 +11,10 @@ namespace Pharma.Identity.API.Controllers;
 [Authorize]
 public class TwoFactorAuthenticationController(IMediator mediator) : ControllerBase
 {
-    [HttpPost("initialize")]
-    public async Task<IResult> InitializeSetupAsync(CancellationToken cancellationToken)
+    [HttpPost("setup/initialize")]
+    public async Task<IResult> Initialize2FaSetupAsync(CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new InitializeSetup.InitializeSetupCommand(), cancellationToken);
+        var result = await mediator.Send(new Initialize2FaSetup.Initialize2FaSetupCommand(), cancellationToken);
         return result.ToResult();
     }
 }

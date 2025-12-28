@@ -122,8 +122,22 @@ public static class DependencyInjection
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtConfiguration.SecretKey)),
                 ClockSkew = TimeSpan.Zero
             };
+            
+            options.Events = new JwtBearerEvents
+            {
+                OnTokenValidated = context =>
+                {
+                    var tokenTypeClaim = context.Principal?.FindFirst("tokenType")?.Value;
+
+                    if (tokenTypeClaim != "access")
+                    {
+                        context.Fail("Invalid token type. Only access tokens are allowed.");
+                    }
+
+                    return Task.CompletedTask;
+                }
+            };
         });
-        
 
         #endregion
 
@@ -170,11 +184,11 @@ public static class DependencyInjection
         services.AddScoped<AuditableEntityInterceptor>();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ICachingService, RedisCachingService>();
-        services.AddScoped<IPasswordHasher, PasswordHasher>();
+        services.AddScoped<IHasher, Hasher>();
         services.AddScoped<IEmailOtpService, EmailOtpService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
-        services.AddScoped<IJwtTokenConfiguration, JwtTokenConfiguration>();
         services.AddScoped<IEncryptionService, EncryptionService>();
+        services.AddScoped<ITotpService, TotpService>();
 
         services.AddHttpContextAccessor();
     }
