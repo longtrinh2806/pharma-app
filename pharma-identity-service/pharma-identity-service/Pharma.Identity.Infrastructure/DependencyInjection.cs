@@ -6,7 +6,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Pharma.Identity.Application.Common.Abstractions;
-using Pharma.Identity.Application.Features.Authentication.Messages;
 using Pharma.Identity.Infrastructure.Configurations;
 using Pharma.Identity.Infrastructure.Persistence;
 using Pharma.Identity.Infrastructure.Persistence.Interceptors;
@@ -73,10 +72,6 @@ public static class DependencyInjection
                         h.Password(userInfo[1]);
                     }
                 });
-
-                // Configure message topology for publishing
-                config.Message<SendOtpMailMessage>(e => { e.SetEntityName("send-otp-mail-exchange"); });
-                config.Publish<SendOtpMailMessage>(e => { e.ExchangeType = "direct"; });
 
                 config.ConfigureEndpoints(context);
             });

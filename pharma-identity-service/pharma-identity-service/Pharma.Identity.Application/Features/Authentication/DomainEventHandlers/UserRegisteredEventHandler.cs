@@ -30,7 +30,7 @@ public class UserRegisteredEventHandler(
         );
 
         await publishEndpoint.Publish(
-            new SendOtpMailMessage(notification.User.Email, otp),
+            new IdentityUserRegisteredEvent(notification.User.Email, otp),
             context => { context.TimeToLive = TimeSpan.FromMinutes(Constant.CacheExpiration.EmailOtpMinutes); },
             cancellationToken
         );

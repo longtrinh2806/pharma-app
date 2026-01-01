@@ -37,7 +37,7 @@ public static class ResendEmailOtp
             );
 
             await publishEndpoint.Publish(
-                new SendOtpMailMessage(request.Email, otp),
+                new IdentityUserRegisteredEvent(request.Email, otp),
                 context => { context.TimeToLive = TimeSpan.FromMinutes(Constant.CacheExpiration.EmailOtpMinutes); },
                 cancellationToken
             );

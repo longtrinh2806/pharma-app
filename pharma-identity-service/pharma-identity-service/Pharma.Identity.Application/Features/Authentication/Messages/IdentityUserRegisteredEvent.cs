@@ -1,3 +1,3 @@
 namespace Pharma.Identity.Application.Features.Authentication.Messages;
 
-public record SendOtpMailMessage(string Email, string Otp);
+public record IdentityUserRegisteredEvent(string Email, string Otp);
