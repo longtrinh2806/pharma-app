@@ -30,12 +30,38 @@ public class TotpService(IEncryptionService encryptionService) : ITotpService
 
     public string GenerateTotp(string secretKey)
     {
-        throw new NotImplementedException();
+        var secretKeyBytes = Base32Encoding.ToBytes(secretKey);
+        var totp = new Totp(secretKeyBytes);
+        return totp.ComputeTotp();
     }
 
     public bool ValidateTotp(string secretKey, string totpCode)
     {
-        throw new NotImplementedException();
+        var secretKeyBytes = Base32Encoding.ToBytes(secretKey);
+        var totp = new Totp(secretKeyBytes);
+
+        // Check current time window and ±1 time window (±30 seconds) for clock drift
+        var currentTime = DateTime.UtcNow;
+
+        // Check current window
+        if (totp.ComputeTotp(currentTime) == totpCode)
+        {
+            return true;
+        }
+
+        // Check previous window (30 seconds ago)
+        if (totp.ComputeTotp(currentTime.AddSeconds(-30)) == totpCode)
+        {
+            return true;
+        }
+
+        // Check next window (30 seconds ahead)
+        if (totp.ComputeTotp(currentTime.AddSeconds(30)) == totpCode)
+        {
+            return true;
+        }
+
+        return false;
     }
 
     public List<string> GenerateBackupCodes()
