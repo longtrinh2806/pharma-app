@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Application.Common.OperationResult;
 using Pharma.Identity.Application.Features.TwoFactorAuthentication.DTOs;
+using Pharma.Identity.Domain.Entities;
 
 namespace Pharma.Identity.Application.Features.TwoFactorAuthentication.Commands;
 
@@ -15,7 +16,8 @@ public static class Initialize2FaSetup
         ILogger<Handler> logger,
         ICurrentUser currentUser,
         ITotpService totpService,
-        ICachingService cachingService
+        ICachingService cachingService,
+        IGenericRepository<User> userRepository
     ) : IRequestHandler<Initialize2FaSetupCommand, OperationResult<InitializeSetupResponse>>
     {
         public async Task<OperationResult<InitializeSetupResponse>> Handle(Initialize2FaSetupCommand request,
@@ -23,6 +25,21 @@ public static class Initialize2FaSetup
         {
             try
             {
+                var existingUser = await userRepository.GetFirstOrDefaultAsync(
+                    user => user.UserId == currentUser.UserId,
+                    cancellationToken
+                );
+                
+                if (existingUser == null)
+                {
+                    return OperationResult.NotFound("User not found");
+                }
+                
+                if (existingUser.IsTwoFactorEnabled || !string.IsNullOrEmpty(existingUser.TotpSecretEncrypted))
+                {
+                    return OperationResult.BadRequest("Two-factor authentication is already enabled");
+                }
+
                 var secretKey = totpService.GenerateSecretKey();
                 var encryptedSecretKey = await totpService.EncryptSecretKeyAsync(secretKey, cancellationToken);
                 var qrCodeUrl = totpService.GenerateQrCodeUrl(currentUser.UserEmail!, secretKey);
@@ -30,11 +47,11 @@ public static class Initialize2FaSetup
 
                 var hashedBackupCodes = backupCodes.Select(hasher.HashValue).ToList();
 
-                var setupData = new
+                var setupData = new TwoFactorSetupCacheDto
                 {
                     EncryptedSecretKey = encryptedSecretKey,
                     HashedBackupCodes = hashedBackupCodes,
-                    Email = currentUser.UserEmail,
+                    Email = currentUser.UserEmail!,
                     CreatedAt = DateTime.UtcNow
                 };
 
@@ -53,7 +70,6 @@ public static class Initialize2FaSetup
                     QrCodeUrl = qrCodeUrl,
                     BackupCodes = backupCodes
                 };
-
 
                 return OperationResult.Ok(response);
             }
