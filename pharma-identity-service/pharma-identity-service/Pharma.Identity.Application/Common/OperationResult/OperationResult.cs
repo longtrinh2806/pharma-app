@@ -10,6 +10,7 @@ public class OperationResult : BaseOperationResult
     }
 
     public static OperationResult Ok() => new OperationResult(HttpStatusCode.OK);
+
     public static OperationResult BadRequest(string? message = null)
         => new(HttpStatusCode.BadRequest) { Errors = { { "message", message } } };
 
@@ -18,6 +19,9 @@ public class OperationResult : BaseOperationResult
 
     public static OperationResult NoContent(string? message = null)
         => new(HttpStatusCode.NoContent) { Errors = { { "message", message } } };
+    
+    public static OperationResult NotFound(string? message = null)
+        => new(HttpStatusCode.NotFound) { Errors = { { "message", message } } };
 
     public static OperationResult Forbidden(string? message = null)
         => new(HttpStatusCode.Forbidden) { Errors = { { "message", message } } };
