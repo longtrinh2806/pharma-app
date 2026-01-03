@@ -53,28 +53,28 @@ public class GenericRepository<TEntity>(
         await unitOfWork.CommitAsync(cancellationToken);
     }
 
-    public async Task Update(TEntity entity)
+    public async Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         DbSet.Update(entity);
-        await unitOfWork.CommitAsync();
+        await unitOfWork.CommitAsync(cancellationToken);
     }
 
-    public async Task UpdateRange(IEnumerable<TEntity> entities)
+    public async Task UpdateRange(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
     {
         DbSet.UpdateRange(entities);
-        await unitOfWork.CommitAsync();
+        await unitOfWork.CommitAsync( cancellationToken);
     }
 
-    public async Task Delete(TEntity entity)
+    public async Task Delete(TEntity entity, CancellationToken cancellationToken = default)
     {
         DbSet.Remove(entity);
-        await unitOfWork.CommitAsync();
+        await unitOfWork.CommitAsync(cancellationToken);
     }
 
-    public async Task DeleteRange(IEnumerable<TEntity> entities)
+    public async Task DeleteRange(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
     {
         DbSet.RemoveRange(entities);
-        await  unitOfWork.CommitAsync();
+        await  unitOfWork.CommitAsync(cancellationToken);
     }
 
     private static IQueryable<TEntity> ApplyQueryOptions(
