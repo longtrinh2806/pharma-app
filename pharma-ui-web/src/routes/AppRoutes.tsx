@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Login, Register, Home } from '../pages';
 import ProtectedRoute from '../components/ProtectedRoute';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '@/hooks';
 
 export default function AppRoutes() {
   const { isAuthenticated } = useAuth();

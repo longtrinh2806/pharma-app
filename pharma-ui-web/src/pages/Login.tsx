@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input, Card, Alert } from '../components/ui';
-import { authService, getApiErrorMessage } from '../api';
-import { useAuth } from '../contexts/AuthContext';
-import { t } from '../locales/i18n';
+import { authService as apiAuthService, getApiErrorMessage } from '../api';
+import { useAuth, useTranslation } from '@/hooks';
 
 interface LoginFormData {
   email: string;
@@ -18,6 +17,8 @@ interface FormErrors {
 export default function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
+  const { t } = useTranslation();
+  
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
     password: '',
@@ -65,7 +66,13 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      const response = await authService.login(formData);
+      const response = await apiAuthService.login(formData);
+      
+      if (!response.isSuccess || !response.value) {
+        setServerError(translations.errors.loginFailed);
+        return;
+      }
+
       const { accessToken, refreshToken, userRole } = response.value;
       login(accessToken, refreshToken, { email: formData.email, role: userRole });
       navigate('/home');

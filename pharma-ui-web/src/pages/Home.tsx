@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Button, Alert } from '../components/ui';
-import { healthService } from '../api';
-import { useAuth } from '../contexts/AuthContext';
+import { Card, Button, Badge } from '../components/ui';
+import { healthService } from '@/api';
+import { useAuth } from '@/hooks';
 
 interface HealthStatus {
   status: 'healthy' | 'unhealthy' | null;
@@ -14,6 +14,7 @@ interface HealthStatus {
 export default function Home() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  
   const [healthStatus, setHealthStatus] = useState<HealthStatus>({
     status: null,
     message: 'Click the button to check API health',
@@ -33,10 +34,10 @@ export default function Home() {
         message,
         timestamp: new Date().toISOString(),
       });
-    } catch (err) {
+    } catch (error) {
       setHealthStatus({
         status: 'unhealthy',
-        message: 'Failed to connect to API',
+        message: `Failed to connect to API: ${error}`,
       });
     } finally {
       setIsCheckingHealth(false);
@@ -48,40 +49,20 @@ export default function Home() {
     navigate('/login');
   };
 
-  const getRoleBadgeColor = (role: string): string => {
+  const getRoleVariant = (role: string): 'purple' | 'blue' | 'secondary' => {
     switch (role.toLowerCase()) {
-      case 'admin':
-        return 'bg-purple-100 text-purple-700';
-      case 'editor':
-        return 'bg-blue-100 text-blue-700';
-      case 'viewer':
-        return 'bg-gray-100 text-gray-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
+      case 'admin': return 'purple';
+      case 'editor': return 'blue';
+      default: return 'secondary';
     }
   };
 
-  const getHealthBadgeColor = (status: string | null): string => {
-    if (status === null) return 'bg-gray-100 text-gray-700';
-    return status === 'healthy'
-      ? 'bg-green-100 text-green-700'
-      : 'bg-red-100 text-red-700';
+  const getHealthVariant = (status: string | null): 'success' | 'error' | 'secondary' => {
+    if (!status) return 'secondary';
+    return status === 'healthy' ? 'success' : 'error';
   };
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <Card className="max-w-md">
-          <Alert variant="error">User information not found. Please log in again.</Alert>
-          <div className="mt-4 text-center">
-            <Button onClick={handleLogout} variant="secondary">
-              Go to Login
-            </Button>
-          </div>
-        </Card>
-      </div>
-    );
-  }
+  if (!user) return null;
 
   return (
     <div className="min-h-screen bg-slate-50 p-8">
@@ -115,13 +96,9 @@ export default function Home() {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-slate-600 text-sm">Role:</span>
-              <span
-                className={`px-4 py-2 rounded-full text-sm font-medium ${getRoleBadgeColor(
-                  user.role
-                )}`}
-              >
+              <Badge variant={getRoleVariant(user.role)}>
                 {user.role}
-              </span>
+              </Badge>
             </div>
           </div>
         </Card>
@@ -140,13 +117,9 @@ export default function Home() {
               Check Health
             </Button>
             {healthStatus.status && (
-              <span
-                className={`px-4 py-2 rounded-full text-sm font-medium ${getHealthBadgeColor(
-                  healthStatus.status
-                )}`}
-              >
+              <Badge variant={getHealthVariant(healthStatus.status)}>
                 {healthStatus.status === 'healthy' ? 'Healthy' : 'Unhealthy'}
-              </span>
+              </Badge>
             )}
           </div>
           <div className="bg-slate-50 rounded-lg p-4">
@@ -154,11 +127,6 @@ export default function Home() {
             {healthStatus.timestamp && (
               <p className="text-slate-500 text-sm mt-2">
                 Last checked: {new Date(healthStatus.timestamp).toLocaleString()}
-              </p>
-            )}
-            {healthStatus.version && (
-              <p className="text-slate-500 text-sm">
-                Version: {healthStatus.version}
               </p>
             )}
           </div>

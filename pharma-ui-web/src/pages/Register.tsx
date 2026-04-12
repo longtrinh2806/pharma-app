@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input, Card, Alert } from '../components/ui';
-import { authService, getApiErrorMessage } from '../api';
-import { useAuth } from '../contexts/AuthContext';
-import { t } from '../locales/i18n';
+import { authService, getApiErrorMessage } from '@/api';
+import { useAuth, useTranslation } from '@/hooks';
 
 interface RegisterFormData {
     email: string;
@@ -20,6 +19,8 @@ interface FormErrors {
 export default function Register() {
     const navigate = useNavigate();
     const { login } = useAuth();
+    const { t } = useTranslation();
+    
     const [formData, setFormData] = useState<RegisterFormData>({
         email: '',
         password: '',
@@ -98,9 +99,15 @@ export default function Register() {
                 password: formData.password,
                 confirmPassword: formData.confirmPassword,
             });
+
+            if (!response.isSuccess || !response.value) {
+                setServerError(translations.errors.registerFailed);
+                return;
+            }
+
             const { accessToken, refreshToken, userRole } = response.value;
             login(accessToken, refreshToken, { email: formData.email, role: userRole });
-            navigate('/');
+            navigate('/home');
         } catch (error) {
             setServerError(getApiErrorMessage(error));
             setFormData(prev => ({

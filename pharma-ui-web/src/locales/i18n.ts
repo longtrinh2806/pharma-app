@@ -12,7 +12,7 @@ const translations: Record<Locale, typeof en> = {
   zh: en,
 };
 
-const STORAGE_KEY = 'locale';
+export const STORAGE_KEY = 'locale';
 
 export const getCurrentLocale = (): Locale => {
   const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;

@@ -1,12 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { API_ENDPOINTS } from '../endpoints';
-import {
-  getRefreshToken,
-  setAuthTokens,
-  clearAuthStorage,
-} from '../apiError';
-import { AUTH_ROUTES } from '../../constants';
-import { t } from '../../locales/i18n';
+import { API_ENDPOINTS } from '@/api';
+import { authService } from '@/services/auth.service.ts';
+import { AUTH_ROUTES } from '@/constants';
 
 interface RetryableConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
@@ -14,16 +9,15 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
 
 export const handleAuthError = async (error: AxiosError): Promise<never> => {
   const originalRequest = error.config as RetryableConfig;
-  const translations = t();
 
   if (error.response?.status === 401 && !originalRequest._retry) {
     originalRequest._retry = true;
 
-    const refreshToken = getRefreshToken();
+    const refreshToken = authService.getRefreshToken();
     if (!refreshToken) {
-      clearAuthStorage();
+      authService.clearAuthData();
       window.location.href = AUTH_ROUTES.LOGIN;
-      throw new Error(translations.errors.noRefreshToken);
+      throw new Error('Session expired');
     }
 
     try {
@@ -32,16 +26,23 @@ export const handleAuthError = async (error: AxiosError): Promise<never> => {
       });
 
       const { accessToken, refreshToken: newRefreshToken } = response.data.value;
-      setAuthTokens(accessToken, newRefreshToken);
+      const user = authService.getUserInfo();
+      
+      if (user) {
+        authService.setAuthData(accessToken, newRefreshToken, user);
+      } else {
+        authService.updateAccessToken(accessToken);
+        authService.updateRefreshToken(newRefreshToken);
+      }
 
       if (originalRequest.headers) {
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
       }
       return axios(originalRequest);
     } catch {
-      clearAuthStorage();
+      authService.clearAuthData();
       window.location.href = AUTH_ROUTES.LOGIN;
-      throw new Error(translations.errors.sessionExpired);
+      throw new Error('Session expired');
     }
   }
 
