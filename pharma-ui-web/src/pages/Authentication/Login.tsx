@@ -4,6 +4,7 @@ import {Button, Input, Card, Alert} from '../../components/ui';
 import {getApiErrorMessage} from '@/api';
 import {authService as apiAuthService} from '@/services';
 import {useAuth, useTranslation} from '@/hooks';
+import toast from 'react-hot-toast';
 
 interface LoginFormData {
     email: string;
@@ -76,6 +77,7 @@ export default function Login() {
 
             const {accessToken, refreshToken, userRole} = response.value;
             login(accessToken, refreshToken, {email: formData.email, role: userRole});
+            toast.success(translations.login.success || "Logged in successfully!");
             navigate('/home');
         } catch (error) {
             setServerError(getApiErrorMessage(error));

@@ -35,6 +35,7 @@ export const en = {
         noAccount: "Don't have an account?",
         registerLink: 'Sign up',
         loading: 'Signing in...',
+        success: 'Logged in successfully!',
     },
     register: {
         title: 'Create Account',
@@ -62,6 +63,7 @@ export const en = {
         verifyButton: 'Verify Account',
         backToLogin: 'Back to Login',
         validationFailed: 'OTP Validation failed. Please try again.',
+        success: 'Account created successfully!',
     },
     common: {
         orDivider: 'or continue with',

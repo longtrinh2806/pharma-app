@@ -23,6 +23,10 @@ export const authService = {
         return response.data;
     },
 
+    resendOtp: async (data: { email: string }): Promise<void> => {
+        await api.post(API_ENDPOINTS.AUTH.RESEND_OTP, data);
+    },
+
     refreshToken: (data: RefreshTokenRequest) =>
         api.post<AuthResponse>(API_ENDPOINTS.AUTH.REFRESH, data),
 };
