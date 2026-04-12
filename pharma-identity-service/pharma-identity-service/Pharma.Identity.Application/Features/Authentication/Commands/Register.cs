@@ -11,7 +11,7 @@ public static class Register
 {
     public record RegisterCommand(string Email, string Password, string ConfirmPassword) : IRequest<OperationResult>;
 
-    internal sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
+    public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
     {
         public RegisterCommandValidator()
         {
@@ -25,7 +25,7 @@ public static class Register
                 .NotEmpty()
                 .WithMessage("Password is required")
                 .MinimumLength(8)
-                .WithMessage("Password must be at least 8 characters");
+                .WithMessage("Password must be at least 12 characters");
 
             RuleFor(x => x.ConfirmPassword)
                 .NotEmpty()

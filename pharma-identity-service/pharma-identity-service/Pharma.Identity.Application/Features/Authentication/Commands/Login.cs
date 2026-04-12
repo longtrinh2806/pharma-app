@@ -12,7 +12,7 @@ public static class Login
 {
     public record LoginCommand(string Email, string Password) : IRequest<OperationResult<LoginResponse>>;
 
-    internal sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
+    public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
     {
         public LoginCommandValidator()
         {
@@ -25,15 +25,15 @@ public static class Login
             RuleFor(x => x.Password)
                 .NotEmpty()
                 .WithMessage("Password is required")
-                .MinimumLength(8)
-                .WithMessage("Password must be at least 8 characters");
+                .MinimumLength(12)
+                .WithMessage("Password must be at least 12 characters");
         }
     }
 
     internal sealed class LoginHandler(
+        IHasher hasher,
         ILogger<LoginHandler> logger,
         ICachingService cachingService,
-        IHasher hasher,
         IJwtTokenService jwtTokenService,
         IReadOnlyRepository<User> userRepository,
         IJwtTokenConfiguration jwtTokenConfiguration

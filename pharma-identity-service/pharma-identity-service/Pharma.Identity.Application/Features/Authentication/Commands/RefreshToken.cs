@@ -12,7 +12,7 @@ public static class RefreshToken
 {
     public record RefreshTokenCommand(string RefreshToken) : IRequest<OperationResult<LoginResponse>>;
 
-    internal sealed class RefreshTokenCommandValidator : AbstractValidator<RefreshTokenCommand>
+    public sealed class RefreshTokenCommandValidator : AbstractValidator<RefreshTokenCommand>
     {
         public RefreshTokenCommandValidator()
         {
