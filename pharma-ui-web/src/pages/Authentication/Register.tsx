@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Button, Input, Card, Alert } from '../components/ui';
-import { authService, getApiErrorMessage } from '@/api';
-import { useAuth, useTranslation } from '@/hooks';
+import {useState} from 'react';
+import {Link, useNavigate} from 'react-router-dom';
+import {Button, Input, Card, Alert} from '../../components/ui';
+import {getApiErrorMessage} from '@/api';
+import {authService} from '@/services';
+import {useTranslation} from '@/hooks';
 
 interface RegisterFormData {
     email: string;
@@ -18,9 +19,8 @@ interface FormErrors {
 
 export default function Register() {
     const navigate = useNavigate();
-    const { login } = useAuth();
-    const { t } = useTranslation();
-    
+    const {t} = useTranslation();
+
     const [formData, setFormData] = useState<RegisterFormData>({
         email: '',
         password: '',
@@ -79,9 +79,9 @@ export default function Register() {
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-        setErrors(prev => ({ ...prev, [name]: undefined }));
+        const {name, value} = e.target;
+        setFormData(prev => ({...prev, [name]: value}));
+        setErrors(prev => ({...prev, [name]: undefined}));
         setServerError(null);
     };
 
@@ -100,14 +100,12 @@ export default function Register() {
                 confirmPassword: formData.confirmPassword,
             });
 
-            if (!response.isSuccess || !response.value) {
+            if (!response.isSuccess) {
                 setServerError(translations.errors.registerFailed);
                 return;
             }
 
-            const { accessToken, refreshToken, userRole } = response.value;
-            login(accessToken, refreshToken, { email: formData.email, role: userRole });
-            navigate('/home');
+            navigate('/validate-email-otp', {state: {email: formData.email}});
         } catch (error) {
             setServerError(getApiErrorMessage(error));
             setFormData(prev => ({

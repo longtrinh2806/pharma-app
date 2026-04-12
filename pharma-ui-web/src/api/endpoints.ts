@@ -7,11 +7,9 @@ export const API_ENDPOINTS = {
     LOGIN: `${API_URL}/authentication/login`,
     REGISTER: `${API_URL}/authentication/register`,
     REFRESH: `${API_URL}/authentication/refresh`,
+    VALIDATE_OTP: `${API_URL}/authentication/validate-email-otp`
   },
   HEALTH: {
     CHECK: `${API_URL}/health`,
   },
-} as const;
-
-export type AuthEndpoint = (typeof API_ENDPOINTS.AUTH)[keyof typeof API_ENDPOINTS.AUTH];
-export type HealthEndpoint = (typeof API_ENDPOINTS.HEALTH)[keyof typeof API_ENDPOINTS.HEALTH];
+};
