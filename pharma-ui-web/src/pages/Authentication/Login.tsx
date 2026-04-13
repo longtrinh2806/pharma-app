@@ -75,8 +75,8 @@ export default function Login() {
                 return;
             }
 
-            const {accessToken, refreshToken, userRole} = response.value;
-            login(accessToken, refreshToken, {email: formData.email, role: userRole});
+            const {accessToken, userRole} = response.value;
+            login(accessToken, {email: formData.email, role: userRole});
             toast.success(translations.login.success || "Logged in successfully!");
             navigate('/home');
         } catch (error) {

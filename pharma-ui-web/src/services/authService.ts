@@ -3,7 +3,6 @@ import type {
     LoginRequest,
     RegisterRequest,
     AuthResponse,
-    RefreshTokenRequest,
     ValidateOtpRequest,
 } from '@/types/auth.ts';
 
@@ -27,6 +26,6 @@ export const authService = {
         await api.post(API_ENDPOINTS.AUTH.RESEND_OTP, data);
     },
 
-    refreshToken: (data: RefreshTokenRequest) =>
-        api.post<AuthResponse>(API_ENDPOINTS.AUTH.REFRESH, data),
+    refreshToken: () =>
+        api.post<AuthResponse>(API_ENDPOINTS.AUTH.REFRESH, {}),
 };

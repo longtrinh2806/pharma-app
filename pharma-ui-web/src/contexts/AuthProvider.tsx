@@ -17,8 +17,8 @@ export function AuthProvider({children}: { children: ReactNode }) {
     const [authState, setAuthState] = useState(loadInitialState);
 
     const login = useCallback(
-        (accessToken: string, refreshToken: string, user: UserInfo) => {
-            authStorageService.setAuthData(accessToken, refreshToken, user);
+        (accessToken: string, user: UserInfo) => {
+            authStorageService.setAuthData(accessToken, user);
             setAuthState({isAuthenticated: true, user});
         },
         [],

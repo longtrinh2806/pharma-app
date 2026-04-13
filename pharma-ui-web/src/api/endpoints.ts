@@ -6,7 +6,7 @@ export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: `${API_URL}/authentication/login`,
     REGISTER: `${API_URL}/authentication/register`,
-    REFRESH: `${API_URL}/authentication/refresh`,
+    REFRESH: `${API_URL}/authentication/refresh-token`,
     VALIDATE_OTP: `${API_URL}/authentication/validate-email-otp`,
     RESEND_OTP: `${API_URL}/authentication/resend-email-otp`
   },

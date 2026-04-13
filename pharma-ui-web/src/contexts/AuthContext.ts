@@ -4,7 +4,7 @@ import type {UserInfo} from '@/services';
 export interface AuthContextType {
     isAuthenticated: boolean;
     user: UserInfo | null;
-    login: (accessToken: string, refreshToken: string, user: UserInfo) => void;
+    login: (accessToken: string, user: UserInfo) => void;
     logout: () => void;
 }
 

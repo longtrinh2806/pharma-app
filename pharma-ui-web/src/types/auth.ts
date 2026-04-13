@@ -18,16 +18,11 @@ export interface User {
 export interface AuthResponse {
     value?: {
         accessToken: string;
-        refreshToken: string;
         userRole: string;
     };
     isSuccess: boolean;
     statusCode: number;
     errors: Record<string, unknown>;
-}
-
-export interface RefreshTokenRequest {
-    refreshToken: string;
 }
 
 export interface ValidateOtpRequest {
