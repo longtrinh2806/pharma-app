@@ -32,7 +32,7 @@ public static class ResendEmailOtp
         {
             var otp = await emailOtpService.GenerateEmailOtpAsync(
                 email: request.Email,
-                expiration: TimeSpan.FromMinutes(Constant.CacheExpiration.PendingUserMinutes),
+                expiration: TimeSpan.FromMinutes(Constant.CacheExpiration.EmailOtpMinutes),
                 cancellationToken: cancellationToken
             );
 

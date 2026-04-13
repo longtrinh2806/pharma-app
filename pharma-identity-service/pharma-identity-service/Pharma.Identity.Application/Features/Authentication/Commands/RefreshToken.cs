@@ -25,6 +25,7 @@ public static class RefreshToken
     internal sealed class RefreshTokenCommandHandler(
         ICachingService cachingService,
         IJwtTokenService jwtTokenService,
+        IJwtTokenConfiguration jwtTokenConfiguration,
         ILogger<RefreshTokenCommandHandler> logger
     ) : IRequestHandler<RefreshTokenCommand, OperationResult<LoginResponse>>
     {
@@ -54,32 +55,25 @@ public static class RefreshToken
                 return cacheValidationResult.Error!;
             }
 
-            // Step 4: Calculate remaining TTL
-            var ttlResult = CalculateRemainingTtl(principal, userId);
-            if (!ttlResult.IsSuccess)
-            {
-                return ttlResult.Error!;
-            }
-
-            var remainingTtl = ttlResult.Value;
-
             // Step 5: Invalidate old refresh token
             var invalidationResult = await InvalidateOldRefreshToken(userId, cancellationToken);
             if (!invalidationResult.IsSuccess)
             {
                 return invalidationResult.Error!;
             }
+            
+            var expirationTimeSpan = TimeSpan.FromDays(jwtTokenConfiguration.RefreshTokenExpirationDays);
 
             // Step 6: Generate new tokens with remaining TTL
             var newAccessToken = jwtTokenService.GenerateAccessToken(userId, email);
             var newRefreshToken = jwtTokenService.GenerateRefreshToken(
                 userId: userId,
                 email: email,
-                expiration: remainingTtl
+                expiration: expirationTimeSpan
             );
 
             // Step 7: Store new refresh token in cache
-            var storeResult = await StoreNewRefreshToken(userId, newRefreshToken, remainingTtl, cancellationToken);
+            var storeResult = await StoreNewRefreshToken(userId, newRefreshToken, expirationTimeSpan, cancellationToken);
             if (!storeResult.IsSuccess)
             {
                 return storeResult.Error!;
@@ -87,7 +81,7 @@ public static class RefreshToken
 
             logger.LogInformation(
                 "Successfully refreshed tokens for user {UserId} with remaining TTL {RemainingMinutes:F2} minutes",
-                userId, remainingTtl.TotalMinutes);
+                userId, expirationTimeSpan.TotalMinutes);
 
             return OperationResult.Ok(new LoginResponse(
                 RequiresTwoFactor: false,
@@ -140,28 +134,6 @@ public static class RefreshToken
                 logger.LogError(ex, "Failed to retrieve refresh token from cache for user {UserId}", userId);
                 return (false, OperationResult.BadRequest("Failed to validate refresh token"));
             }
-        }
-
-        private (bool IsSuccess, TimeSpan Value, OperationResult<LoginResponse>? Error) CalculateRemainingTtl(
-            ClaimsPrincipal principal,
-            Ulid userId)
-        {
-            var expirationClaim = principal.Claims.FirstOrDefault(c => c.Type == "exp");
-            if (expirationClaim is null || !long.TryParse(expirationClaim.Value, out var expirationUnix))
-            {
-                return (false, TimeSpan.Zero, OperationResult.Unauthorized("Invalid token expiration"));
-            }
-
-            var expirationTime = DateTimeOffset.FromUnixTimeSeconds(expirationUnix);
-            var remainingTtl = expirationTime - DateTimeOffset.UtcNow;
-
-            if (remainingTtl > TimeSpan.Zero)
-            {
-                return (true, remainingTtl, null);
-            }
-
-            logger.LogWarning("Refresh token expired for user {UserId}", userId);
-            return (false, TimeSpan.Zero, OperationResult.Unauthorized("Refresh token expired"));
         }
 
         private async Task<(bool IsSuccess, OperationResult<LoginResponse>? Error)> InvalidateOldRefreshToken(

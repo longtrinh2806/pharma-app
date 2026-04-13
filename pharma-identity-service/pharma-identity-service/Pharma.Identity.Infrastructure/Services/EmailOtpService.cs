@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Pharma.Identity.Application.Common.Abstractions;
 
 namespace Pharma.Identity.Infrastructure.Services;
@@ -5,9 +6,9 @@ namespace Pharma.Identity.Infrastructure.Services;
 public class EmailOtpService(ICachingService cachingService) : IEmailOtpService
 {
     private const int DefaultOtpExpirationMinutes = 1;
-    private readonly Random _random = new();
 
-    public async Task<string> GenerateEmailOtpAsync(string email, TimeSpan? expiration = null, CancellationToken cancellationToken = default)
+    public async Task<string> GenerateEmailOtpAsync(string email, TimeSpan? expiration = null,
+        CancellationToken cancellationToken = default)
     {
         var otp = GenerateRandomOtp();
         var cachedKey = $"otp:{email}";
@@ -25,16 +26,23 @@ public class EmailOtpService(ICachingService cachingService) : IEmailOtpService
     public async Task<bool> VerifyEmailOtpAsync(string email, string otp, CancellationToken cancellationToken = default)
     {
         var cachedKey = $"otp:{email}";
-        var cachedOtp = await cachingService.GetAsync<string>( 
+        var cachedOtp = await cachingService.GetAsync<string>(
             key: cachedKey,
             cancellationToken: cancellationToken
         );
 
-        return cachedOtp != null && cachedOtp == otp;
+        if (cachedOtp == null || cachedOtp != otp)
+        {
+            return false;
+        }
+
+        // IMPORTANT: Remove OTP after successful consumption to prevent Replay Attacks
+        await cachingService.RemoveAsync(cachedKey, cancellationToken);
+        return true;
     }
 
-    private string GenerateRandomOtp()
+    private static string GenerateRandomOtp()
     {
-        return _random.Next(100000, 999999).ToString();
+        return RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
     }
 }

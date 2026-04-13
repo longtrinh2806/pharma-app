@@ -58,17 +58,9 @@ public static class Login
             }
 
             var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(user.UserId);
-            try
-            {
-                await cachingService.RemoveAsync(refreshTokenCacheKey, cancellationToken);
-            }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Failed to remove old refresh token for user {UserId}", user.UserId);
-            }
-
             var refreshToken = jwtTokenService.GenerateRefreshToken(user.UserId, user.Email);
             var accessToken = jwtTokenService.GenerateAccessToken(user.UserId, user.Email);
+
             try
             {
                 await cachingService.SetAsync(
