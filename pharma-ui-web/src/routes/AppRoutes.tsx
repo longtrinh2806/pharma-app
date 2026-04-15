@@ -1,5 +1,5 @@
 import {Routes, Route, Navigate} from 'react-router-dom';
-import {Login, Register, ValidateEmailOtp, Home} from '../pages';
+import {Login, Register, ValidateEmailOtp, Home, PersonalInformation} from '../pages';
 import ProtectedRoute from '../components/ProtectedRoute';
 import {useAuth} from '@/hooks';
 
@@ -30,6 +30,14 @@ export default function AppRoutes() {
                 element={
                     <ProtectedRoute>
                         <Home/>
+                    </ProtectedRoute>
+                }
+            />
+            <Route
+                path="/profile"
+                element={
+                    <ProtectedRoute>
+                        <PersonalInformation/>
                     </ProtectedRoute>
                 }
             />

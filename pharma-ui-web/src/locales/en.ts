@@ -68,6 +68,9 @@ export const en = {
     common: {
         orDivider: 'or continue with',
     },
+    profile: {
+        personalInfo: 'Personal Information',
+    },
 } as const;
 
 export type TranslationKey = keyof typeof en;

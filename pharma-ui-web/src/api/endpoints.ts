@@ -13,4 +13,7 @@ export const API_ENDPOINTS = {
   HEALTH: {
     CHECK: `${API_URL}/health`,
   },
+  USER: {
+    PROFILE: `${API_URL}/userprofile`,
+  },
 };
