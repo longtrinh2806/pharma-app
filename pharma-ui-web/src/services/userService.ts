@@ -9,6 +9,11 @@ export interface UserProfile {
   isTwoFactorEnabled: boolean;
 }
 
+export interface UpdateProfileRequest {
+  firstName: string;
+  lastName: string;
+}
+
 export interface ApiResponse<T> {
   value: T;
   isSuccess: boolean;
@@ -30,6 +35,11 @@ class UserService {
 
   async getProfile(): Promise<ApiResponse<UserProfile>> {
     const response = await api.get<ApiResponse<UserProfile>>(API_ENDPOINTS.USER.PROFILE);
+    return response.data;
+  }
+
+  async updateProfile(data: UpdateProfileRequest): Promise<ApiResponse<UserProfile>> {
+    const response = await api.put<ApiResponse<UserProfile>>(API_ENDPOINTS.USER.PROFILE, data);
     return response.data;
   }
 }
