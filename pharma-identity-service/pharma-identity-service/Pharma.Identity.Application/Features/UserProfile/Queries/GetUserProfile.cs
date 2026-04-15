@@ -8,15 +8,15 @@ namespace Pharma.Identity.Application.Features.UserProfile.Queries;
 
 public static class GetUserProfile
 {
-    public record GetUserProfileQuery : IRequest<OperationResult<UserProfileDto>>;
+    public record Query : IRequest<OperationResult<UserProfileDto>>;
 
-    internal sealed class GetUserProfileQueryHandler(
+    internal sealed class Handler(
         ICurrentUser currentUser,
         IReadOnlyRepository<User> userRepository
-    ) : IRequestHandler<GetUserProfileQuery, OperationResult<UserProfileDto>>
+    ) : IRequestHandler<Query, OperationResult<UserProfileDto>>
     {
         public async Task<OperationResult<UserProfileDto>> Handle(
-            GetUserProfileQuery request,
+            Query request,
             CancellationToken cancellationToken
         )
         {

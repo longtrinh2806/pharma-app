@@ -21,6 +21,6 @@ public static class DependencyInjection
 
         #endregion
 
-        services.AddValidatorsFromAssemblyContaining<Register.RegisterCommandValidator>();
+        services.AddValidatorsFromAssemblyContaining<Register.Validator>();
     }
 }

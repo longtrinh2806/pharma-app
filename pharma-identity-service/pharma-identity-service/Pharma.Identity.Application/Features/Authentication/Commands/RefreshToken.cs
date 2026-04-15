@@ -10,11 +10,11 @@ namespace Pharma.Identity.Application.Features.Authentication.Commands;
 
 public static class RefreshToken
 {
-    public record RefreshTokenCommand(string RefreshToken) : IRequest<OperationResult<LoginResponse>>;
+    public record Command(string RefreshToken) : IRequest<OperationResult<LoginResponse>>;
 
-    public sealed class RefreshTokenCommandValidator : AbstractValidator<RefreshTokenCommand>
+    public sealed class Validator : AbstractValidator<Command>
     {
-        public RefreshTokenCommandValidator()
+        public Validator()
         {
             RuleFor(x => x.RefreshToken)
                 .NotEmpty()
@@ -22,14 +22,14 @@ public static class RefreshToken
         }
     }
 
-    internal sealed class RefreshTokenCommandHandler(
+    internal sealed class Handler(
         ICachingService cachingService,
         IJwtTokenService jwtTokenService,
         IJwtTokenConfiguration jwtTokenConfiguration,
-        ILogger<RefreshTokenCommandHandler> logger
-    ) : IRequestHandler<RefreshTokenCommand, OperationResult<LoginResponse>>
+        ILogger<Handler> logger
+    ) : IRequestHandler<Command, OperationResult<LoginResponse>>
     {
-        public async Task<OperationResult<LoginResponse>> Handle(RefreshTokenCommand request,
+        public async Task<OperationResult<LoginResponse>> Handle(Command request,
             CancellationToken cancellationToken)
         {
             // Step 1: Validate JWT signature and structure

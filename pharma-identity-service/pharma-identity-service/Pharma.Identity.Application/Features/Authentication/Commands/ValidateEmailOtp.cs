@@ -8,11 +8,11 @@ namespace Pharma.Identity.Application.Features.Authentication.Commands;
 
 public static class ValidateEmailOtp
 {
-    public record ValidateEmailOtpCommand(string Email, string Otp) : IRequest<OperationResult>;
+    public record Command(string Email, string Otp) : IRequest<OperationResult>;
 
-    public sealed class ValidateEmailOtpValidator : AbstractValidator<ValidateEmailOtpCommand>
+    public sealed class Validator : AbstractValidator<Command>
     {
-        public ValidateEmailOtpValidator()
+        public Validator()
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
@@ -28,13 +28,13 @@ public static class ValidateEmailOtp
         }
     }
 
-    internal sealed class ValidateEmailOtpCommandHandler(
+    internal sealed class Handler(
         IEmailOtpService emailOtpService,
         ICachingService cachingService,
         IGenericRepository<User> userRepository
-    ) : IRequestHandler<ValidateEmailOtpCommand, OperationResult>
+    ) : IRequestHandler<Command, OperationResult>
     {
-        public async Task<OperationResult> Handle(ValidateEmailOtpCommand request, CancellationToken cancellationToken)
+        public async Task<OperationResult> Handle(Command request, CancellationToken cancellationToken)
         {
             var isValidOtp = await emailOtpService.VerifyEmailOtpAsync(email: request.Email, otp: request.Otp, cancellationToken);
 

@@ -16,7 +16,7 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
     public async Task<IResult> RegisterAsync([FromBody] RegisterRequest request, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(
-            new Register.RegisterCommand(request.Email, request.Password, request.ConfirmPassword),
+            new Register.Command(request.Email, request.Password, request.ConfirmPassword),
             cancellationToken
         );
 
@@ -27,7 +27,7 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
     public async Task<IResult> ResendEmailOtpAsync([FromBody] ResendEmailOtpRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new ResendEmailOtp.ResendEmailOtpCommand(request.Email), cancellationToken);
+        var result = await mediator.Send(new ResendEmailOtp.Command(request.Email), cancellationToken);
 
         return result.ToResult();
     }
@@ -37,7 +37,7 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
         CancellationToken cancellationToken)
     {
         var result = await mediator.Send(
-            new ValidateEmailOtp.ValidateEmailOtpCommand(request.Email, request.Otp),
+            new ValidateEmailOtp.Command(request.Email, request.Otp),
             cancellationToken
         );
 
@@ -47,7 +47,7 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
     [HttpPost("login")]
     public async Task<IResult> LoginAsync([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new Login.LoginCommand(request.Email, request.Password), cancellationToken);
+        var result = await mediator.Send(new Login.Command(request.Email, request.Password), cancellationToken);
 
         if (!result.IsSuccess)
         {
@@ -77,7 +77,7 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
         }
 
         var result = await mediator.Send(
-            new RefreshToken.RefreshTokenCommand(refreshToken),
+            new RefreshToken.Command(refreshToken),
             cancellationToken
         );
 

@@ -9,11 +9,11 @@ namespace Pharma.Identity.Application.Features.Authentication.Commands;
 
 public static class ResendEmailOtp
 {
-    public record ResendEmailOtpCommand(string Email) : IRequest<OperationResult>;
+    public record Command(string Email) : IRequest<OperationResult>;
 
-    public sealed class ResendEmailOtpCommandValidator : AbstractValidator<ResendEmailOtpCommand>
+    public sealed class Validator : AbstractValidator<Command>
     {
-        public ResendEmailOtpCommandValidator()
+        public Validator()
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
@@ -23,12 +23,12 @@ public static class ResendEmailOtp
         }
     }
 
-    internal sealed class ResendEmailOtpCommandHandler(
+    internal sealed class Handler(
         IEmailOtpService emailOtpService,
         IPublishEndpoint publishEndpoint
-    ) : IRequestHandler<ResendEmailOtpCommand, OperationResult>
+    ) : IRequestHandler<Command, OperationResult>
     {
-        public async Task<OperationResult> Handle(ResendEmailOtpCommand request, CancellationToken cancellationToken)
+        public async Task<OperationResult> Handle(Command request, CancellationToken cancellationToken)
         {
             var otp = await emailOtpService.GenerateEmailOtpAsync(
                 email: request.Email,

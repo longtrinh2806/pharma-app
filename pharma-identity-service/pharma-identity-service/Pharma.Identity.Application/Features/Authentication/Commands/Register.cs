@@ -9,11 +9,11 @@ namespace Pharma.Identity.Application.Features.Authentication.Commands;
 
 public static class Register
 {
-    public record RegisterCommand(string Email, string Password, string ConfirmPassword) : IRequest<OperationResult>;
+    public record Command(string Email, string Password, string ConfirmPassword) : IRequest<OperationResult>;
 
-    public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
+    public sealed class Validator : AbstractValidator<Command>
     {
-        public RegisterCommandValidator()
+        public Validator()
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
@@ -35,14 +35,14 @@ public static class Register
         }
     }
 
-    internal sealed class RegisterCommandHandler(
+    internal sealed class Handler(
         IMediator mediator,
         IHasher hasher,
         ICachingService cachingService,
         IGenericRepository<User> userRepository
-    ) : IRequestHandler<RegisterCommand, OperationResult>
+    ) : IRequestHandler<Command, OperationResult>
     {
-        public async Task<OperationResult> Handle(RegisterCommand request, CancellationToken cancellationToken)
+        public async Task<OperationResult> Handle(Command request, CancellationToken cancellationToken)
         {
             User? existingUser;
             var cachedUserKey = Constant.CacheKeys.PendingUser(request.Email);

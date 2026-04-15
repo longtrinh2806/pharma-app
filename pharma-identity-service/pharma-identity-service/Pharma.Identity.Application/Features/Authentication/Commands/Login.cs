@@ -10,11 +10,11 @@ namespace Pharma.Identity.Application.Features.Authentication.Commands;
 
 public static class Login
 {
-    public record LoginCommand(string Email, string Password) : IRequest<OperationResult<LoginResponse>>;
+    public record Command(string Email, string Password) : IRequest<OperationResult<LoginResponse>>;
 
-    public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
+    public sealed class Validator : AbstractValidator<Command>
     {
-        public LoginCommandValidator()
+        public Validator()
         {
             RuleFor(x => x.Email)
                 .NotEmpty()
@@ -30,16 +30,16 @@ public static class Login
         }
     }
 
-    internal sealed class LoginHandler(
+    internal sealed class Handler(
         IHasher hasher,
-        ILogger<LoginHandler> logger,
+        ILogger<Handler> logger,
         ICachingService cachingService,
         IJwtTokenService jwtTokenService,
         IGenericRepository<User> userRepository,
         IJwtTokenConfiguration jwtTokenConfiguration
-    ) : IRequestHandler<LoginCommand, OperationResult<LoginResponse>>
+    ) : IRequestHandler<Command, OperationResult<LoginResponse>>
     {
-        public async Task<OperationResult<LoginResponse>> Handle(LoginCommand request,
+        public async Task<OperationResult<LoginResponse>> Handle(Command request,
             CancellationToken cancellationToken)
         {
             var user = await userRepository.GetFirstOrDefaultAsync(
