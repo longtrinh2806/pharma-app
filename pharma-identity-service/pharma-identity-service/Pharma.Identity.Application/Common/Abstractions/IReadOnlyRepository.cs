@@ -51,7 +51,13 @@ public interface IReadOnlyRepository<TEntity> where TEntity : class
     Task<TEntity?> GetFirstOrDefaultAsync(
         Expression<Func<TEntity, bool>> predicate,
         Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null,
-        Expression<Func<TEntity, TEntity>>? selector = null,
+        CancellationToken cancellationToken = default
+    );
+
+    Task<TResult?> GetFirstOrDefaultAsync<TResult>(
+        Expression<Func<TEntity, bool>> predicate,
+        Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null,
+        Expression<Func<TEntity, TResult>>? selector = null,
         CancellationToken cancellationToken = default
     );
 

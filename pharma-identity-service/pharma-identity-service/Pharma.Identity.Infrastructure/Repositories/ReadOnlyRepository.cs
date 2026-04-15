@@ -86,7 +86,17 @@ public class ReadOnlyRepository<TEntity>(ReadOnlyDbContext dbContext)
     public async Task<TEntity?> GetFirstOrDefaultAsync(
         Expression<Func<TEntity, bool>> predicate,
         Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null,
-        Expression<Func<TEntity, TEntity>>? selector = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var query = ApplyQueryOptions(DbSet, predicate, include);
+        return await query.FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<TResult?> GetFirstOrDefaultAsync<TResult>(
+        Expression<Func<TEntity, bool>> predicate,
+        Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object?>>? include = null,
+        Expression<Func<TEntity, TResult>>? selector = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -94,10 +104,11 @@ public class ReadOnlyRepository<TEntity>(ReadOnlyDbContext dbContext)
 
         if (selector != null)
         {
-            query = query.Select(selector);
+            return await query.Select(selector).FirstOrDefaultAsync(cancellationToken);
         }
 
-        return await query.FirstOrDefaultAsync(cancellationToken);
+        var result = await query.FirstOrDefaultAsync(cancellationToken);
+        return result is null ? default : (TResult)(object)result;
     }
 
     public IQueryable<TEntity> GetQueryable(Expression<Func<TEntity, bool>> predicate)

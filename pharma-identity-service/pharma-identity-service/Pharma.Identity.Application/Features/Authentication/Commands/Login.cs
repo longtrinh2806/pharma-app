@@ -35,7 +35,7 @@ public static class Login
         ILogger<LoginHandler> logger,
         ICachingService cachingService,
         IJwtTokenService jwtTokenService,
-        IReadOnlyRepository<User> userRepository,
+        IGenericRepository<User> userRepository,
         IJwtTokenConfiguration jwtTokenConfiguration
     ) : IRequestHandler<LoginCommand, OperationResult<LoginResponse>>
     {
