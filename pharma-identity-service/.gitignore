@@ -385,5 +385,5 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
-# JetBrains Rider
-*.sln.iml
+# NuGet Configuration
+nuget.config
