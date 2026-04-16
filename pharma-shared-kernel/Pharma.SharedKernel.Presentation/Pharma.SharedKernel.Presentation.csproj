@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    
+    <!-- NuGet Packing Properties -->
+    <IsPackable>true</IsPackable>
+    <Version>1.0.0</Version>
+    <Authors>Andrew</Authors>
+    <Company>Andrew</Company>
+    <Description>Presentation layer shared logic, exception handling, and API extensions for Pharma application.</Description>
+    <PackageProjectUrl>https://github.com/longtrinh2806/pharma-shared-kernel</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/longtrinh2806/pharma-shared-kernel</RepositoryUrl>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.1.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pharma.SharedKernel.Application\Pharma.SharedKernel.Application.csproj" />
+  </ItemGroup>
+
+</Project>
