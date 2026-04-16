@@ -1,9 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Pharma.Identity.API.Extensions;
 using Pharma.Identity.Application.Features.TwoFactorAuthentication.Commands;
 using Pharma.Identity.Application.Features.TwoFactorAuthentication.DTOs;
+using Pharma.SharedKernel.Presentation.Extensions;
 
 namespace Pharma.Identity.API.Controllers;
 
