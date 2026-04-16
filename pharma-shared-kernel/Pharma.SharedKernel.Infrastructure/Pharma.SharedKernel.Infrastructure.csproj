@@ -21,8 +21,8 @@
     <Company>Andrew</Company>
     <Description>Infrastructure layer implementations (EF Core, Repositories, Unit of Work) for Pharma application.</Description>
     <PackageId>Pharma.SharedKernel.Infrastructure</PackageId>
-    <PackageProjectUrl>https://github.com/longtrinh280/pharma-shared-kernel</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/longtrinh280/pharma-shared-kernel</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/longtrinh2806/pharma-shared-kernel</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/longtrinh2806/pharma-shared-kernel</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
 </PropertyGroup>
 

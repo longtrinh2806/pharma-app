@@ -23,8 +23,8 @@
     <Company>Andrew</Company>
     <Description>Application layer shared logic, interfaces, and behaviors for Pharma application.</Description>
     <PackageId>Pharma.SharedKernel.Application</PackageId>
-    <PackageProjectUrl>https://github.com/longtrinh280/pharma-shared-kernel</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/longtrinh280/pharma-shared-kernel</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/longtrinh2806/pharma-shared-kernel</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/longtrinh2806/pharma-shared-kernel</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
 </PropertyGroup>
 
