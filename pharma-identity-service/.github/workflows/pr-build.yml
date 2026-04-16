@@ -25,11 +25,9 @@ jobs:
             ${{ runner.os }}-nuget-
 
       - name: Restore
-        working-directory: pharma-identity-service
         run: dotnet restore
 
       - name: Build
-        working-directory: pharma-identity-service
         run: dotnet build --configuration Release --no-restore
 
       - name: Detect test projects
