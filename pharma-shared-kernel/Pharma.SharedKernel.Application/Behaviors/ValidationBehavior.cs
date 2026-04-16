@@ -1,7 +1,7 @@
 using FluentValidation;
 using MediatR;
 
-namespace Pharma.SharedKernel.Application.Common.Behaviors;
+namespace Pharma.SharedKernel.Application.Behaviors;
 
 public class ValidationBehavior<TRequest, TResponse>(
     IEnumerable<IValidator<TRequest>> validators

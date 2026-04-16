@@ -1,11 +1,11 @@
-using Microsoft.EntityFrameworkCore;
+
 using Microsoft.EntityFrameworkCore.Storage;
-using Pharma.SharedKernel.Application.Common.Abstractions;
+using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure.Repositories;
 
 namespace Pharma.SharedKernel.Infrastructure.Persistence;
 
-public class UnitOfWork(DbContext dbContext) : IUnitOfWork
+public class UnitOfWork(IDbContext dbContext) : IUnitOfWork
 {
     private IDbContextTransaction? _currentTransaction;
     private readonly Dictionary<Type, object> _repositories = new();

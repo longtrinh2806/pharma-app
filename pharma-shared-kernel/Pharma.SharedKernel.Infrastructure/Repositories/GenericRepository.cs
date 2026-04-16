@@ -1,13 +1,13 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
-using Pharma.SharedKernel.Application.Common.Abstractions;
+using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.SharedKernel.Infrastructure.Repositories;
 
 public class GenericRepository<TEntity>(
     IUnitOfWork unitOfWork,
-    DbContext dbContext
+    IDbContext dbContext
 ) : IGenericRepository<TEntity> where TEntity : class
 {
     private DbSet<TEntity> DbSet => dbContext.Set<TEntity>();

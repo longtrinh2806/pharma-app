@@ -1,4 +1,4 @@
-namespace Pharma.SharedKernel.Application.Common.Abstractions;
+namespace Pharma.SharedKernel.Application.Interfaces;
 
 public interface IUnitOfWork : IDisposable
 {

@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Pharma.SharedKernel.Application.Common.OperationResult;
+namespace Pharma.SharedKernel.Application.OperationResult;
 
 public abstract class BaseOperationResult
 {

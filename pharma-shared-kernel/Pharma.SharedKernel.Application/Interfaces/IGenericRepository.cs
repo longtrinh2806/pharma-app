@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore.Query;
 
-namespace Pharma.SharedKernel.Application.Common.Abstractions;
+namespace Pharma.SharedKernel.Application.Interfaces;
 
 public interface IGenericRepository<TEntity> where TEntity : class
 {

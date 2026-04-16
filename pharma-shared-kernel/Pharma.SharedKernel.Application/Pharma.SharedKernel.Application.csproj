@@ -8,6 +8,7 @@
     <PackageReference Include="FluentValidation" Version="12.1.1" />
     <PackageReference Include="MediatR" Version="13.1.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.6" />
+    <PackageReference Include="Ulid" Version="1.4.1" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -18,7 +19,7 @@
 
     <!-- NuGet Packing Properties -->
     <IsPackable>true</IsPackable>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Authors>Andrew</Authors>
     <Company>Andrew</Company>
     <Description>Application layer shared logic, interfaces, and behaviors for Pharma application.</Description>

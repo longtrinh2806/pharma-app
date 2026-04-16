@@ -1,4 +1,4 @@
-namespace Pharma.SharedKernel.Application.Common.Models;
+namespace Pharma.SharedKernel.Application.Models;
 
 public class PagingRequest
 {

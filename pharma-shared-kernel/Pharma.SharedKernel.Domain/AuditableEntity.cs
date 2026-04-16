@@ -1,4 +1,4 @@
-namespace Pharma.SharedKernel.Domain.Abstractions;
+namespace Pharma.SharedKernel.Domain;
 
 public abstract class AuditableEntity
 {

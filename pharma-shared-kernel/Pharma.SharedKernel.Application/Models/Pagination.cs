@@ -1,4 +1,4 @@
-namespace Pharma.SharedKernel.Application.Common.Models;
+namespace Pharma.SharedKernel.Application.Models;
 
 public class Pagination<T>(IEnumerable<T> data, int totalCount, int pageNumber, int pageSize)
 {

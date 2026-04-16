@@ -1,12 +1,12 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query;
-using Pharma.SharedKernel.Application.Common.Abstractions;
-using Pharma.SharedKernel.Application.Common.Models;
+using Pharma.SharedKernel.Application.Interfaces;
+using Pharma.SharedKernel.Application.Models;
 
 namespace Pharma.SharedKernel.Infrastructure.Repositories;
 
-public class ReadOnlyRepository<TEntity>(DbContext dbContext) : IReadOnlyRepository<TEntity> where TEntity : class
+public class ReadOnlyRepository<TEntity>(IReadOnlyDbContext dbContext) : IReadOnlyRepository<TEntity> where TEntity : class
 {
     private IQueryable<TEntity> DbSet => dbContext.Set<TEntity>();
 
