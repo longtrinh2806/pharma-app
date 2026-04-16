@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Pharma.SharedKernel.Application/Pharma.SharedKernel.Application.csproj" />
+  <Project Path="Pharma.SharedKernel.Domain/Pharma.SharedKernel.Domain.csproj" />
+  <Project Path="Pharma.SharedKernel.Infrastructure/Pharma.SharedKernel.Infrastructure.csproj" />
+</Solution>

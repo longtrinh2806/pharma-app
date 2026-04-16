@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Project Settings -->
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- NuGet Packing Properties -->
+    <IsPackable>true</IsPackable>
+    <Version>1.0.0</Version>
+    <Authors>Andrew</Authors>
+    <Company>Andrew</Company>
+    <Description>Domain layer abstractions and base entities for Pharma application.</Description>
+    <PackageId>Pharma.SharedKernel.Domain</PackageId>
+    <PackageProjectUrl>https://github.com/longtrinh280/pharma-shared-kernel</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/longtrinh280/pharma-shared-kernel</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+</PropertyGroup>
+
+</Project>

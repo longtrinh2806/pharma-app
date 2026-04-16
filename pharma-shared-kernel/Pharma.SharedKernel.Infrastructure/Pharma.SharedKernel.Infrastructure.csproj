@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pharma.SharedKernel.Application\Pharma.SharedKernel.Application.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.6" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Project Settings -->
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- NuGet Packing Properties -->
+    <IsPackable>true</IsPackable>
+    <Version>1.0.0</Version>
+    <Authors>Andrew</Authors>
+    <Company>Andrew</Company>
+    <Description>Infrastructure layer implementations (EF Core, Repositories, Unit of Work) for Pharma application.</Description>
+    <PackageId>Pharma.SharedKernel.Infrastructure</PackageId>
+    <PackageProjectUrl>https://github.com/longtrinh280/pharma-shared-kernel</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/longtrinh280/pharma-shared-kernel</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+</PropertyGroup>
+
+</Project>
