@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Pharma.Identity.Application.Common.Abstractions;
-using Pharma.Identity.Domain.Abstractions;
+using Pharma.SharedKernel.Domain.Abstractions;
 
 namespace Pharma.Identity.Infrastructure.Persistence.Interceptors;
 
@@ -13,8 +13,11 @@ public class AuditableEntityInterceptor(ICurrentUser currentUser) : SaveChangesI
         return base.SavingChanges(eventData, result);
     }
 
-    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result,
-        CancellationToken cancellationToken = new CancellationToken())
+    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
+        DbContextEventData eventData,
+        InterceptionResult<int> result,
+        CancellationToken cancellationToken = new()
+    )
     {
         UpdateEntities(eventData.Context);
         return base.SavingChangesAsync(eventData, result, cancellationToken);
@@ -23,7 +26,7 @@ public class AuditableEntityInterceptor(ICurrentUser currentUser) : SaveChangesI
     private void UpdateEntities(DbContext? context)
     {
         if (context == null) return;
-        
+
         var currentUserEmail = currentUser.UserEmail;
 
         foreach (var entry in context.ChangeTracker.Entries<AuditableEntity>())

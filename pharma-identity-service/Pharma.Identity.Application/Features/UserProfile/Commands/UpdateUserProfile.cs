@@ -1,7 +1,8 @@
 using MediatR;
 using Pharma.Identity.Application.Common.Abstractions;
-using Pharma.Identity.Application.Common.OperationResult;
 using Pharma.Identity.Domain.Entities;
+using Pharma.SharedKernel.Application.Common.Abstractions;
+using Pharma.SharedKernel.Application.Common.OperationResult;
 
 namespace Pharma.Identity.Application.Features.UserProfile.Commands;
 

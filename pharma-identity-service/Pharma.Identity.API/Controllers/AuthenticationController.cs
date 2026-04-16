@@ -2,9 +2,9 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Pharma.Identity.API.Extensions;
 using Pharma.Identity.Application.Common.Abstractions;
-using Pharma.Identity.Application.Common.OperationResult;
 using Pharma.Identity.Application.Features.Authentication.Commands;
 using Pharma.Identity.Application.Features.Authentication.DTOs;
+using Pharma.SharedKernel.Application.Common.OperationResult;
 
 namespace Pharma.Identity.API.Controllers;
 

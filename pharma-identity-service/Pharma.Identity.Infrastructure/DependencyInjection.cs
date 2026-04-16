@@ -10,8 +10,8 @@ using Pharma.Identity.Application.Features.Authentication.Messages;
 using Pharma.Identity.Infrastructure.Configurations;
 using Pharma.Identity.Infrastructure.Persistence;
 using Pharma.Identity.Infrastructure.Persistence.Interceptors;
-using Pharma.Identity.Infrastructure.Repositories;
 using Pharma.Identity.Infrastructure.Services;
+using Pharma.SharedKernel.Infrastructure;
 using Serilog;
 
 namespace Pharma.Identity.Infrastructure;
@@ -169,9 +169,6 @@ public static class DependencyInjection
 
         #endregion
 
-        services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped(typeof(IReadOnlyRepository<>), typeof(ReadOnlyRepository<>));
-        services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<AuditableEntityInterceptor>();
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<ICachingService, RedisCachingService>();
@@ -180,6 +177,8 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<IEncryptionService, EncryptionService>();
         services.AddScoped<ITotpService, TotpService>();
+
+        services.AddSharedInfrastructure();
 
         services.AddHttpContextAccessor();
     }

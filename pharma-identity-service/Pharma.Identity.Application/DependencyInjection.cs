@@ -1,8 +1,8 @@
 using System.Reflection;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using Pharma.Identity.Application.Common.Behaviors;
 using Pharma.Identity.Application.Features.Authentication.Commands;
+using Pharma.SharedKernel.Application.Common.Behaviors;
 
 namespace Pharma.Identity.Application;
 
