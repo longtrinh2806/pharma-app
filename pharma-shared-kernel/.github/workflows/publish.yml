@@ -35,5 +35,4 @@ jobs:
         run: dotnet pack --configuration Release --no-build --output ./dist
 
       - name: Publish to GitHub Packages
-        run: dotnet nuget push "./dist/*.nupkg" --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key ${{ secrets.GITHUB_TOKEN }}
-        # The push will fail if the version already exists, stopping the workflow as requested.
+        run: dotnet nuget push "./dist/*.nupkg" --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json" --api-key ${{ secrets.GITHUB_TOKEN }} --skip-duplicate
