@@ -2,7 +2,7 @@ using System.Reflection;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Pharma.Identity.Application.Features.Authentication.Commands;
-using Pharma.SharedKernel.Application.Common.Behaviors;
+using Pharma.SharedKernel.Application.Behaviors;
 
 namespace Pharma.Identity.Application;
 

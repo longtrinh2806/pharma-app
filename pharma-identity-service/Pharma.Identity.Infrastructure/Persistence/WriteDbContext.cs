@@ -2,10 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Pharma.Identity.Domain.Entities;
 using Pharma.Identity.Infrastructure.Persistence.Configurations;
+using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.Identity.Infrastructure.Persistence;
 
-public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+public class WriteDbContext(DbContextOptions<WriteDbContext> options) : DbContext(options), IDbContext
 {
     public DbSet<User> Users { get; init; }
     

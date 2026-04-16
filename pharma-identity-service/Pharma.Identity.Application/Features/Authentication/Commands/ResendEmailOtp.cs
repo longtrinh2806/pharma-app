@@ -1,9 +1,9 @@
 using FluentValidation;
 using MassTransit;
 using MediatR;
-using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Application.Features.Authentication.Messages;
-using Pharma.SharedKernel.Application.Common.OperationResult;
+using Pharma.Identity.Application.Interfaces;
+using Pharma.SharedKernel.Application.OperationResult;
 
 namespace Pharma.Identity.Application.Features.Authentication.Commands;
 

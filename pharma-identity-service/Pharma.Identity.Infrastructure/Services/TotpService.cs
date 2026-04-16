@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using OtpNet;
-using Pharma.Identity.Application.Common.Abstractions;
+using Pharma.Identity.Application.Interfaces;
+using Pharma.SharedKernel.Application.Interfaces;
 using Constant = Pharma.Identity.Application.Constant;
 
 namespace Pharma.Identity.Infrastructure.Services;

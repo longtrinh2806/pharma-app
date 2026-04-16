@@ -1,10 +1,10 @@
 using FluentValidation;
 using MediatR;
-using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Application.Features.Authentication.DomainEvents;
+using Pharma.Identity.Application.Interfaces;
 using Pharma.Identity.Domain.Entities;
-using Pharma.SharedKernel.Application.Common.Abstractions;
-using Pharma.SharedKernel.Application.Common.OperationResult;
+using Pharma.SharedKernel.Application.Interfaces;
+using Pharma.SharedKernel.Application.OperationResult;
 
 namespace Pharma.Identity.Application.Features.Authentication.Commands;
 

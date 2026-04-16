@@ -2,10 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Pharma.Identity.Domain.Entities;
 using Pharma.Identity.Infrastructure.Persistence.Configurations;
+using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.Identity.Infrastructure.Persistence;
 
-public class ReadOnlyDbContext(DbContextOptions<ReadOnlyDbContext> options) : DbContext(options)
+public class ReadOnlyDbContext(DbContextOptions<ReadOnlyDbContext> options) : DbContext(options), IReadOnlyDbContext
 {
     public DbSet<User> Users { get; init; }
 

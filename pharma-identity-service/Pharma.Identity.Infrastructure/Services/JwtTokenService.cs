@@ -2,7 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
-using Pharma.Identity.Application.Common.Abstractions;
+using Pharma.Identity.Application.Interfaces;
 
 namespace Pharma.Identity.Infrastructure.Services;
 

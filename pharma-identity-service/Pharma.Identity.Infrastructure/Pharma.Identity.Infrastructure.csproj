@@ -16,12 +16,12 @@
       <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
       <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.8" />
       <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.6" />
-      <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.0" />
+      <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.9" />
       <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.6" />
       <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.6" />
       <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.1" />
       <PackageReference Include="Otp.NET" Version="1.4.1" />
-      <PackageReference Include="Pharma.SharedKernel.Infrastructure" Version="1.0.0" />
+      <PackageReference Include="Pharma.SharedKernel.Infrastructure" Version="1.0.1" />
       <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
       <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
       <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />

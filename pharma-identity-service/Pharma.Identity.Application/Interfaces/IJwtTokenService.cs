@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace Pharma.Identity.Application.Common.Abstractions;
+namespace Pharma.Identity.Application.Interfaces;
 
 public interface IJwtTokenService
 {

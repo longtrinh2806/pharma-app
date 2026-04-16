@@ -5,13 +5,15 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using Pharma.Identity.Application.Common.Abstractions;
 using Pharma.Identity.Application.Features.Authentication.Messages;
+using Pharma.Identity.Application.Interfaces;
 using Pharma.Identity.Infrastructure.Configurations;
 using Pharma.Identity.Infrastructure.Persistence;
-using Pharma.Identity.Infrastructure.Persistence.Interceptors;
 using Pharma.Identity.Infrastructure.Services;
+using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure;
+using Pharma.SharedKernel.Infrastructure.Configurations;
+using Pharma.SharedKernel.Infrastructure.Persistence.Interceptors;
 using Serilog;
 
 namespace Pharma.Identity.Infrastructure;
@@ -137,20 +139,26 @@ public static class DependencyInjection
         var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")!;
         var readonlyConnectionString = Environment.GetEnvironmentVariable("READONLY_DB_CONNECTION_STRING")!;
 
-        services.AddDbContext<ApplicationDbContext>((serviceProvider, options) =>
+        services.AddDbContext<WriteDbContext>((serviceProvider, options) =>
         {
             options
                 .UseNpgsql(connectionString)
                 .UseSnakeCaseNamingConvention()
                 .AddInterceptors(serviceProvider.GetRequiredService<AuditableEntityInterceptor>());
         });
-        
+
         services.AddDbContext<ReadOnlyDbContext>((options) =>
         {
             options
                 .UseNpgsql(readonlyConnectionString)
                 .UseSnakeCaseNamingConvention();
         });
+
+        // Register the write context
+        services.AddScoped<IDbContext>(provider => provider.GetRequiredService<WriteDbContext>());
+
+        // Register the read-only context
+        services.AddScoped<IReadOnlyDbContext>(provider => provider.GetRequiredService<ReadOnlyDbContext>());
 
         #endregion
 
@@ -169,13 +177,9 @@ public static class DependencyInjection
 
         #endregion
 
-        services.AddScoped<AuditableEntityInterceptor>();
-        services.AddScoped<ICurrentUser, CurrentUser>();
-        services.AddScoped<ICachingService, RedisCachingService>();
         services.AddScoped<IHasher, Hasher>();
         services.AddScoped<IEmailOtpService, EmailOtpService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
-        services.AddScoped<IEncryptionService, EncryptionService>();
         services.AddScoped<ITotpService, TotpService>();
 
         services.AddSharedInfrastructure();

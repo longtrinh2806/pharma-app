@@ -11,7 +11,7 @@ using Pharma.Identity.Infrastructure.Persistence;
 
 namespace Pharma.Identity.Infrastructure.Migrations
 {
-    [DbContext(typeof(ApplicationDbContext))]
+    [DbContext(typeof(WriteDbContext))]
     [Migration("20251228143120_AlterTableUser")]
     partial class AlterTableUser
     {

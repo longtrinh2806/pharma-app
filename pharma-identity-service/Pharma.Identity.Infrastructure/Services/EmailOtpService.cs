@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
-using Pharma.Identity.Application.Common.Abstractions;
+using Pharma.Identity.Application.Interfaces;
+using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.Identity.Infrastructure.Services;
 

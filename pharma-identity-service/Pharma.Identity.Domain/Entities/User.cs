@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using Pharma.SharedKernel.Domain.Abstractions;
+using Pharma.SharedKernel.Domain;
 
 namespace Pharma.Identity.Domain.Entities;
 
