@@ -53,26 +53,16 @@ public static class DependencyInjection
 
         #region MassTransit Configuration
 
-        var rabbitMqConnectionString = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING")!;
+        var rabbitMqConnectionString = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING");
 
         services.AddMassTransit(x =>
         {
             x.UsingRabbitMq((context, config) =>
             {
-                var uri = new Uri(rabbitMqConnectionString);
-
-                config.Host(uri.Host, h =>
+                if (!string.IsNullOrEmpty(rabbitMqConnectionString))
                 {
-                    if (string.IsNullOrEmpty(uri.UserInfo)) return;
-
-                    var userInfo = uri.UserInfo.Split(':');
-                    h.Username(userInfo[0]);
-
-                    if (userInfo.Length > 1)
-                    {
-                        h.Password(userInfo[1]);
-                    }
-                });
+                    config.Host(rabbitMqConnectionString);
+                }
 
                 config.Message<IdentityUserRegisteredEvent>(configurator =>
                 {
