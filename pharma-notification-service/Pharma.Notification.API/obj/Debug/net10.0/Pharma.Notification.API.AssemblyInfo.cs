@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Pharma.Notification.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+40cc274841f51cba2b5763460d6d4c5782af3c29")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1169ebb74ae34499df221780364e171a9747a1ab")]
 [assembly: System.Reflection.AssemblyProductAttribute("Pharma.Notification.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Pharma.Notification.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
