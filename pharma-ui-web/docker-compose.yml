@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        - VITE_API_URL=${VITE_API_URL:-https://pharmaapp.io.vn/api}
+        - VITE_API_URL=${VITE_API_URL:-/api}
     container_name: pharma-ui-web
     restart: unless-stopped
     environment:
