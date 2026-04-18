@@ -39,7 +39,7 @@ jobs:
             ${{ runner.os }}-nuget-
 
       - name: Restore
-        run: dotnet restore pharma-identity-service.sln --configuration Release
+        run: dotnet restore pharma-identity-service.sln -p:Configuration=Release
 
       - name: Build
         run: dotnet build pharma-identity-service.sln --configuration Release --no-restore
