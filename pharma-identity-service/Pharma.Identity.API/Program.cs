@@ -1,9 +1,13 @@
 using Pharma.Identity.Application;
 using Pharma.Identity.Infrastructure;
+using Pharma.Identity.Infrastructure.Persistence;
+using Pharma.ServiceDefaults;
 using Pharma.SharedKernel.Presentation;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddServiceDefaults();
 
 // Add services to the container.
 builder.Services.AddControllers();
@@ -29,6 +33,10 @@ builder.Services.AddCors(options =>
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.MapDefaultEndpoints();
+
+app.ApplyMigrations();
 
 app.UseExceptionHandler();
 
