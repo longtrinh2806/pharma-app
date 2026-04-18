@@ -8,4 +8,15 @@
     <UserSecretsId>405d7104-3f6d-4590-b0c7-f2e016af9dac</UserSecretsId>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\pharma-identity-service\Pharma.Identity.API\Pharma.Identity.API.csproj" />
+    <ProjectReference Include="..\..\pharma-notification-service\Pharma.Notification.API\Pharma.Notification.API.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.2.2" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="13.2.2" />
+    <PackageReference Include="Aspire.Hosting.Redis" Version="13.2.2" />
+  </ItemGroup>
+
 </Project>
