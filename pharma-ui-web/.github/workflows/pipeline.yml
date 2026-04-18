@@ -50,8 +50,7 @@ jobs:
       - name: Build Docker Image
         run: |
           docker build --build-arg VITE_API_URL=/api \
-                       -t pharma-ui-web:latest \
-                       -t pharma-ui-web:${{ github.sha }} .
+                       -t pharma-ui-web:latest .
           
       - name: Verify Images
         run: docker images pharma-ui-web
