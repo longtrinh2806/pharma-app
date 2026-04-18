@@ -1,5 +1,6 @@
 services:
   pharma-ui-web:
+    image: pharma-ui-web:latest
     build:
       context: .
       dockerfile: Dockerfile
