@@ -1,0 +1,29 @@
+name: "CD: Develop - Build Docker Image"
+
+on:
+  push:
+    branches: [develop]
+
+jobs:
+  build:
+    runs-on: [self-hosted, docker, linux]
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Docker Image
+        run: |
+          docker build -t pharma-identity-api:latest \
+                       -t pharma-identity-api:${{ github.sha }} \
+                       -f Pharma.Identity.API/Dockerfile .
+          
+      - name: Verify Images
+        run: docker images pharma-identity-api
+        
+      - name: Deploy Container
+        run: |
+          docker compose up -d pharma-identity-api
+        
+      - name: Cleanup old images
+        run: docker image prune -f

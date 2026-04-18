@@ -10,7 +10,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
-    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U longtk5 -d pharma-db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - app_network
 
@@ -48,6 +52,22 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+    networks:
+      - app_network
+
+  pharma-identity-api:
+    image: pharma-identity-api:latest
+    container_name: pharma-identity-api
+    restart: always
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
     networks:
       - app_network
 

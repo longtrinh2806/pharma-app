@@ -27,7 +27,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\pharma-orchestration\Pharma.ServiceDefaults\Pharma.ServiceDefaults.csproj" />
+      <ProjectReference Include="..\..\pharma-orchestration\Pharma.ServiceDefaults\Pharma.ServiceDefaults.csproj" Condition="'$(Configuration)' == 'Debug'" />
       <ProjectReference Include="..\Pharma.Identity.Infrastructure\Pharma.Identity.Infrastructure.csproj" />
     </ItemGroup>
 
