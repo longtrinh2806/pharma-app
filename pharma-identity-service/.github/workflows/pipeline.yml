@@ -62,7 +62,6 @@ jobs:
   deploy:
     name: CD - Docker Build & Deploy
     needs: validate
-    # Chạy deploy chỉ khi push (merge) vào branch develop
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: [self-hosted, docker, linux]
     steps:
@@ -75,6 +74,13 @@ jobs:
           echo "$NUGET_CONFIG_CONTENT" > nuget.config
         env:
           NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
+
+      - name: Create .env.api
+        shell: bash
+        run: |
+          echo "$API_ENV_CONTENT" > .env.api
+        env:
+          API_ENV_CONTENT: ${{ secrets.API_ENV }}
 
       - name: Build Docker Image
         run: |

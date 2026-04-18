@@ -1,81 +1,15 @@
 services:
-  postgres:
-    image: postgres:18
-    container_name: postgres_db
-    environment:
-      POSTGRES_DB: pharma-db
-      POSTGRES_USER: longtk5
-      POSTGRES_PASSWORD: 12345
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U longtk5 -d pharma-db"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - app_network
-
-  redis:
-    image: redis:8.0.5
-    container_name: redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    command: ["redis-server", "--appendonly", "yes"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-    networks:
-      - app_network
-
-  rabbitmq:
-    image: rabbitmq:3.13-management
-    container_name: rabbitmq
-    environment:
-      RABBITMQ_DEFAULT_USER: longtk5
-      RABBITMQ_DEFAULT_PASS: 12345
-    ports:
-      - "5672:5672"    # AMQP port
-      - "15672:15672"  # Management UI port
-    volumes:
-      - rabbitmq_data:/var/lib/rabbitmq
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "ping"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-    networks:
-      - app_network
-
   pharma-identity-api:
     image: pharma-identity-api:latest
     container_name: pharma-identity-api
     restart: always
     ports:
       - "8080:8080"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
+    env_file:
+      - .env.api
     networks:
-      - app_network
-
-volumes:
-  postgres_data:
-  redis-data:
-  rabbitmq_data:
+      - pharma-network
 
 networks:
-  app_network:
-    driver: bridge
+  pharma-network:
+    external: true
