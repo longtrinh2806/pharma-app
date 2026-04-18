@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/0. Orchestration/">
+    <Project Path="Pharma.AppHost/Pharma.AppHost.csproj" />
+    <Project Path="Pharma.ServiceDefaults/Pharma.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/1. Services/Identity/">
+    <Project Path="../pharma-identity-service/Pharma.Identity.API/Pharma.Identity.API.csproj" />
+    <Project Path="../pharma-identity-service/Pharma.Identity.Application/Pharma.Identity.Application.csproj" />
+    <Project Path="../pharma-identity-service/Pharma.Identity.Domain/Pharma.Identity.Domain.csproj" />
+    <Project Path="../pharma-identity-service/Pharma.Identity.Infrastructure/Pharma.Identity.Infrastructure.csproj" />
+  </Folder>
+</Solution>
