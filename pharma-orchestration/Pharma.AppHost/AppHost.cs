@@ -12,7 +12,7 @@ var rabbitmq = builder.AddRabbitMQ("rabbitmq")
     .WithManagementPlugin();
 
 // 2. Add Identity API
-var identityApi = builder.AddProject<Projects.Pharma_Identity_API>("identity-api")
+builder.AddProject<Projects.Pharma_Identity_API>("identity-api")
     .WithReference(postgres)
     .WithReference(redis)
     .WithReference(rabbitmq)
@@ -22,7 +22,7 @@ var identityApi = builder.AddProject<Projects.Pharma_Identity_API>("identity-api
     .WithEnvironment("RABBITMQ_CONNECTION_STRING", rabbitmq);
 
 // 3. Add Notification Service
-var notificationSvc = builder.AddProject<Projects.Pharma_Notification_API>("notification-api")
+builder.AddProject<Projects.Pharma_Notification_API>("notification-api")
     .WithReference(rabbitmq)
     .WithEnvironment("RABBITMQ_CONNECTION_STRING", rabbitmq);
 
