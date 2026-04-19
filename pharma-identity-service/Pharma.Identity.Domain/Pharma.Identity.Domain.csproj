@@ -7,8 +7,17 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <PackageReference Include="Pharma.SharedKernel.Domain" Version="1.0.1" />
       <PackageReference Include="Ulid" Version="1.4.1" />
+    </ItemGroup>
+
+    <!-- NuGet package (default: CI / published builds) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
+      <PackageReference Include="Pharma.SharedKernel.Domain" Version="1.0.1" />
+    </ItemGroup>
+
+    <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' == 'true'">
+      <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Domain\Pharma.SharedKernel.Domain.csproj" />
     </ItemGroup>
 
 </Project>

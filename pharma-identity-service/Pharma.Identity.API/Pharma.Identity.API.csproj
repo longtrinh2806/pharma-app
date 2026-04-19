@@ -15,9 +15,18 @@
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Pharma.SharedKernel.Presentation" Version="1.0.0" />
         <PackageReference Include="Scalar.AspNetCore" Version="2.13.22" />
         <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+    </ItemGroup>
+
+    <!-- NuGet package (default: CI / published builds) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
+      <PackageReference Include="Pharma.SharedKernel.Presentation" Version="1.0.0" />
+    </ItemGroup>
+
+    <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' == 'true'">
+      <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Presentation\Pharma.SharedKernel.Presentation.csproj" />
     </ItemGroup>
 
     <ItemGroup>

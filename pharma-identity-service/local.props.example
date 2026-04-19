@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    Copy this file to local.props to enable local shared kernel project references.
+    local.props is git-ignored — never commit it.
+  -->
+  <PropertyGroup>
+    <UseLocalSharedKernel>true</UseLocalSharedKernel>
+  </PropertyGroup>
+</Project>
