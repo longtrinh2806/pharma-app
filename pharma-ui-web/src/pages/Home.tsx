@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Button, Badge } from '../components/ui';
 import { healthService, userService, type UserProfile } from '@/services';
@@ -24,6 +24,23 @@ export default function Home() {
     const [isCheckingHealth, setIsCheckingHealth] = useState(false);
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+    const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+                setShowProfileDropdown(false);
+            }
+        };
+
+        if (showProfileDropdown) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [showProfileDropdown]);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -93,11 +110,13 @@ export default function Home() {
             <header className="bg-white border-b border-slate-200 relative z-10">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-end gap-6">
                     <div
+                        ref={dropdownRef}
                         className="relative h-full flex items-center"
-                        onMouseEnter={() => setShowProfileDropdown(true)}
-                        onMouseLeave={() => setShowProfileDropdown(false)}
                     >
-                        <div className="flex items-center gap-3 cursor-pointer group p-1 rounded-lg hover:bg-slate-50 transition-colors">
+                        <div 
+                            onClick={() => setShowProfileDropdown(!showProfileDropdown)}
+                            className="flex items-center gap-3 cursor-pointer group p-1 rounded-lg hover:bg-slate-50 transition-colors"
+                        >
                             <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center font-bold text-lg text-white shadow-sm">
                                 {getInitial()}
                             </div>
@@ -108,7 +127,10 @@ export default function Home() {
                         {showProfileDropdown && (
                             <div className="absolute top-full left-0 w-56 bg-white rounded-lg shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200 border border-slate-100">
                                 <button
-                                    onClick={() => navigate('/profile')}
+                                    onClick={() => {
+                                        setShowProfileDropdown(false);
+                                        navigate('/profile');
+                                    }}
                                     className="w-full text-left px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors border-l-4 border-transparent hover:border-blue-500"
                                 >
                                     <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
