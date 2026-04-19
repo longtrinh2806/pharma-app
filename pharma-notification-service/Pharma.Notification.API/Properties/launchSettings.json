@@ -12,8 +12,14 @@
         "DB_CONNECTION_STRING": "Host=localhost;Port=5432;Database=pharma-db;Username=longtk5;Password=12345;SSL Mode=Disable;Include Error Detail=true",
         "READONLY_DB_CONNECTION_STRING": "Host=localhost;Port=5432;Database=pharma-db;Username=longtk5;Password=12345;SSL Mode=Disable;Include Error Detail=true",
         "REDIS_CONNECTION_STRING": "localhost:6379",
-        "DEFAULT_CACHE_EXPIRATION_MINUTES" : "15",
-        "RABBITMQ_CONNECTION_STRING": "amqp://longtk5:12345@localhost:5672"
+        "DEFAULT_CACHE_EXPIRATION_MINUTES": "15",
+        "RABBITMQ_CONNECTION_STRING": "amqp://longtk5:12345@localhost:5672",
+        "BREVO_SMTP_HOST": "smtp-relay.brevo.com",
+        "BREVO_SMTP_PORT": "587",
+        "BREVO_SMTP_USER": "a7e381001@smtp-brevo.com",
+        "BREVO_SMTP_PASS": "cQdC6NP2mgS1ZWLB",
+        "MAIL_FROM_EMAIL": "trinhkimlong811@gmail.com",
+        "MAIL_FROM_NAME": "Pharma System"
       }
     }
   }
