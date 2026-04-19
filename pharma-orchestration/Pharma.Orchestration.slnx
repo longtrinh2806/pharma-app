@@ -3,10 +3,22 @@
     <Project Path="Pharma.AppHost/Pharma.AppHost.csproj" />
     <Project Path="Pharma.ServiceDefaults/Pharma.ServiceDefaults.csproj" />
   </Folder>
-  <Folder Name="/1. Services/Identity/">
+  <Folder Name="/1. Shared Kernel/">
+    <Project Path="../pharma-shared-kernel/Pharma.SharedKernel.Domain/Pharma.SharedKernel.Domain.csproj" />
+    <Project Path="../pharma-shared-kernel/Pharma.SharedKernel.Application/Pharma.SharedKernel.Application.csproj" />
+    <Project Path="../pharma-shared-kernel/Pharma.SharedKernel.Infrastructure/Pharma.SharedKernel.Infrastructure.csproj" />
+    <Project Path="../pharma-shared-kernel/Pharma.SharedKernel.Presentation/Pharma.SharedKernel.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/2. Services/Identity/">
     <Project Path="../pharma-identity-service/Pharma.Identity.API/Pharma.Identity.API.csproj" />
     <Project Path="../pharma-identity-service/Pharma.Identity.Application/Pharma.Identity.Application.csproj" />
     <Project Path="../pharma-identity-service/Pharma.Identity.Domain/Pharma.Identity.Domain.csproj" />
     <Project Path="../pharma-identity-service/Pharma.Identity.Infrastructure/Pharma.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/2. Services/Notification/">
+    <Project Path="../pharma-notification-service/Pharma.Notification.API/Pharma.Notification.API.csproj" />
+    <Project Path="../pharma-notification-service/Pharma.Notification.Application/Pharma.Notification.Application.csproj" />
+    <Project Path="../pharma-notification-service/Pharma.Notification.Domain/Pharma.Notification.Domain.csproj" />
+    <Project Path="../pharma-notification-service/Pharma.Notification.Infrastructure/Pharma.Notification.Infrastructure.csproj" />
   </Folder>
 </Solution>
