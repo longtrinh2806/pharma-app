@@ -18,7 +18,7 @@ export default function ValidateEmailOtp() {
     const [otp, setOtp] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [countdown, setCountdown] = useState(55);
+    const [countdown, setCountdown] = useState(120);
     const [isResending, setIsResending] = useState(false);
 
     useEffect(() => {
@@ -40,7 +40,7 @@ export default function ValidateEmailOtp() {
         setError(null);
         try {
             await authService.resendOtp({ email: emailFromState });
-            setCountdown(55);
+            setCountdown(120);
         } catch (err) {
             setError(getApiErrorMessage(err));
         } finally {
