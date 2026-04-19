@@ -1,16 +1,18 @@
-version: '3.8'
-
 services:
   pharma-ui-web:
+    image: pharma-ui-web:latest
     build:
       context: .
       dockerfile: Dockerfile
       args:
-        - VITE_API_URL=${VITE_API_URL:-http://localhost:8080/api}
+        - VITE_API_URL=${VITE_API_URL:-/api}
     container_name: pharma-ui-web
-    ports:
-      - "8082:80" # Maps port 8082 on your local machine to port 80 in the Nginx container
     restart: unless-stopped
     environment:
       - NODE_ENV=production
+    networks:
+      - pharma-network
 
+networks:
+  pharma-network:
+    external: true

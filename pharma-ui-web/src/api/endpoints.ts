@@ -1,19 +1,15 @@
-import { API_CONFIG } from './config';
-
-const API_URL = API_CONFIG.baseURL;
-
 export const API_ENDPOINTS = {
   AUTH: {
-    LOGIN: `${API_URL}/authentication/login`,
-    REGISTER: `${API_URL}/authentication/register`,
-    REFRESH: `${API_URL}/authentication/refresh-token`,
-    VALIDATE_OTP: `${API_URL}/authentication/validate-email-otp`,
-    RESEND_OTP: `${API_URL}/authentication/resend-email-otp`
+    LOGIN: `/authentication/login`,
+    REGISTER: `/authentication/register`,
+    REFRESH: `/authentication/refresh-token`,
+    VALIDATE_OTP: `/authentication/validate-email-otp`,
+    RESEND_OTP: `/authentication/resend-email-otp`
   },
   HEALTH: {
-    CHECK: `${API_URL}/health`,
+    CHECK: `/health`,
   },
   USER: {
-    PROFILE: `${API_URL}/userprofile`,
+    PROFILE: `/userprofile`,
   },
 };
