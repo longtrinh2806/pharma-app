@@ -12,7 +12,7 @@ public static class Constant
     public static class CacheExpiration
     {
         public const int PendingUserMinutes = 5;
-        public const int EmailOtpMinutes = 1;
+        public const int EmailOtpMinutes = 2;
     }
     
     public const string IdentityDatabaseSchema = "pharma_identity";
