@@ -1,14 +1,19 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
+var pgUsername = builder.AddParameter("pg-user", "longtk5");
+var pgPassword = builder.AddParameter("pg-password", "12345");
+var rabbitmqUsername = builder.AddParameter("rm-user", "longtk5");
+var rabbitmqPassword = builder.AddParameter("rm-password", "12345");
+
 // 1. Define Infrastructure (Containers)
-var postgres = builder.AddPostgres("postgres")
-    .WithDataVolume()
+var postgres = builder.AddPostgres("postgres", userName: pgUsername, password: pgPassword, port: 5432)
+    .WithDataVolume("pharma-postgres-data-v2")
     .AddDatabase("pharma-db");
 
-var redis = builder.AddRedis("redis")
+var redis = builder.AddRedis("redis", port: 6379)
     .WithRedisInsight();
 
-var rabbitmq = builder.AddRabbitMQ("rabbitmq")
+var rabbitmq = builder.AddRabbitMQ("rabbitmq", userName: rabbitmqUsername, password: rabbitmqPassword, port: 5672)
     .WithManagementPlugin();
 
 // 2. Add Identity API
