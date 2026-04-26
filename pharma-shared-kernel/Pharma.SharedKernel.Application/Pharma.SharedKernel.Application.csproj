@@ -19,7 +19,7 @@
 
     <!-- NuGet Packing Properties -->
     <IsPackable>true</IsPackable>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Authors>Andrew</Authors>
     <Company>Andrew</Company>
     <Description>Application layer shared logic, interfaces, and behaviors for Pharma application.</Description>

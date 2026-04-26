@@ -38,6 +38,13 @@ public class GenericRepository<TEntity>(
         return query.FirstOrDefaultAsync(cancellationToken);
     }
 
+    public Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    {
+        var query = ApplyQueryOptions(DbSet, predicate, null, null);
+
+        return query.AnyAsync(cancellationToken);
+    }
+
     public async Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         var entry = await DbSet.AddAsync(entity, cancellationToken);
@@ -59,19 +66,19 @@ public class GenericRepository<TEntity>(
         await unitOfWork.CommitAsync(cancellationToken);
     }
 
-    public async Task UpdateRange(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
+    public async Task UpdateRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
     {
         DbSet.UpdateRange(entities);
         await unitOfWork.CommitAsync(cancellationToken);
     }
 
-    public async Task Delete(TEntity entity, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         DbSet.Remove(entity);
         await unitOfWork.CommitAsync(cancellationToken);
     }
 
-    public async Task DeleteRange(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
+    public async Task DeleteRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default)
     {
         DbSet.RemoveRange(entities);
         await unitOfWork.CommitAsync(cancellationToken);

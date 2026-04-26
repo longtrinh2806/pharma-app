@@ -20,7 +20,7 @@
 
     <!-- NuGet Packing Properties -->
     <IsPackable>true</IsPackable>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <Authors>Andrew</Authors>
     <Company>Andrew</Company>
     <Description>Infrastructure layer implementations (EF Core, Repositories, Unit of Work) for Pharma application.</Description>

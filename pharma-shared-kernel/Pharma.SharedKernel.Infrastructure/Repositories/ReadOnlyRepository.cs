@@ -109,6 +109,13 @@ public class ReadOnlyRepository<TEntity>(IReadOnlyDbContext dbContext) : IReadOn
         return result is null ? default : (TResult)(object)result;
     }
 
+    public Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    {
+        var query = ApplyQueryOptions(DbSet, predicate);
+
+        return query.AnyAsync(cancellationToken);
+    }
+
     public IQueryable<TEntity> GetQueryable(Expression<Func<TEntity, bool>> predicate)
     {
         return DbSet.Where(predicate);

@@ -17,7 +17,12 @@ public interface IGenericRepository<TEntity> where TEntity : class
         CancellationToken cancellationToken = default
     );
 
-    Task<TEntity?> GetFirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
+    Task<TEntity?> GetFirstOrDefaultAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        CancellationToken cancellationToken = default
+    );
+    
+    Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
 
     Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default);
 
@@ -25,9 +30,9 @@ public interface IGenericRepository<TEntity> where TEntity : class
 
     Task UpdateAsync(TEntity entity, CancellationToken cancellationToken = default);
 
-    Task UpdateRange(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);
+    Task UpdateRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);
 
-    Task Delete(TEntity entity, CancellationToken cancellationToken = default);
+    Task DeleteAsync(TEntity entity, CancellationToken cancellationToken = default);
 
-    Task DeleteRange(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);
+    Task DeleteRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);
 }
