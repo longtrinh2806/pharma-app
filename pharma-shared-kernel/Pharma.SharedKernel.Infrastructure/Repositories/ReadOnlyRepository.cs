@@ -78,7 +78,7 @@ public class ReadOnlyRepository<TEntity>(IReadOnlyDbContext dbContext) : IReadOn
 
         var data = await pagedQuery.Select(selector).ToListAsync(cancellationToken);
 
-        return new Pagination<TResult>(data, totalCount, pageSize, pageNumber);
+        return new Pagination<TResult>(data, totalCount, pageNumber, pageSize);
     }
 
     public async Task<TEntity?> GetFirstOrDefaultAsync(
