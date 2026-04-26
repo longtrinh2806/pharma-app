@@ -116,6 +116,10 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("last_name");
 
+                    b.Property<int>("LoginFailedAttempt")
+                        .HasColumnType("integer")
+                        .HasColumnName("login_failed_attempt");
+
                     b.Property<string>("Password")
                         .IsRequired()
                         .HasColumnType("text")

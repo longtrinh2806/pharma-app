@@ -7,22 +7,23 @@ using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.Identity.Application.Features.Authentication.DomainEventHandlers;
 
-public class UserLoggedInEventHandler(
+public class UserLoggedInSucceededEventHandler(
     IClientInfoService clientInfoService,
     IGenericRepository<AuditLog> auditLogRepository
-) : INotificationHandler<UserLoggedInEvent>
+) : INotificationHandler<UserLoggedInSucceededEvent>
 {
-    public async Task Handle(UserLoggedInEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(UserLoggedInSucceededEvent notification, CancellationToken cancellationToken)
     {
         var ipAddress = clientInfoService.GetClientIpAddress();
         var deviceInfo = clientInfoService.GetClientUserAgent();
 
         var auditLog = new AuditLog
         {
+            AuditLogId = Ulid.NewUlid(),
             UserId = notification.UserId,
-            Action = notification.LoginAction.ToString(),
+            Action = nameof(LoginAction.LoginSuccessfully),
             IpAddress = ipAddress,
-            IsSuccess = notification.LoginAction == LoginAction.LoginSuccessfully,
+            IsSuccess = true,
             DeviceInfo = deviceInfo
         };
         

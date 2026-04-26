@@ -26,15 +26,13 @@ public static class Login
 
             RuleFor(x => x.Password)
                 .NotEmpty()
-                .WithMessage("Password is required")
-                .MinimumLength(12)
-                .WithMessage("Password must be at least 12 characters");
+                .WithMessage("Password is required");
         }
     }
 
     internal sealed class Handler(
         IHasher hasher,
-        IMediator mediator,
+        IPublisher publisher,
         ILogger<Handler> logger,
         ICachingService cachingService,
         IJwtTokenService jwtTokenService,
@@ -50,7 +48,7 @@ public static class Login
                 cancellationToken: cancellationToken
             );
 
-            if (user is null || !hasher.IsValueValid(request.Password, user.Password))
+            if (user is null)
             {
                 return OperationResult.BadRequest("Invalid email or password");
             }
@@ -58,6 +56,11 @@ public static class Login
             if (user.IsAccountLocked)
             {
                 return OperationResult.BadRequest("Account is locked");
+            }
+
+            if (!hasher.IsValueValid(request.Password, user.Password))
+            {
+                return await HandleFailedLoginAsync(user, cancellationToken);
             }
 
             var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(user.UserId);
@@ -78,7 +81,10 @@ public static class Login
                 logger.LogError(ex.Message);
             }
 
-            await mediator.Publish(new UserLoggedInEvent(user.UserId, LoginAction.LoginSuccessfully), cancellationToken);
+            user.RecordSuccessfulLogin();
+            await userRepository.UpdateAsync(user, cancellationToken);
+
+            await publisher.Publish(new UserLoggedInSucceededEvent(user.UserId), cancellationToken);
 
             return OperationResult.Ok(new LoginResponse(
                 RequiresTwoFactor: false,
@@ -87,5 +93,28 @@ public static class Login
                 TwoFactorToken: null)
             );
         }
+
+        #region Private methods
+
+        private async Task<OperationResult<LoginResponse>> HandleFailedLoginAsync(
+            User user, CancellationToken cancellationToken)
+        {
+            user.RecordFailedAttempt();
+            await userRepository.UpdateAsync(user, cancellationToken);
+
+            var errors = new Dictionary<string, string?>
+            {
+                {
+                    "message", user.RemainingLoginAttempts > 0
+                        ? "Invalid email or password"
+                        : "Account is locked due to too many failed login attempts."
+                },
+                { "remainingAttempts", user.RemainingLoginAttempts.ToString() }
+            };
+
+            return OperationResult.BadRequest(errors);
+        }
+
+        #endregion
     }
 }

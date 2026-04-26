@@ -23,4 +23,22 @@ public class User : AuditableEntity
     public string? HashedBackupCodes { get; set; }
 
     public bool IsAccountLocked { get; set; }
+
+    public int LoginFailedAttempt { get; set; }
+
+    private const int MaxLoginAttempts = 5;
+
+    public int RemainingLoginAttempts => Math.Max(0, MaxLoginAttempts - LoginFailedAttempt);
+
+    public void RecordFailedAttempt()
+    {
+        LoginFailedAttempt++;
+
+        if (LoginFailedAttempt >= MaxLoginAttempts)
+        {
+            IsAccountLocked = true;
+        }
+    }
+
+    public void RecordSuccessfulLogin() => LoginFailedAttempt = 0;
 }
