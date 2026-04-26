@@ -40,8 +40,7 @@ public static class Login
         IJwtTokenConfiguration jwtTokenConfiguration
     ) : IRequestHandler<Command, OperationResult<LoginResponse>>
     {
-        public async Task<OperationResult<LoginResponse>> Handle(Command request,
-            CancellationToken cancellationToken)
+        public async Task<OperationResult<LoginResponse>> Handle(Command request, CancellationToken cancellationToken)
         {
             var user = await userRepository.GetFirstOrDefaultAsync(
                 user => user.Email == request.Email,

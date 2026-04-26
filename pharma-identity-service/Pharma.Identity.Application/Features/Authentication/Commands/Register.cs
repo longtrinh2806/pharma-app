@@ -25,7 +25,7 @@ public static class Register
             RuleFor(x => x.Password)
                 .NotEmpty()
                 .WithMessage("Password is required")
-                .MinimumLength(8)
+                .MinimumLength(12)
                 .WithMessage("Password must be at least 12 characters");
 
             RuleFor(x => x.ConfirmPassword)
