@@ -6,7 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Pharma.Identity.Application.Features.Authentication.Messages;
-using Pharma.Identity.Application.Interfaces;
+using Pharma.Identity.Application.Services;
 using Pharma.Identity.Infrastructure.Configurations;
 using Pharma.Identity.Infrastructure.Persistence;
 using Pharma.Identity.Infrastructure.Services;
@@ -181,6 +181,7 @@ public static class DependencyInjection
         services.AddScoped<IEmailOtpService, EmailOtpService>();
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<ITotpService, TotpService>();
+        services.AddScoped<IClientInfoService, ClientInfoService>();
 
         services.AddSharedInfrastructure();
 

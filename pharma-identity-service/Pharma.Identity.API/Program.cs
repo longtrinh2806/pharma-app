@@ -1,3 +1,5 @@
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using Pharma.Identity.Application;
 using Pharma.Identity.Infrastructure;
 using Pharma.Identity.Infrastructure.Persistence;
@@ -36,6 +38,8 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddOpenApi();
 
+builder.Services.Configure<ForwardedHeadersOptions>(builder.Configuration.GetSection("ForwardedHeaders"));
+
 var app = builder.Build();
 
 #if DEBUG
@@ -43,6 +47,7 @@ app.MapDefaultEndpoints();
 #endif
 
 app.ApplyMigrations();
+app.UseForwardedHeaders(); 
 
 app.UseExceptionHandler();
 

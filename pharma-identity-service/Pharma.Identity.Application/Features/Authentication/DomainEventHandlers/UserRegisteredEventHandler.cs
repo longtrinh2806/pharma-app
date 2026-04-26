@@ -2,7 +2,7 @@ using MassTransit;
 using MediatR;
 using Pharma.Identity.Application.Features.Authentication.DomainEvents;
 using Pharma.Identity.Application.Features.Authentication.Messages;
-using Pharma.Identity.Application.Interfaces;
+using Pharma.Identity.Application.Services;
 using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.Identity.Application.Features.Authentication.DomainEventHandlers;

@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Pharma.Identity.Application.Features.TwoFactorAuthentication.DTOs;
-using Pharma.Identity.Application.Interfaces;
+using Pharma.Identity.Application.Services;
 using Pharma.Identity.Domain.Entities;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Application.OperationResult;

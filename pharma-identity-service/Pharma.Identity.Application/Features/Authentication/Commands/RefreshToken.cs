@@ -3,7 +3,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Pharma.Identity.Application.Features.Authentication.DTOs;
-using Pharma.Identity.Application.Interfaces;
+using Pharma.Identity.Application.Services;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Application.OperationResult;
 

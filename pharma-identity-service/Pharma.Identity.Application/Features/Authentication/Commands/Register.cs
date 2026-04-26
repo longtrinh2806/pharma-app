@@ -1,7 +1,7 @@
 using FluentValidation;
 using MediatR;
 using Pharma.Identity.Application.Features.Authentication.DomainEvents;
-using Pharma.Identity.Application.Interfaces;
+using Pharma.Identity.Application.Services;
 using Pharma.Identity.Domain.Entities;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Application.OperationResult;

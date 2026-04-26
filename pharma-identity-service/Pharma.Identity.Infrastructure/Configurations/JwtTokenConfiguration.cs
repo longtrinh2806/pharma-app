@@ -1,4 +1,4 @@
-using Pharma.Identity.Application.Interfaces;
+using Pharma.Identity.Application.Services;
 
 namespace Pharma.Identity.Infrastructure.Configurations;
 

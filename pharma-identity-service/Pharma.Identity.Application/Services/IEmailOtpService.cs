@@ -1,4 +1,4 @@
-namespace Pharma.Identity.Application.Interfaces;
+namespace Pharma.Identity.Application.Services;
 
 public interface IEmailOtpService
 {

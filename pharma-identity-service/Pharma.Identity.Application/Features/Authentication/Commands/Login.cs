@@ -1,8 +1,9 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Pharma.Identity.Application.Features.Authentication.DomainEvents;
 using Pharma.Identity.Application.Features.Authentication.DTOs;
-using Pharma.Identity.Application.Interfaces;
+using Pharma.Identity.Application.Services;
 using Pharma.Identity.Domain.Entities;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Application.OperationResult;
@@ -33,6 +34,7 @@ public static class Login
 
     internal sealed class Handler(
         IHasher hasher,
+        IMediator mediator,
         ILogger<Handler> logger,
         ICachingService cachingService,
         IJwtTokenService jwtTokenService,
@@ -75,6 +77,8 @@ public static class Login
             {
                 logger.LogError(ex.Message);
             }
+
+            await mediator.Publish(new UserLoggedInEvent(user.UserId, LoginAction.LoginSuccessfully), cancellationToken);
 
             return OperationResult.Ok(new LoginResponse(
                 RequiresTwoFactor: false,
