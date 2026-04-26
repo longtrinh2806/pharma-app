@@ -53,9 +53,13 @@ public class ClientInfoService(IHttpContextAccessor httpContextAccessor) : IClie
         return new DeviceInfo
         {
             Browser = userAgent.UA.Family,
-            BrowserVersion = userAgent.UA.Family,
+            BrowserVersion = new[] { userAgent.UA.Major, userAgent.UA.Minor, userAgent.UA.Patch }
+                .Where(v => !string.IsNullOrEmpty(v))
+                .Aggregate((a, b) => $"{a}.{b}"),
             Os = userAgent.OS.Family,
-            OsVersion = $"{userAgent.OS.Major}.{userAgent.OS.Minor}",
+            OsVersion = new[] { userAgent.OS.Major, userAgent.OS.Minor }
+                .Where(v => !string.IsNullOrEmpty(v))
+                .Aggregate((a, b) => $"{a}.{b}"),
             DeviceFamily = userAgent.Device.Family,
             DeviceBrand = userAgent.Device.Brand,
             DeviceModel = userAgent.Device.Model,

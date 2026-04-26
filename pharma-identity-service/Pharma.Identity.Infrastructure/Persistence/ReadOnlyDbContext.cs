@@ -9,6 +9,7 @@ namespace Pharma.Identity.Infrastructure.Persistence;
 public class ReadOnlyDbContext(DbContextOptions<ReadOnlyDbContext> options) : DbContext(options), IReadOnlyDbContext
 {
     public DbSet<User> Users { get; init; }
+    public DbSet<AuditLog> AuditLogs { get; init; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -21,6 +22,7 @@ public class ReadOnlyDbContext(DbContextOptions<ReadOnlyDbContext> options) : Db
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfiguration(new UserConfiguration());
+        modelBuilder.ApplyConfiguration(new AuditLogConfiguration());
 
         var ulidConverter = new ValueConverter<Ulid, string>(
             v => v.ToString(),
