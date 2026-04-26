@@ -85,7 +85,6 @@ jobs:
       - name: Build Docker Image
         run: |
           docker build -t pharma-notification-api:latest \
-                       -t pharma-notification-api:${{ github.sha }} \
                        -f Pharma.Notification.API/Dockerfile .
           
       - name: Verify Images
