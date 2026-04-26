@@ -16,14 +16,26 @@ public class ClientInfoService(IHttpContextAccessor httpContextAccessor) : IClie
             return null;
         }
 
-        var ip = context.Connection.RemoteIpAddress?.ToString();
+        var ip = context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',').First().Trim();
 
         if (string.IsNullOrEmpty(ip))
         {
-            ip = context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',').First().Trim();
+            ip = context.Request.Headers["X-Real-IP"].FirstOrDefault()?.Trim();
         }
 
-        return ip ?? null;
+        if (string.IsNullOrEmpty(ip))
+        {
+            var remoteIp = context.Connection.RemoteIpAddress;
+            if (remoteIp is not null)
+            {
+                // Strip IPv4-mapped IPv6 prefix (::ffff:x.x.x.x → x.x.x.x)
+                ip = remoteIp.IsIPv4MappedToIPv6
+                    ? remoteIp.MapToIPv4().ToString()
+                    : remoteIp.ToString();
+            }
+        }
+
+        return ip;
     }
 
     public DeviceInfo? GetClientUserAgent()

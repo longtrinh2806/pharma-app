@@ -21,6 +21,13 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 
         builder.HasKey(u => u.AuditLogId);
 
+        builder.Property(u => u.AuditLogId)
+            .HasConversion(
+                convertToProviderExpression: auditLogId => auditLogId.ToString(),
+                convertFromProviderExpression: auditLogId => Ulid.Parse(auditLogId)
+            )
+            .HasMaxLength(26);
+
         builder.Property(x => x.IpAddress)
             .HasMaxLength(45);
 

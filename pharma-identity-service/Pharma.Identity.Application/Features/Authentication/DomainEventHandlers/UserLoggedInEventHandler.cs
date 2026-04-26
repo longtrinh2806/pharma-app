@@ -1,5 +1,6 @@
 using MediatR;
 using Pharma.Identity.Application.Features.Authentication.DomainEvents;
+using Pharma.Identity.Application.Features.Authentication.DTOs;
 using Pharma.Identity.Application.Services;
 using Pharma.Identity.Domain.Entities;
 using Pharma.SharedKernel.Application.Interfaces;
@@ -21,6 +22,7 @@ public class UserLoggedInEventHandler(
             UserId = notification.UserId,
             Action = notification.LoginAction.ToString(),
             IpAddress = ipAddress,
+            IsSuccess = notification.LoginAction == LoginAction.LoginSuccessfully,
             DeviceInfo = deviceInfo
         };
         
