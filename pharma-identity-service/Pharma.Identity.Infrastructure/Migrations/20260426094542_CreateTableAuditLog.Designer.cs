@@ -12,8 +12,8 @@ using Pharma.Identity.Infrastructure.Persistence;
 namespace Pharma.Identity.Infrastructure.Migrations
 {
     [DbContext(typeof(WriteDbContext))]
-    [Migration("20260426092404_CreateAuditLogTable")]
-    partial class CreateAuditLogTable
+    [Migration("20260426094542_CreateTableAuditLog")]
+    partial class CreateTableAuditLog
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -24,6 +24,59 @@ namespace Pharma.Identity.Infrastructure.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Pharma.Identity.Domain.Entities.AuditLog", b =>
+                {
+                    b.Property<string>("AuditLogId")
+                        .HasMaxLength(26)
+                        .HasColumnType("varchar(26)")
+                        .HasColumnName("audit_log_id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DeviceInfo")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("device_info");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)")
+                        .HasColumnName("ip_address");
+
+                    b.Property<bool>("IsSuccess")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_success");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(26)
+                        .HasColumnType("varchar(26)")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("AuditLogId")
+                        .HasName("pk_audit_log");
+
+                    b.ToTable("audit_log", "pharma_identity");
+                });
 
             modelBuilder.Entity("Pharma.Identity.Domain.Entities.User", b =>
                 {

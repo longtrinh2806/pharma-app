@@ -9,12 +9,14 @@ namespace Pharma.Identity.Infrastructure.Persistence;
 public class WriteDbContext(DbContextOptions<WriteDbContext> options) : DbContext(options), IDbContext
 {
     public DbSet<User> Users { get; init; }
+    public DbSet<AuditLog> AuditLogs { get; init; }
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.ApplyConfiguration(new UserConfiguration());
+        modelBuilder.ApplyConfiguration(new AuditLogConfiguration());
 
         var ulidConverter = new ValueConverter<Ulid, string>(
             v => v.ToString(),
