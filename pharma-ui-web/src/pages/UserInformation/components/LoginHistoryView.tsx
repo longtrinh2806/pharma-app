@@ -6,18 +6,27 @@ import type { AuditLogEntry, DeviceInfo, LoginHistoryResponse } from '../types';
 const PAGE_SIZE = 10;
 
 const TABLE_COLUMNS = ['Device', 'IP Address', 'Status', 'Date'];
+const TABLE_GRID_TEMPLATE = 'grid-cols-[minmax(0,2fr)_minmax(0,1.35fr)_120px_minmax(0,1fr)]';
 
 const DesktopIcon = () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"
-            d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.8"
+            d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+        />
     </svg>
 );
 
 const MobileIcon = () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8"
-            d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.8"
+            d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"
+        />
     </svg>
 );
 
@@ -27,24 +36,24 @@ function DeviceCell({ deviceInfo }: { deviceInfo?: DeviceInfo }) {
         : 'Unknown device';
 
     return (
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
             <span className="text-slate-400">
                 {deviceInfo?.isMobile ? <MobileIcon /> : <DesktopIcon />}
             </span>
-            <span className="text-slate-800 font-medium text-sm">{label}</span>
+            <span className="min-w-0 break-words text-sm font-medium text-slate-800">{label}</span>
         </div>
     );
 }
 
 function StatusBadge({ isSuccess }: { isSuccess: boolean }) {
     return isSuccess ? (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-500 inline-block" />
+        <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500" />
             Success
         </span>
     ) : (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-600">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-500 inline-block" />
+        <span className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-600">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-red-500" />
             Failed
         </span>
     );
@@ -83,30 +92,28 @@ export function LoginHistoryView() {
 
     return (
         <div>
-            <div className="flex items-center justify-between mb-6">
+            <div className="mb-6 flex items-center justify-between">
                 <p className="text-xs text-slate-400">Recent authentication activity on your account</p>
                 {!isLoading && !error && (
                     <span className="text-xs text-slate-400">
-                        Showing {firstItemNumber}–{lastItemNumber} of {totalCount}
+                        Showing {firstItemNumber}-{lastItemNumber} of {totalCount}
                     </span>
                 )}
             </div>
 
             {isLoading && (
                 <div className="flex justify-center py-12">
-                    <div className="animate-spin rounded-full h-8 w-8 border-4 border-blue-500/20 border-t-blue-500" />
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-500/20 border-t-blue-500" />
                 </div>
             )}
 
-            {error && (
-                <p className="text-center text-sm text-red-500 py-12">{error}</p>
-            )}
+            {error && <p className="py-12 text-center text-sm text-red-500">{error}</p>}
 
             {!isLoading && !error && (
                 <>
-                    <div className="grid grid-cols-[2fr_1fr_100px_1fr] gap-4 px-4 pb-2 border-b border-slate-100">
+                    <div className={`grid ${TABLE_GRID_TEMPLATE} gap-4 border-b border-slate-100 px-4 pb-2`}>
                         {TABLE_COLUMNS.map(columnHeader => (
-                            <span key={columnHeader} className="text-xs font-semibold text-slate-400 uppercase tracking-wide">
+                            <span key={columnHeader} className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                                 {columnHeader}
                             </span>
                         ))}
@@ -116,22 +123,26 @@ export function LoginHistoryView() {
                         {auditLogEntries.map(auditLogEntry => (
                             <div
                                 key={auditLogEntry.auditLogId}
-                                className="grid grid-cols-[2fr_1fr_100px_1fr] gap-4 items-center px-4 py-4 hover:bg-slate-50/60 transition-colors rounded-lg"
+                                className={`grid ${TABLE_GRID_TEMPLATE} items-center gap-4 rounded-lg px-4 py-4 transition-colors hover:bg-slate-50/60`}
                             >
                                 <DeviceCell deviceInfo={auditLogEntry.deviceInfo} />
-                                <span className="text-sm text-slate-500 font-mono">{auditLogEntry.ipAddress ?? '—'}</span>
+                                <span className="min-w-0 break-all font-mono text-sm leading-relaxed text-slate-500">
+                                    {auditLogEntry.ipAddress ?? '-'}
+                                </span>
                                 <StatusBadge isSuccess={auditLogEntry.isSuccess} />
-                                <span className="text-sm text-slate-400">{formatDate(auditLogEntry.createdAt)}</span>
+                                <span className="text-sm leading-relaxed text-slate-400">
+                                    {formatDate(auditLogEntry.createdAt)}
+                                </span>
                             </div>
                         ))}
                     </div>
 
                     {totalPages > 1 && (
-                        <div className="flex items-center justify-center gap-2 mt-6">
+                        <div className="mt-6 flex items-center justify-center gap-2">
                             <button
                                 onClick={() => fetchLoginHistory(currentPage - 1)}
                                 disabled={currentPage === 1}
-                                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 Previous
                             </button>
@@ -141,7 +152,7 @@ export function LoginHistoryView() {
                             <button
                                 onClick={() => fetchLoginHistory(currentPage + 1)}
                                 disabled={currentPage === totalPages}
-                                className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 Next
                             </button>

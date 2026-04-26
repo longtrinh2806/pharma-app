@@ -50,8 +50,8 @@ export default function PersonalInformation() {
                 </div>
             </div>
 
-            <main className="flex-1 max-w-7xl mx-auto w-full p-4 lg:p-8 flex gap-8">
-                <aside className="hidden lg:flex flex-col w-72 shrink-0 gap-6">
+            <main className="flex-1 max-w-7xl mx-auto w-full p-4 lg:p-8 flex flex-col lg:flex-row gap-6 lg:gap-8">
+                <aside className="flex flex-col w-full lg:w-72 shrink-0 gap-4 lg:gap-6">
                     <ProfileCard profile={personalInfo.profile} displayName={personalInfo.displayName} />
                     <SidebarMenu />
                 </aside>
