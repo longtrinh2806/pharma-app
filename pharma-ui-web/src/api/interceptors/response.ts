@@ -1,5 +1,6 @@
 import axios, {type AxiosError, type InternalAxiosRequestConfig} from 'axios';
 import {API_ENDPOINTS} from '@/api';
+import {API_CONFIG} from '@/api/config';
 import {authStorageService} from '@/services/authStorage.service';
 import {AUTH_ROUTES} from '@/constants';
 
@@ -14,9 +15,11 @@ export const handleAuthError = async (error: AxiosError): Promise<never> => {
         originalRequest._retry = true;
 
         try {
-            const response = await axios.post(API_ENDPOINTS.AUTH.REFRESH, {}, {
-                withCredentials: true
-            });
+            const response = await axios.post(
+                `${API_CONFIG.baseURL}${API_ENDPOINTS.AUTH.REFRESH}`,
+                {},
+                { withCredentials: true }
+            );
 
             const {accessToken} = response.data.value;
             const user = authStorageService.getUserInfo();

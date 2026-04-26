@@ -1,38 +1,31 @@
-import {useState} from 'react';
-import {Link, useNavigate} from 'react-router-dom';
-import {Button, Input, Card, Alert} from '../../components/ui';
-import {getApiErrorMessage} from '@/api';
-import {authService as apiAuthService} from '@/services';
-import {useAuth, useTranslation} from '@/hooks';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Input, Card, Alert } from '@/components/ui';
+import { getApiErrorMessage, isApiError } from '@/api';
+import { authService as apiAuthService } from '@/services';
+import { useAuth, useTranslation } from '@/hooks';
 import toast from 'react-hot-toast';
-
-interface LoginFormData {
-    email: string;
-    password: string;
-}
-
-interface FormErrors {
-    email?: string;
-    password?: string;
-}
+import type { LoginFormData, LoginFormErrors } from './types';
 
 export default function Login() {
     const navigate = useNavigate();
-    const {login} = useAuth();
-    const {t} = useTranslation();
+    const { login } = useAuth();
+    const { t } = useTranslation();
 
     const [formData, setFormData] = useState<LoginFormData>({
         email: '',
         password: '',
     });
-    const [errors, setErrors] = useState<FormErrors>({});
+    const [formErrors, setFormErrors] = useState<LoginFormErrors>({});
     const [serverError, setServerError] = useState<string | null>(null);
+    const [remainingAttempts, setRemainingAttempts] = useState<number | null>(null);
+    const [isAccountLocked, setIsAccountLocked] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
     const translations = t();
 
     const validateForm = (): boolean => {
-        const newErrors: FormErrors = {};
+        const newErrors: LoginFormErrors = {};
         let isValid = true;
 
         if (!formData.email) {
@@ -48,15 +41,16 @@ export default function Login() {
             isValid = false;
         }
 
-        setErrors(newErrors);
+        setFormErrors(newErrors);
         return isValid;
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {name, value} = e.target;
-        setFormData(prev => ({...prev, [name]: value}));
-        setErrors(prev => ({...prev, [name]: undefined}));
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormErrors(prev => ({ ...prev, [name]: undefined }));
         setServerError(null);
+        setRemainingAttempts(null);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -75,12 +69,25 @@ export default function Login() {
                 return;
             }
 
-            const {accessToken, userRole} = response.value;
-            login(accessToken, {email: formData.email, role: userRole});
-            toast.success(translations.login.success || "Logged in successfully!");
+            const { accessToken, userRole } = response.value;
+            login(accessToken, { email: formData.email, role: userRole });
+            toast.success(translations.login.success || 'Logged in successfully!');
             navigate('/home');
         } catch (error) {
-            setServerError(getApiErrorMessage(error));
+            if (isApiError(error) && error.response?.data) {
+                const errorResponseData = error.response.data;
+                const rawRemainingAttempts = errorResponseData.errors?.remainingAttempts;
+                if (rawRemainingAttempts !== undefined) {
+                    const remainingAttemptsCount = Number(rawRemainingAttempts);
+                    setRemainingAttempts(remainingAttemptsCount);
+                    if (remainingAttemptsCount === 0) setIsAccountLocked(true);
+                    setServerError(errorResponseData.errors?.message ?? translations.errors.loginFailed);
+                } else {
+                    setServerError(getApiErrorMessage(error));
+                }
+            } else {
+                setServerError(getApiErrorMessage(error));
+            }
         } finally {
             setIsLoading(false);
         }
@@ -98,13 +105,24 @@ export default function Login() {
                     </p>
                 </div>
 
-                {serverError && (
+                {isAccountLocked && (
                     <Alert variant="error" className="mb-6">
-                        {serverError}
+                        {translations.errors.accountLocked}
                     </Alert>
                 )}
 
-                <form onSubmit={handleSubmit}>
+                {!isAccountLocked && serverError && (
+                    <Alert variant="error" className="mb-6">
+                        {serverError}
+                        {remainingAttempts !== null && remainingAttempts > 0 && (
+                            <p className="mt-1 font-medium">
+                                {translations.errors.remainingAttempts(remainingAttempts)}
+                            </p>
+                        )}
+                    </Alert>
+                )}
+
+                <form onSubmit={handleSubmit} aria-disabled={isAccountLocked}>
                     <Input
                         label={translations.login.emailLabel}
                         type="email"
@@ -112,7 +130,7 @@ export default function Login() {
                         placeholder={translations.login.emailPlaceholder}
                         value={formData.email}
                         onChange={handleChange}
-                        error={errors.email}
+                        error={formErrors.email}
                         autoComplete="email"
                     />
 
@@ -123,7 +141,7 @@ export default function Login() {
                         placeholder={translations.login.passwordPlaceholder}
                         value={formData.password}
                         onChange={handleChange}
-                        error={errors.password}
+                        error={formErrors.password}
                         autoComplete="current-password"
                     />
 
@@ -140,6 +158,7 @@ export default function Login() {
                         type="submit"
                         fullWidth
                         isLoading={isLoading}
+                        disabled={isAccountLocked}
                     >
                         {isLoading ? translations.login.loading : translations.login.loginButton}
                     </Button>

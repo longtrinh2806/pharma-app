@@ -8,6 +8,8 @@ export const en = {
         networkError: 'Network error. Please check your connection.',
         unexpectedError: 'An unexpected error occurred.',
         loginFailed: 'Login failed. Please check your credentials.',
+        accountLocked: 'Your account has been locked due to too many failed attempts. Please contact support.',
+        remainingAttempts: (n: number) => `${n} attempt${n === 1 ? '' : 's'} remaining before lockout.`,
         registerFailed: 'Registration failed. Please try again.',
         sessionExpired: 'Your session has expired. Please log in again.',
         required: 'This field is required.',

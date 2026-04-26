@@ -1,4 +1,5 @@
 import React from 'react';
+import type { SidebarTab } from '../types';
 
 interface MenuItemProps {
     icon: React.ReactNode;
@@ -28,11 +29,32 @@ const ProfileIcon = () => (
     </svg>
 );
 
-export function SidebarMenu() {
+const HistoryIcon = () => (
+    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+);
+
+interface SidebarMenuProps {
+    activeTab: SidebarTab;
+    onTabChange: (tab: SidebarTab) => void;
+}
+
+export function SidebarMenu({ activeTab, onTabChange }: SidebarMenuProps) {
     return (
         <nav className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <MenuItem active icon={<ProfileIcon />} label="Personal Information" />
-            {/* Future menu items like "Two-Factor setup" can be added here */}
+            <MenuItem
+                active={activeTab === 'profile'}
+                icon={<ProfileIcon />}
+                label="Personal Information"
+                onClick={() => onTabChange('profile')}
+            />
+            <MenuItem
+                active={activeTab === 'login-history'}
+                icon={<HistoryIcon />}
+                label="Login History"
+                onClick={() => onTabChange('login-history')}
+            />
         </nav>
     );
 }

@@ -1,32 +1,21 @@
-import {useState} from 'react';
-import {Link, useNavigate} from 'react-router-dom';
-import {Button, Input, Card, Alert} from '../../components/ui';
-import {getApiErrorMessage} from '@/api';
-import {authService} from '@/services';
-import {useTranslation} from '@/hooks';
-
-interface RegisterFormData {
-    email: string;
-    password: string;
-    confirmPassword: string;
-}
-
-interface FormErrors {
-    email?: string;
-    password?: string;
-    confirmPassword?: string;
-}
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Input, Card, Alert } from '@/components/ui';
+import { getApiErrorMessage } from '@/api';
+import { authService } from '@/services';
+import { useTranslation } from '@/hooks';
+import type { RegisterFormData, RegisterFormErrors } from './types';
 
 export default function Register() {
     const navigate = useNavigate();
-    const {t} = useTranslation();
+    const { t } = useTranslation();
 
     const [formData, setFormData] = useState<RegisterFormData>({
         email: '',
         password: '',
         confirmPassword: '',
     });
-    const [errors, setErrors] = useState<FormErrors>({});
+    const [formErrors, setFormErrors] = useState<RegisterFormErrors>({});
     const [serverError, setServerError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
@@ -49,7 +38,7 @@ export default function Register() {
     };
 
     const validateForm = (): boolean => {
-        const newErrors: FormErrors = {};
+        const newErrors: RegisterFormErrors = {};
         let isValid = true;
 
         if (!formData.email) {
@@ -74,14 +63,14 @@ export default function Register() {
             isValid = false;
         }
 
-        setErrors(newErrors);
+        setFormErrors(newErrors);
         return isValid;
     };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const {name, value} = e.target;
-        setFormData(prev => ({...prev, [name]: value}));
-        setErrors(prev => ({...prev, [name]: undefined}));
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+        setFormErrors(prev => ({ ...prev, [name]: undefined }));
         setServerError(null);
     };
 
@@ -105,7 +94,7 @@ export default function Register() {
                 return;
             }
 
-            navigate('/validate-email-otp', {state: {email: formData.email}});
+            navigate('/validate-email-otp', { state: { email: formData.email } });
         } catch (error) {
             setServerError(getApiErrorMessage(error));
             setFormData(prev => ({
@@ -144,7 +133,7 @@ export default function Register() {
                         placeholder={translations.register.emailPlaceholder}
                         value={formData.email}
                         onChange={handleChange}
-                        error={errors.email}
+                        error={formErrors.email}
                         autoComplete="email"
                     />
 
@@ -155,7 +144,7 @@ export default function Register() {
                         placeholder={translations.register.passwordPlaceholder}
                         value={formData.password}
                         onChange={handleChange}
-                        error={errors.password}
+                        error={formErrors.password}
                         autoComplete="new-password"
                     />
                     <p className="text-xs text-slate-400 mb-4 -mt-2">
@@ -169,7 +158,7 @@ export default function Register() {
                         placeholder={translations.register.confirmPasswordPlaceholder}
                         value={formData.confirmPassword}
                         onChange={handleChange}
-                        error={errors.confirmPassword}
+                        error={formErrors.confirmPassword}
                         autoComplete="new-password"
                     />
 

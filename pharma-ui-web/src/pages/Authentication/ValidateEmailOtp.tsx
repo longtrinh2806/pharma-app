@@ -1,38 +1,39 @@
-import {Alert, Button, Card, Input} from "@/components/ui";
-import {Link, useLocation, useNavigate} from "react-router-dom";
-import {useTranslation} from "@/hooks";
-import {useState, useEffect} from "react";
-import {getApiErrorMessage} from "@/api";
-import {authService} from "@/services";
-import toast from "react-hot-toast";
+import { Alert, Button, Card, Input } from '@/components/ui';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from '@/hooks';
+import { useState, useEffect } from 'react';
+import { getApiErrorMessage } from '@/api';
+import { authService } from '@/services';
+import toast from 'react-hot-toast';
+
+const OTP_RESEND_COOLDOWN_SECONDS = 120;
 
 export default function ValidateEmailOtp() {
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     const translations = t();
     const location = useLocation();
     const navigate = useNavigate();
 
-    // Grab the email passed from Register.tsx
     const emailFromState = location.state?.email || '';
 
-    const [otp, setOtp] = useState('');
+    const [otpCode, setOtpCode] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [countdown, setCountdown] = useState(120);
+    const [resendCooldown, setResendCooldown] = useState(OTP_RESEND_COOLDOWN_SECONDS);
     const [isResending, setIsResending] = useState(false);
 
     useEffect(() => {
         if (!emailFromState) {
-            navigate('/register', {replace: true});
+            navigate('/register', { replace: true });
         }
     }, [emailFromState, navigate]);
 
     useEffect(() => {
-        if (countdown > 0) {
-            const timer = setTimeout(() => setCountdown(c => c - 1), 1000);
+        if (resendCooldown > 0) {
+            const timer = setTimeout(() => setResendCooldown(previousCount => previousCount - 1), 1000);
             return () => clearTimeout(timer);
         }
-    }, [countdown]);
+    }, [resendCooldown]);
 
     const handleResendOtp = async () => {
         if (!emailFromState) return;
@@ -40,9 +41,9 @@ export default function ValidateEmailOtp() {
         setError(null);
         try {
             await authService.resendOtp({ email: emailFromState });
-            setCountdown(120);
-        } catch (err) {
-            setError(getApiErrorMessage(err));
+            setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
+        } catch (resendError) {
+            setError(getApiErrorMessage(resendError));
         } finally {
             setIsResending(false);
         }
@@ -52,7 +53,7 @@ export default function ValidateEmailOtp() {
         e.preventDefault();
         setError(null);
 
-        if (!otp) {
+        if (!otpCode) {
             setError(translations.errors.required);
             return;
         }
@@ -62,7 +63,7 @@ export default function ValidateEmailOtp() {
         try {
             const response = await authService.validateOtp({
                 email: emailFromState,
-                otp: otp,
+                otp: otpCode,
             });
 
             if (!response.isSuccess) {
@@ -70,13 +71,10 @@ export default function ValidateEmailOtp() {
                 return;
             }
 
-            // Show success toast message
-            toast.success(translations.validateOtp.success || "Account created successfully!");
-
-            // If the validation API provides user auth data, you can log them in here!
-            navigate('/login', {replace: true});
-        } catch (err) {
-            setError(getApiErrorMessage(err));
+            toast.success(translations.validateOtp.success || 'Account created successfully!');
+            navigate('/login', { replace: true });
+        } catch (submitError) {
+            setError(getApiErrorMessage(submitError));
         } finally {
             setIsLoading(false);
         }
@@ -108,13 +106,13 @@ export default function ValidateEmailOtp() {
                             type="text"
                             name="otpCode"
                             placeholder={translations.validateOtp.codePlaceholder}
-                            value={otp}
+                            value={otpCode}
                             onChange={(e) => {
-                                setOtp(e.target.value);
+                                setOtpCode(e.target.value);
                                 setError(null);
                             }}
                             autoComplete="one-time-code"
-                            maxLength={6} // Adjust max length depending on your backend setup
+                            maxLength={6}
                             className="text-center text-lg tracking-[0.25em] font-medium"
                         />
 
@@ -131,9 +129,9 @@ export default function ValidateEmailOtp() {
                     </form>
 
                     <div className="mt-8 flex flex-col items-center space-y-4">
-                        {countdown > 0 ? (
+                        {resendCooldown > 0 ? (
                             <p className="text-sm text-slate-500">
-                                Didn't receive the code? Resend in <span className="font-semibold text-blue-600">{countdown}s</span>
+                                Didn't receive the code? Resend in <span className="font-semibold text-blue-600">{resendCooldown}s</span>
                             </p>
                         ) : (
                             <p className="text-sm text-slate-500">

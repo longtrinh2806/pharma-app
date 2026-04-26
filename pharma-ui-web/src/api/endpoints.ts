@@ -12,4 +12,5 @@ export const API_ENDPOINTS = {
   USER: {
     PROFILE: `/userprofile`,
   },
+  LOGIN_HISTORY: `/loginhistory`,
 };
