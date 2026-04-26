@@ -1,27 +1,27 @@
-import {Routes, Route, Navigate} from 'react-router-dom';
-import {Login, Register, ValidateEmailOtp, Home, PersonalInformation} from '../pages';
+import { Routes, Route, Navigate } from 'react-router-dom';
+import { Login, Register, ValidateEmailOtp, Home, PersonalInformation } from '../pages';
+import PersonalInfoPage from '../pages/UserInformation/PersonalInfoPage';
+import LoginHistoryPage from '../pages/UserInformation/LoginHistoryPage';
 import ProtectedRoute from '../components/ProtectedRoute';
-import {useAuth} from '@/hooks';
+import { useAuth } from '@/hooks';
 
 export default function AppRoutes() {
-    const {isAuthenticated} = useAuth();
+    const { isAuthenticated } = useAuth();
 
     return (
         <Routes>
             {/* Public Routes */}
             <Route
                 path="/login"
-                element={isAuthenticated ? <Navigate to="/home" replace/> : <Login/>}
+                element={isAuthenticated ? <Navigate to="/home" replace /> : <Login />}
             />
-
             <Route
                 path="/register"
-                element={isAuthenticated ? <Navigate to="/home" replace/> : <Register/>}
+                element={isAuthenticated ? <Navigate to="/home" replace /> : <Register />}
             />
-
             <Route
                 path="/validate-email-otp"
-                element={isAuthenticated ? <Navigate to="/home" replace/> : <ValidateEmailOtp/>}
+                element={isAuthenticated ? <Navigate to="/home" replace /> : <ValidateEmailOtp />}
             />
 
             {/* Private / Protected Routes */}
@@ -29,7 +29,7 @@ export default function AppRoutes() {
                 path="/home"
                 element={
                     <ProtectedRoute>
-                        <Home/>
+                        <Home />
                     </ProtectedRoute>
                 }
             />
@@ -37,11 +37,15 @@ export default function AppRoutes() {
                 path="/profile"
                 element={
                     <ProtectedRoute>
-                        <PersonalInformation/>
+                        <PersonalInformation />
                     </ProtectedRoute>
                 }
-            />
-            <Route path="/" element={<Navigate to={isAuthenticated ? "/home" : "/login"} replace/>}/>
+            >
+                <Route index element={<PersonalInfoPage />} />
+                <Route path="login-history" element={<LoginHistoryPage />} />
+            </Route>
+
+            <Route path="/" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} />
         </Routes>
     );
 }

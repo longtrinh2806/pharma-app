@@ -1,25 +1,24 @@
 import React from 'react';
-import type { SidebarTab } from '../types';
+import { NavLink } from 'react-router-dom';
 
 interface MenuItemProps {
     icon: React.ReactNode;
     label: string;
     active?: boolean;
-    onClick?: () => void;
 }
 
-function MenuItem({ icon, label, active = false, onClick }: MenuItemProps) {
+function MenuItem({ icon, label, active = false }: MenuItemProps) {
     return (
-        <button
-            onClick={onClick}
-            className={`w-full flex items-center gap-4 px-6 py-4 text-sm font-semibold transition-all border-l-4 ${active
-                ? 'bg-blue-50 text-blue-600 border-blue-600'
-                : 'text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900'
-                }`}
+        <div
+            className={`w-full flex items-center gap-4 px-6 py-4 text-sm font-semibold transition-all border-l-4 ${
+                active
+                    ? 'bg-blue-50 text-blue-600 border-blue-600'
+                    : 'text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900'
+            }`}
         >
             <span className={active ? 'text-blue-600' : 'text-slate-400'}>{icon}</span>
             {label}
-        </button>
+        </div>
     );
 }
 
@@ -35,26 +34,19 @@ const HistoryIcon = () => (
     </svg>
 );
 
-interface SidebarMenuProps {
-    activeTab: SidebarTab;
-    onTabChange: (tab: SidebarTab) => void;
-}
-
-export function SidebarMenu({ activeTab, onTabChange }: SidebarMenuProps) {
+export function SidebarMenu() {
     return (
         <nav className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <MenuItem
-                active={activeTab === 'profile'}
-                icon={<ProfileIcon />}
-                label="Personal Information"
-                onClick={() => onTabChange('profile')}
-            />
-            <MenuItem
-                active={activeTab === 'login-history'}
-                icon={<HistoryIcon />}
-                label="Login History"
-                onClick={() => onTabChange('login-history')}
-            />
+            <NavLink to="/profile" end>
+                {({ isActive }) => (
+                    <MenuItem icon={<ProfileIcon />} label="Personal Information" active={isActive} />
+                )}
+            </NavLink>
+            <NavLink to="/profile/login-history">
+                {({ isActive }) => (
+                    <MenuItem icon={<HistoryIcon />} label="Login History" active={isActive} />
+                )}
+            </NavLink>
         </nav>
     );
 }

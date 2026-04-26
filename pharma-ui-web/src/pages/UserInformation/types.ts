@@ -1,4 +1,17 @@
-export type SidebarTab = 'profile' | 'login-history';
+import type { Dispatch, SetStateAction } from 'react';
+import type { UserProfile } from '@/services/userService';
+
+export interface ProfileOutletContext {
+    profile: UserProfile | null;
+    displayName: string;
+    isEditing: boolean;
+    isSaving: boolean;
+    editData: { firstName: string; lastName: string };
+    setEditData: Dispatch<SetStateAction<{ firstName: string; lastName: string }>>;
+    handleEdit: () => void;
+    handleCancel: () => void;
+    handleSave: () => Promise<void>;
+}
 
 export interface DeviceInfo {
     browser?: string;

@@ -84,10 +84,7 @@ export function LoginHistoryView() {
     return (
         <div>
             <div className="flex items-center justify-between mb-6">
-                <div>
-                    <h3 className="text-base font-bold text-slate-800">Login History</h3>
-                    <p className="text-xs text-slate-400 mt-0.5">Recent authentication activity on your account</p>
-                </div>
+                <p className="text-xs text-slate-400">Recent authentication activity on your account</p>
                 {!isLoading && !error && (
                     <span className="text-xs text-slate-400">
                         Showing {firstItemNumber}–{lastItemNumber} of {totalCount}
