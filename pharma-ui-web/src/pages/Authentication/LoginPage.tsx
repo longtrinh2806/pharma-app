@@ -7,7 +7,7 @@ import { useAuth, useTranslation } from '@/hooks';
 import toast from 'react-hot-toast';
 import type { LoginFormData, LoginFormErrors } from './types';
 
-export default function Login() {
+export default function LoginPage() {
     const navigate = useNavigate();
     const { login } = useAuth();
     const { t } = useTranslation();

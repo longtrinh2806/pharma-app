@@ -6,7 +6,7 @@ import { authService } from '@/services';
 import { useTranslation } from '@/hooks';
 import type { RegisterFormData, RegisterFormErrors } from './types';
 
-export default function Register() {
+export default function RegisterPage() {
     const navigate = useNavigate();
     const { t } = useTranslation();
 
