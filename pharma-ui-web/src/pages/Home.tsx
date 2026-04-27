@@ -127,32 +127,58 @@ export default function Home() {
                         </div>
 
                         {showProfileDropdown && (
-                            <div className="absolute top-full left-0 w-56 bg-white rounded-lg shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200 border border-slate-100">
-                                <button
-                                    onClick={() => {
-                                        setShowProfileDropdown(false);
-                                        navigate('/profile');
-                                    }}
-                                    className="w-full text-left px-4 py-3 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors border-l-4 border-transparent hover:border-blue-500"
-                                >
-                                    <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
+                            <div className="absolute top-full left-0 w-56 bg-white rounded-xl shadow-xl py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-200 border border-slate-100">
+                                {/* User info header */}
+                                <div className="px-4 py-2.5 border-b border-slate-100 mb-1">
+                                    <p className="text-sm font-semibold text-slate-800 truncate">{displayName}</p>
+                                    <p className="text-xs text-slate-400 truncate">{userProfile?.email ?? user.email}</p>
+                                </div>
+
+                                {[
+                                    {
+                                        label: tr.sidebar.personalInfo,
+                                        path: '/profile/personal-info',
+                                        icon: <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />,
+                                    },
+                                    {
+                                        label: tr.sidebar.loginHistory,
+                                        path: '/profile/login-history',
+                                        icon: <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />,
+                                    },
+                                    {
+                                        label: tr.sidebar.twoFactorAuth,
+                                        path: '/profile/two-factor',
+                                        icon: <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />,
+                                    },
+                                ].map(({ label, path, icon }) => (
+                                    <button
+                                        key={path}
+                                        onClick={() => { setShowProfileDropdown(false); navigate(path); }}
+                                        className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor">
+                                            {icon}
                                         </svg>
-                                    </div>
-                                    <span className="font-medium">{tr.profile.personalInfo}</span>
-                                </button>
+                                        {label}
+                                    </button>
+                                ))}
+
+                                {/* Logout */}
+                                <div className="border-t border-slate-100 mt-1 pt-1">
+                                    <button
+                                        onClick={() => { setShowProfileDropdown(false); handleLogout(); }}
+                                        className="w-full text-left px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 flex items-center gap-3 transition-colors"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fillRule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clipRule="evenodd" />
+                                        </svg>
+                                        {tr.home.logout}
+                                    </button>
+                                </div>
                             </div>
                         )}
                     </div>
 
-                    <Button
-                        variant="secondary"
-                        onClick={handleLogout}
-                        className="h-10 px-4 py-0 flex items-center text-sm"
-                    >
-                        {tr.home.logout}
-                    </Button>
                 </div>
             </header>
 
