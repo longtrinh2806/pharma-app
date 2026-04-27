@@ -17,12 +17,19 @@ export interface User {
 
 export interface AuthResponse {
     value?: {
-        accessToken: string;
-        userRole: string;
+        requiresTwoFactor?: boolean;
+        accessToken?: string;
+        twoFactorToken?: string;
+        userRole?: string;
     };
     isSuccess: boolean;
     statusCode: number;
     errors: Record<string, unknown>;
+}
+
+export interface VerifyTwoFactorRequest {
+    twoFactorToken: string;
+    code: string;
 }
 
 export interface ValidateOtpRequest {

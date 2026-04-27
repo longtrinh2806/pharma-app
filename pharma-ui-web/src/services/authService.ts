@@ -4,6 +4,7 @@ import type {
     RegisterRequest,
     AuthResponse,
     ValidateOtpRequest,
+    VerifyTwoFactorRequest,
 } from '@/types/auth.ts';
 
 export const authService = {
@@ -19,6 +20,11 @@ export const authService = {
 
     validateOtp: async (data: ValidateOtpRequest): Promise<AuthResponse> => {
         const response = await api.post<AuthResponse>(API_ENDPOINTS.AUTH.VALIDATE_OTP, data);
+        return response.data;
+    },
+
+    verifyTwoFactor: async (data: VerifyTwoFactorRequest): Promise<AuthResponse> => {
+        const response = await api.post<AuthResponse>(API_ENDPOINTS.AUTH.VERIFY_TWO_FACTOR, data);
         return response.data;
     },
 

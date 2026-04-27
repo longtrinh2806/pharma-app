@@ -1,6 +1,7 @@
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: `/authentication/login`,
+    VERIFY_TWO_FACTOR: `/authentication/login/two-factor`,
     REGISTER: `/authentication/register`,
     REFRESH: `/authentication/refresh-token`,
     VALIDATE_OTP: `/authentication/validate-email-otp`,
