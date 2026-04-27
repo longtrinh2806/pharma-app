@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
 services:
   pharma-identity-api:
     image: pharma-identity-api:latest
@@ -7,8 +8,28 @@ services:
       - "8080:8080"
     env_file:
       - .env.api
+    volumes:
+      - geoip-data:/app/data
+    depends_on:
+      geoip-updater:
+        condition: service_completed_successfully
     networks:
       - pharma-network
+
+  geoip-updater:
+    image: maxmindinc/geoipupdate
+    container_name: geoip-updater
+    restart: "no"
+    environment:
+      GEOIPUPDATE_ACCOUNT_ID: "1337241"
+      GEOIPUPDATE_LICENSE_KEY: "${GEOIPUPDATE_LICENSE_KEY:-}"
+      GEOIPUPDATE_EDITION_IDS: "GeoLite2-City"
+      GEOIPUPDATE_FREQUENCY: 0
+    volumes:
+      - geoip-data:/usr/share/GeoIP
+
+volumes:
+  geoip-data:
 
 networks:
   pharma-network:

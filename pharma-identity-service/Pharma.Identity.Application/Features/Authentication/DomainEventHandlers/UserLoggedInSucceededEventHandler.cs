@@ -9,6 +9,7 @@ namespace Pharma.Identity.Application.Features.Authentication.DomainEventHandler
 
 public class UserLoggedInSucceededEventHandler(
     IClientInfoService clientInfoService,
+    IGeoLocationService geoLocationService,
     IGenericRepository<AuditLog> auditLogRepository
 ) : INotificationHandler<UserLoggedInSucceededEvent>
 {
@@ -16,6 +17,7 @@ public class UserLoggedInSucceededEventHandler(
     {
         var ipAddress = clientInfoService.GetClientIpAddress();
         var deviceInfo = clientInfoService.GetClientUserAgent();
+        var location = geoLocationService.GetLocation(ipAddress);
 
         var auditLog = new AuditLog
         {
@@ -23,10 +25,11 @@ public class UserLoggedInSucceededEventHandler(
             UserId = notification.UserId,
             Action = nameof(LoginAction.LoginSuccessfully),
             IpAddress = ipAddress,
+            Location = location,
             IsSuccess = true,
             DeviceInfo = deviceInfo
         };
-        
+
         await auditLogRepository.AddAsync(auditLog, cancellationToken);
     }
 }

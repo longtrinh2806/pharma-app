@@ -10,6 +10,8 @@ public class LoginHistoryDto
 
     public bool IsSuccess { get; set; }
 
+    public string? Location { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DeviceInfo? DeviceInfo { get; set; }

@@ -182,6 +182,7 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenService, JwtTokenService>();
         services.AddScoped<ITotpService, TotpService>();
         services.AddScoped<IClientInfoService, ClientInfoService>();
+        services.AddSingleton<IGeoLocationService, GeoLocationService>();
 
         services.AddSharedInfrastructure();
 

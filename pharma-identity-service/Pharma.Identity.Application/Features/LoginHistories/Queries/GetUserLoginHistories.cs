@@ -29,6 +29,7 @@ public static class GetUserLoginHistories
                 {
                     AuditLogId = auditLog.AuditLogId,
                     IpAddress = auditLog.IpAddress,
+                    Location = auditLog.Location,
                     IsSuccess = auditLog.IsSuccess,
                     CreatedAt = auditLog.CreatedAt,
                     DeviceInfo = auditLog.DeviceInfo,

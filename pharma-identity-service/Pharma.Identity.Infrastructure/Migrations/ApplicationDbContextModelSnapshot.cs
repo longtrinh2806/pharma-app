@@ -55,6 +55,10 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_success");
 
+                    b.Property<string>("Location")
+                        .HasColumnType("text")
+                        .HasColumnName("location");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
