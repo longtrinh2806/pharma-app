@@ -22,7 +22,7 @@ public class TwoFactorController(IMediator mediator) : ControllerBase
     [HttpPost("verify-setup")]
     public async Task<IResult> Verify2FaSetupAsync([FromBody] Verify2FaSetupRequest request, CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(new Verify2FaSetup.Verify2FaSetupCommand(request.Totp), cancellationToken);
+        var result = await mediator.Send(new Verify2FaSetup.Command(request.Totp), cancellationToken);
         return result.ToResult();
     }
 }

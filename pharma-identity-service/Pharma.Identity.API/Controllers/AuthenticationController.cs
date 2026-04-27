@@ -66,6 +66,31 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
         )).ToResult();
     }
 
+    [HttpPost("login/two-factor")]
+    public async Task<IResult> VerifyTwoFactorLogin([FromBody] VerifyTwoFactorLoginRequest request, CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(
+            new VerifyTwoFactorLogin.Command(request.TwoFactorToken, request.Code),
+            cancellationToken
+        );
+
+        if (!result.IsSuccess)
+        {
+            return result.ToResult();
+        }
+
+        if (result.Value?.RefreshToken is not null)
+        {
+            SetRefreshTokenCookie(result.Value.RefreshToken);
+        }
+
+        return OperationResult.Ok(new HttpLoginResponse(
+            RequiresTwoFactor: false,
+            AccessToken: result.Value!.AccessToken,
+            TwoFactorToken: null)
+        ).ToResult();
+    }
+
     [HttpPost("refresh-token")]
     public async Task<IResult> RefreshTokenAsync(CancellationToken cancellationToken)
     {

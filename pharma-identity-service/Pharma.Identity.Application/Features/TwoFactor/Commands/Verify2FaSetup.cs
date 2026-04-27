@@ -11,9 +11,9 @@ namespace Pharma.Identity.Application.Features.TwoFactor.Commands;
 
 public static class Verify2FaSetup
 {
-    public record Verify2FaSetupCommand(string Totp) : IRequest<OperationResult>;
+    public record Command(string Totp) : IRequest<OperationResult>;
 
-    internal sealed class Verify2FaSetupValidator : AbstractValidator<Verify2FaSetupCommand>
+    internal sealed class Verify2FaSetupValidator : AbstractValidator<Command>
     {
         public Verify2FaSetupValidator()
         {
@@ -30,9 +30,9 @@ public static class Verify2FaSetup
         ITotpService totpService,
         ICachingService cachingService,
         IGenericRepository<User> userRepository
-    ) : IRequestHandler<Verify2FaSetupCommand, OperationResult>
+    ) : IRequestHandler<Command, OperationResult>
     {
-        public async Task<OperationResult> Handle(Verify2FaSetupCommand request, CancellationToken cancellationToken)
+        public async Task<OperationResult> Handle(Command request, CancellationToken cancellationToken)
         {
             var cacheKey = Constant.CacheKeys.TwoFactorSetup(currentUser.UserId);
 
