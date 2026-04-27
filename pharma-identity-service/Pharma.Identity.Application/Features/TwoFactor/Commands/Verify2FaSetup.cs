@@ -1,13 +1,13 @@
 using System.Text.Json;
 using FluentValidation;
 using MediatR;
-using Pharma.Identity.Application.Features.TwoFactorAuthentication.DTOs;
+using Pharma.Identity.Application.Features.TwoFactor.DTOs;
 using Pharma.Identity.Application.Services;
 using Pharma.Identity.Domain.Entities;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Application.OperationResult;
 
-namespace Pharma.Identity.Application.Features.TwoFactorAuthentication.Commands;
+namespace Pharma.Identity.Application.Features.TwoFactor.Commands;
 
 public static class Verify2FaSetup
 {
@@ -42,12 +42,12 @@ public static class Verify2FaSetup
             {
                 return OperationResult.BadRequest("2FA setup data not found or expired.");
             }
-            
+
             var existingUser = await userRepository.GetFirstOrDefaultAsync(
                 user => user.UserId == currentUser.UserId,
                 cancellationToken
             );
-            
+
             if (existingUser == null)
             {
                 return OperationResult.NotFound("User not found.");
@@ -61,13 +61,13 @@ public static class Verify2FaSetup
             {
                 return OperationResult.BadRequest("Invalid TOTP code.");
             }
-    
+
             existingUser.IsTwoFactorEnabled = true;
             existingUser.TotpSecretEncrypted = twoFactorSetupCache.EncryptedSecretKey;
             existingUser.HashedBackupCodes = JsonSerializer.Serialize(twoFactorSetupCache.HashedBackupCodes);
 
             await userRepository.UpdateAsync(existingUser, cancellationToken);
-            
+
             await cachingService.RemoveAsync(cacheKey, cancellationToken);
 
             return OperationResult.Ok();

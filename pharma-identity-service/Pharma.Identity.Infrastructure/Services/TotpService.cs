@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using OtpNet;
 using Pharma.Identity.Application.Services;
 using Pharma.SharedKernel.Application.Interfaces;
+using QRCoder;
 using Constant = Pharma.Identity.Application.Constant;
 
 namespace Pharma.Identity.Infrastructure.Services;
@@ -19,14 +20,22 @@ public class TotpService(IEncryptionService encryptionService) : ITotpService
         return Base32Encoding.ToString(secretKey);
     }
 
-    public string GenerateQrCodeUrl(string userEmail, string secretKey)
+    // Format: otpauth://totp/AppName:userEmail?secret=SECRET&issuer=AppName
+    // This follows RFC 6238 standard for TOTP URLs
+    public string GenerateQrCodeImageBase64(string userEmail, string secretKey)
     {
-        // Format: otpauth://totp/AppName:userEmail?secret=SECRET&issuer=AppName
-        // This follows RFC 6238 standard for TOTP URLs
         var encodedEmail = Uri.EscapeDataString(userEmail);
         var encodedAppName = Uri.EscapeDataString(Constant.ApplicationName);
 
-        return $"otpauth://totp/{encodedAppName}:{encodedEmail}?secret={secretKey}&issuer={encodedAppName}";
+        var otpAuthUrl = $"otpauth://totp/{encodedAppName}:{encodedEmail}?secret={secretKey}&issuer={encodedAppName}";
+
+        using var qrGenerator = new QRCodeGenerator();
+        using var qrData = qrGenerator.CreateQrCode(otpAuthUrl, QRCodeGenerator.ECCLevel.Q);
+        using var qrCode = new PngByteQRCode(qrData);
+
+        var bytes = qrCode.GetGraphic(10);
+
+        return Convert.ToBase64String(bytes);
     }
 
     public string GenerateTotp(string secretKey)

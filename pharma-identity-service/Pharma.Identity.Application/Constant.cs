@@ -13,6 +13,7 @@ public static class Constant
     {
         public const int PendingUserMinutes = 5;
         public const int EmailOtpMinutes = 2;
+        public const int TwoFactorSetupMinutes = 10;
     }
     
     public const string IdentityDatabaseSchema = "pharma_identity";

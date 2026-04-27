@@ -1,16 +1,16 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
-using Pharma.Identity.Application.Features.TwoFactorAuthentication.DTOs;
+using Pharma.Identity.Application.Features.TwoFactor.DTOs;
 using Pharma.Identity.Application.Services;
 using Pharma.Identity.Domain.Entities;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Application.OperationResult;
 
-namespace Pharma.Identity.Application.Features.TwoFactorAuthentication.Commands;
+namespace Pharma.Identity.Application.Features.TwoFactor.Commands;
 
 public static class Initialize2FaSetup
 {
-    public record Initialize2FaSetupCommand : IRequest<OperationResult<InitializeSetupResponse>>;
+    public record Command : IRequest<OperationResult<InitializeSetupResponse>>;
 
     internal sealed class Handler(
         IHasher hasher,
@@ -19,10 +19,12 @@ public static class Initialize2FaSetup
         ITotpService totpService,
         ICachingService cachingService,
         IGenericRepository<User> userRepository
-    ) : IRequestHandler<Initialize2FaSetupCommand, OperationResult<InitializeSetupResponse>>
+    ) : IRequestHandler<Command, OperationResult<InitializeSetupResponse>>
     {
-        public async Task<OperationResult<InitializeSetupResponse>> Handle(Initialize2FaSetupCommand request,
-            CancellationToken cancellationToken)
+        public async Task<OperationResult<InitializeSetupResponse>> Handle(
+            Command request,
+            CancellationToken cancellationToken
+        )
         {
             try
             {
@@ -30,12 +32,12 @@ public static class Initialize2FaSetup
                     user => user.UserId == currentUser.UserId,
                     cancellationToken
                 );
-                
+
                 if (existingUser == null)
                 {
                     return OperationResult.NotFound("User not found");
                 }
-                
+
                 if (existingUser.IsTwoFactorEnabled || !string.IsNullOrEmpty(existingUser.TotpSecretEncrypted))
                 {
                     return OperationResult.BadRequest("Two-factor authentication is already enabled");
@@ -43,7 +45,7 @@ public static class Initialize2FaSetup
 
                 var secretKey = totpService.GenerateSecretKey();
                 var encryptedSecretKey = await totpService.EncryptSecretKeyAsync(secretKey, cancellationToken);
-                var qrCodeUrl = totpService.GenerateQrCodeUrl(currentUser.UserEmail!, secretKey);
+                var qrCodeImageBase64 = totpService.GenerateQrCodeImageBase64(currentUser.UserEmail!, secretKey);
                 var backupCodes = totpService.GenerateBackupCodes();
 
                 var hashedBackupCodes = backupCodes.Select(hasher.HashValue).ToList();
@@ -57,18 +59,16 @@ public static class Initialize2FaSetup
                 };
 
                 var cacheKey = Constant.CacheKeys.TwoFactorSetup(currentUser.UserId);
-
                 await cachingService.SetAsync(
                     cacheKey,
                     setupData,
-                    TimeSpan.FromMinutes(10),
+                    TimeSpan.FromMinutes(Constant.CacheExpiration.TwoFactorSetupMinutes),
                     cancellationToken
                 );
 
                 var response = new InitializeSetupResponse
                 {
-                    SecretKey = secretKey,
-                    QrCodeUrl = qrCodeUrl,
+                    QrCodeImageBase64 = qrCodeImageBase64,
                     BackupCodes = backupCodes
                 };
 

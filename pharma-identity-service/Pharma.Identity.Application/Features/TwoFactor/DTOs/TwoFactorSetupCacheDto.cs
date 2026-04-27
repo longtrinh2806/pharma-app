@@ -1,4 +1,4 @@
-namespace Pharma.Identity.Application.Features.TwoFactorAuthentication.DTOs;
+namespace Pharma.Identity.Application.Features.TwoFactor.DTOs;
 
 public class TwoFactorSetupCacheDto
 {
