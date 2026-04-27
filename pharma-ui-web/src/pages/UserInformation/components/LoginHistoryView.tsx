@@ -5,7 +5,7 @@ import { formatDate } from '@/utils/date';
 import type { AuditLogEntry, DeviceInfo, LoginHistoryResponse } from '../types';
 
 const PAGE_SIZE = 10;
-const TABLE_GRID_TEMPLATE = 'grid-cols-[minmax(0,2fr)_minmax(0,1.35fr)_120px_minmax(0,1fr)]';
+const TABLE_GRID_TEMPLATE = 'grid-cols-[minmax(0,2fr)_minmax(0,2fr)_120px_minmax(0,1fr)]';
 
 const DesktopIcon = () => (
     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -30,6 +30,17 @@ function DeviceCell({ deviceInfo, unknownLabel }: { deviceInfo?: DeviceInfo; unk
                 {deviceInfo?.isMobile ? <MobileIcon /> : <DesktopIcon />}
             </span>
             <span className="min-w-0 break-words text-sm font-medium text-slate-800">{label}</span>
+        </div>
+    );
+}
+
+function LocationCell({ location, ipAddress }: { location?: string; ipAddress?: string }) {
+    return (
+        <div className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-sm text-slate-700 truncate">{location ?? ipAddress ?? '—'}</span>
+            {location && ipAddress && (
+                <span className="font-mono text-xs text-slate-400 truncate">{ipAddress}</span>
+            )}
         </div>
     );
 }
@@ -80,7 +91,7 @@ export function LoginHistoryView() {
     const firstItemNumber = totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
     const lastItemNumber = Math.min(currentPage * PAGE_SIZE, totalCount);
     const tr = t().loginHistory;
-    const tableColumns = [tr.device, tr.ipAddress, tr.status, tr.date];
+    const tableColumns = [tr.device, tr.location, tr.status, tr.date];
 
     return (
         <div>
@@ -112,7 +123,12 @@ export function LoginHistoryView() {
                                     <StatusBadge isSuccess={entry.isSuccess} successLabel={tr.success} failedLabel={tr.failed} />
                                 </div>
                                 <div className="mt-2 pl-8 flex flex-col gap-0.5">
-                                    <span className="font-mono text-xs text-slate-400 truncate">{entry.ipAddress ?? '—'}</span>
+                                    <span className="text-xs text-slate-700 truncate">
+                                        {entry.location ?? entry.ipAddress ?? '—'}
+                                    </span>
+                                    {entry.location && entry.ipAddress && (
+                                        <span className="font-mono text-xs text-slate-400 truncate">{entry.ipAddress}</span>
+                                    )}
                                     <span className="text-xs text-slate-400">{formatDate(entry.createdAt)}</span>
                                 </div>
                             </div>
@@ -132,7 +148,7 @@ export function LoginHistoryView() {
                             {auditLogEntries.map(entry => (
                                 <div key={entry.auditLogId} className={`grid ${TABLE_GRID_TEMPLATE} items-center gap-4 rounded-lg px-4 py-4 transition-colors hover:bg-slate-50/60`}>
                                     <DeviceCell deviceInfo={entry.deviceInfo} unknownLabel={tr.unknownDevice} />
-                                    <span className="min-w-0 break-all font-mono text-sm leading-relaxed text-slate-500">{entry.ipAddress ?? '—'}</span>
+                                    <LocationCell location={entry.location} ipAddress={entry.ipAddress} />
                                     <StatusBadge isSuccess={entry.isSuccess} successLabel={tr.success} failedLabel={tr.failed} />
                                     <span className="text-sm leading-relaxed text-slate-400">{formatDate(entry.createdAt)}</span>
                                 </div>

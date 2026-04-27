@@ -24,6 +24,7 @@ export interface DeviceInfo {
 export interface AuditLogEntry {
     auditLogId: string;
     ipAddress?: string;
+    location?: string;
     isSuccess: boolean;
     createdAt: string;
     deviceInfo?: DeviceInfo;

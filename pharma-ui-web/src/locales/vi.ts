@@ -124,6 +124,7 @@ export const vi: Translation = {
         title: 'Lịch Sử Đăng Nhập',
         device: 'Thiết bị',
         ipAddress: 'Địa chỉ IP',
+        location: 'Vị trí',
         status: 'Trạng thái',
         date: 'Ngày',
         recentActivity: 'Hoạt động xác thực gần đây trên tài khoản của bạn',

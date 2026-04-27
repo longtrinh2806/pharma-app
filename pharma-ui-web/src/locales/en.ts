@@ -122,6 +122,7 @@ export const en = {
         title: 'Login History',
         device: 'Device',
         ipAddress: 'IP Address',
+        location: 'Location',
         status: 'Status',
         date: 'Date',
         recentActivity: 'Recent authentication activity on your account',
