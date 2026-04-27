@@ -111,30 +111,52 @@ export function LoginHistoryView() {
 
             {!isLoading && !error && (
                 <>
-                    <div className={`grid ${TABLE_GRID_TEMPLATE} gap-4 border-b border-slate-100 px-4 pb-2`}>
-                        {TABLE_COLUMNS.map(columnHeader => (
-                            <span key={columnHeader} className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                                {columnHeader}
-                            </span>
+                    {/* Mobile: card list */}
+                    <div className="flex flex-col divide-y divide-slate-100 sm:hidden">
+                        {auditLogEntries.map(auditLogEntry => (
+                            <div key={auditLogEntry.auditLogId} className="py-4">
+                                <div className="flex items-center justify-between gap-3">
+                                    <DeviceCell deviceInfo={auditLogEntry.deviceInfo} />
+                                    <StatusBadge isSuccess={auditLogEntry.isSuccess} />
+                                </div>
+                                <div className="mt-2 flex items-center justify-between pl-8">
+                                    <span className="font-mono text-xs text-slate-400">
+                                        {auditLogEntry.ipAddress ?? '—'}
+                                    </span>
+                                    <span className="text-xs text-slate-400">
+                                        {formatDate(auditLogEntry.createdAt)}
+                                    </span>
+                                </div>
+                            </div>
                         ))}
                     </div>
 
-                    <div className="divide-y divide-slate-50">
-                        {auditLogEntries.map(auditLogEntry => (
-                            <div
-                                key={auditLogEntry.auditLogId}
-                                className={`grid ${TABLE_GRID_TEMPLATE} items-center gap-4 rounded-lg px-4 py-4 transition-colors hover:bg-slate-50/60`}
-                            >
-                                <DeviceCell deviceInfo={auditLogEntry.deviceInfo} />
-                                <span className="min-w-0 break-all font-mono text-sm leading-relaxed text-slate-500">
-                                    {auditLogEntry.ipAddress ?? '-'}
+                    {/* Desktop: table */}
+                    <div className="hidden sm:block">
+                        <div className={`grid ${TABLE_GRID_TEMPLATE} gap-4 border-b border-slate-100 px-4 pb-2`}>
+                            {TABLE_COLUMNS.map(columnHeader => (
+                                <span key={columnHeader} className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                                    {columnHeader}
                                 </span>
-                                <StatusBadge isSuccess={auditLogEntry.isSuccess} />
-                                <span className="text-sm leading-relaxed text-slate-400">
-                                    {formatDate(auditLogEntry.createdAt)}
-                                </span>
-                            </div>
-                        ))}
+                            ))}
+                        </div>
+                        <div className="divide-y divide-slate-50">
+                            {auditLogEntries.map(auditLogEntry => (
+                                <div
+                                    key={auditLogEntry.auditLogId}
+                                    className={`grid ${TABLE_GRID_TEMPLATE} items-center gap-4 rounded-lg px-4 py-4 transition-colors hover:bg-slate-50/60`}
+                                >
+                                    <DeviceCell deviceInfo={auditLogEntry.deviceInfo} />
+                                    <span className="min-w-0 break-all font-mono text-sm leading-relaxed text-slate-500">
+                                        {auditLogEntry.ipAddress ?? '—'}
+                                    </span>
+                                    <StatusBadge isSuccess={auditLogEntry.isSuccess} />
+                                    <span className="text-sm leading-relaxed text-slate-400">
+                                        {formatDate(auditLogEntry.createdAt)}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
                     </div>
 
                     {totalPages > 1 && (

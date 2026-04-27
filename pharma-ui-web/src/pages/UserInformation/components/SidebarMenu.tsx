@@ -7,13 +7,28 @@ interface MenuItemProps {
     active?: boolean;
 }
 
-function MenuItem({ icon, label, active = false }: MenuItemProps) {
+function SidebarItem({ icon, label, active = false }: MenuItemProps) {
     return (
         <div
             className={`w-full flex items-center gap-4 px-6 py-4 text-sm font-semibold transition-all border-l-4 ${
                 active
                     ? 'bg-blue-50 text-blue-600 border-blue-600'
                     : 'text-slate-600 border-transparent hover:bg-slate-50 hover:text-slate-900'
+            }`}
+        >
+            <span className={active ? 'text-blue-600' : 'text-slate-400'}>{icon}</span>
+            {label}
+        </div>
+    );
+}
+
+function TabItem({ icon, label, active = false }: MenuItemProps) {
+    return (
+        <div
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-2 transition-all ${
+                active
+                    ? 'text-blue-600 border-blue-600'
+                    : 'text-slate-500 border-transparent hover:text-slate-800'
             }`}
         >
             <span className={active ? 'text-blue-600' : 'text-slate-400'}>{icon}</span>
@@ -34,19 +49,37 @@ const HistoryIcon = () => (
     </svg>
 );
 
+const NAV_ITEMS = [
+    { to: '/profile', end: true, icon: <ProfileIcon />, label: 'Personal Information' },
+    { to: '/profile/login-history', end: false, icon: <HistoryIcon />, label: 'Login History' },
+];
+
 export function SidebarMenu() {
     return (
-        <nav className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <NavLink to="/profile" end>
-                {({ isActive }) => (
-                    <MenuItem icon={<ProfileIcon />} label="Personal Information" active={isActive} />
-                )}
-            </NavLink>
-            <NavLink to="/profile/login-history">
-                {({ isActive }) => (
-                    <MenuItem icon={<HistoryIcon />} label="Login History" active={isActive} />
-                )}
-            </NavLink>
-        </nav>
+        <>
+            {/* Mobile: horizontal tab strip */}
+            <div className="lg:hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+                <div className="flex">
+                    {NAV_ITEMS.map(item => (
+                        <NavLink key={item.to} to={item.to} end={item.end}>
+                            {({ isActive }) => (
+                                <TabItem icon={item.icon} label={item.label} active={isActive} />
+                            )}
+                        </NavLink>
+                    ))}
+                </div>
+            </div>
+
+            {/* Desktop: vertical sidebar */}
+            <nav className="hidden lg:block bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                {NAV_ITEMS.map(item => (
+                    <NavLink key={item.to} to={item.to} end={item.end}>
+                        {({ isActive }) => (
+                            <SidebarItem icon={item.icon} label={item.label} active={isActive} />
+                        )}
+                    </NavLink>
+                ))}
+            </nav>
+        </>
     );
 }
