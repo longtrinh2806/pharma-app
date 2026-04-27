@@ -119,8 +119,8 @@ export function LoginHistoryView() {
                                     <DeviceCell deviceInfo={auditLogEntry.deviceInfo} />
                                     <StatusBadge isSuccess={auditLogEntry.isSuccess} />
                                 </div>
-                                <div className="mt-2 flex items-center justify-between pl-8">
-                                    <span className="font-mono text-xs text-slate-400">
+                                <div className="mt-2 pl-8 flex flex-col gap-0.5">
+                                    <span className="font-mono text-xs text-slate-400 truncate">
                                         {auditLogEntry.ipAddress ?? '—'}
                                     </span>
                                     <span className="text-xs text-slate-400">
