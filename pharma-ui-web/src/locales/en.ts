@@ -153,3 +153,13 @@ export const en = {
 } as const;
 
 export type TranslationKey = keyof typeof en;
+
+type Widen<T> = {
+    [K in keyof T]: T[K] extends (...args: infer A) => string
+        ? (...args: A) => string
+        : T[K] extends object
+        ? Widen<T[K]>
+        : string;
+};
+
+export type Translation = Widen<typeof en>;

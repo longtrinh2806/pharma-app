@@ -1,6 +1,6 @@
-import type { en } from './en';
+import type { Translation } from './en';
 
-export const vi: typeof en = {
+export const vi: Translation = {
     errors: {
         noRefreshToken: 'Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.',
         unauthorized: 'Không có quyền truy cập. Vui lòng đăng nhập lại.',

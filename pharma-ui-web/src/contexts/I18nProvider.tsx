@@ -1,12 +1,12 @@
 import { useState, useCallback, useEffect } from 'react';
 import type { ReactNode } from 'react';
-import { en } from '@/locales';
-import { vi } from '@/locales';
+import { en, vi } from '@/locales';
 import { STORAGE_KEY, SUPPORTED_LOCALES } from '@/locales';
 import type { Locale } from '@/locales';
+import type { Translation } from '@/locales/en';
 import { I18nContext } from './I18nContext';
 
-const translations: Record<Locale, typeof en> = { en, vi };
+const translations: Record<Locale, Translation> = { en, vi };
 
 export function I18nProvider({ children }: { children: ReactNode }) {
     const [locale, setLocaleState] = useState<Locale>(() => {
@@ -19,7 +19,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         setLocaleState(newLocale);
     }, []);
 
-    const t = useCallback(() => {
+    const t = useCallback((): Translation => {
         return translations[locale];
     }, [locale]);
 
