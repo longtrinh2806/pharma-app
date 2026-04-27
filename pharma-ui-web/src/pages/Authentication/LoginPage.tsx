@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Input, Card, Alert, LanguageSwitcher } from '@/components/ui';
 import { getApiErrorMessage, isApiError } from '@/api';
@@ -108,8 +108,7 @@ export default function LoginPage() {
 
     // ─── Step 2 handlers ────────────────────────────────────────────────────
 
-    const handleTwoFactorSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const submitTwoFactor = useCallback(async () => {
         setServerError(null);
         setIsLoading(true);
 
@@ -128,10 +127,22 @@ export default function LoginPage() {
             toast.success(tr.login.success);
             navigate('/home');
         } catch {
-            setServerError(tr.login.twoFactorVerifying);
+            setServerError(tr.errors.loginFailed);
         } finally {
             setIsLoading(false);
         }
+    }, [twoFactorToken, twoFactorCode, formData.email, tr, login, navigate]);
+
+    // Auto-submit when 6 digits entered (TOTP only, not backup code)
+    useEffect(() => {
+        if (!useBackupCode && twoFactorCode.length === 6) {
+            submitTwoFactor();
+        }
+    }, [twoFactorCode, useBackupCode, submitTwoFactor]);
+
+    const handleTwoFactorSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        submitTwoFactor();
     };
 
     const handleBackToLogin = () => {
