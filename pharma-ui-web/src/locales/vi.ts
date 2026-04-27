@@ -142,6 +142,11 @@ export const vi: Translation = {
         loginHistory: 'Lịch Sử Đăng Nhập',
         twoFactorAuth: 'Xác Thực Hai Yếu Tố',
     },
+    notFound: {
+        title: 'Không Tìm Thấy Trang',
+        subtitle: 'Trang bạn đang tìm không tồn tại hoặc đã bị di chuyển.',
+        backButton: 'Quay về trang chủ',
+    },
     twoFactor: {
         title: 'Xác Thực Hai Yếu Tố',
         sidebarLabel: 'Xác Thực Hai Yếu Tố',

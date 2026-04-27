@@ -140,6 +140,11 @@ export const en = {
         loginHistory: 'Login History',
         twoFactorAuth: 'Two-Factor Auth',
     },
+    notFound: {
+        title: 'Page Not Found',
+        subtitle: 'The page you are looking for does not exist or has been moved.',
+        backButton: 'Go back home',
+    },
     twoFactor: {
         title: 'Two-Factor Authentication',
         sidebarLabel: 'Two-Factor Auth',

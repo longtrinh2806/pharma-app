@@ -1,5 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Login, Register, ValidateEmailOtp, Home, PersonalInformation } from '../pages';
+import NotFoundPage from '../pages/NotFoundPage';
 import PersonalInfoPage from '../pages/UserInformation/PersonalInfoPage';
 import LoginHistoryPage from '../pages/UserInformation/LoginHistoryPage';
 import TwoFactorSetupPage from '../pages/UserInformation/TwoFactorSetupPage';
@@ -48,6 +49,7 @@ export default function AppRoutes() {
             </Route>
 
             <Route path="/" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} />
+            <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );
 }
