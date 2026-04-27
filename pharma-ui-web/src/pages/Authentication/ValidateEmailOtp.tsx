@@ -1,4 +1,5 @@
 import { Alert, Button, Card, Input } from '@/components/ui';
+import { LanguageSwitcher } from '@/components/ui';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/hooks';
 import { useState, useEffect } from 'react';
@@ -10,7 +11,6 @@ const OTP_RESEND_COOLDOWN_SECONDS = 120;
 
 export default function ValidateEmailOtp() {
     const { t } = useTranslation();
-    const translations = t();
     const location = useLocation();
     const navigate = useNavigate();
 
@@ -54,7 +54,7 @@ export default function ValidateEmailOtp() {
         setError(null);
 
         if (!otpCode) {
-            setError(translations.errors.required);
+            setError(t().errors.required);
             return;
         }
 
@@ -67,11 +67,11 @@ export default function ValidateEmailOtp() {
             });
 
             if (!response.isSuccess) {
-                setError(translations.validateOtp.validationFailed);
+                setError(t().validateOtp.validationFailed);
                 return;
             }
 
-            toast.success(translations.validateOtp.success || 'Account created successfully!');
+            toast.success(t().validateOtp.success);
             navigate('/login', { replace: true });
         } catch (submitError) {
             setError(getApiErrorMessage(submitError));
@@ -80,16 +80,22 @@ export default function ValidateEmailOtp() {
         }
     };
 
+    const tr = t().validateOtp;
+
     return (
         <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+            <div className="absolute top-4 right-4">
+                <LanguageSwitcher />
+            </div>
+
             <div className="w-full max-w-md">
                 <Card className="p-8 shadow-lg border border-slate-100 rounded-2xl">
                     <div className="text-center mb-8">
                         <h1 className="text-2xl font-bold text-slate-900 tracking-tight mb-2">
-                            {translations.validateOtp.title}
+                            {tr.title}
                         </h1>
                         <p className="text-sm text-slate-500 leading-relaxed">
-                            {translations.validateOtp.subtitle} <br />
+                            {tr.subtitle} <br />
                             <span className="font-medium text-slate-900">{emailFromState}</span>
                         </p>
                     </div>
@@ -102,10 +108,10 @@ export default function ValidateEmailOtp() {
 
                     <form onSubmit={handleSubmit} className="space-y-5">
                         <Input
-                            label={translations.validateOtp.codeLabel}
+                            label={tr.codeLabel}
                             type="text"
                             name="otpCode"
-                            placeholder={translations.validateOtp.codePlaceholder}
+                            placeholder={tr.codePlaceholder}
                             value={otpCode}
                             onChange={(e) => {
                                 setOtpCode(e.target.value);
@@ -122,27 +128,25 @@ export default function ValidateEmailOtp() {
                             isLoading={isLoading}
                             className="py-2.5 text-base font-medium transition-all"
                         >
-                            {isLoading
-                                ? translations.validateOtp.verifying
-                                : translations.validateOtp.verifyButton}
+                            {isLoading ? tr.verifying : tr.verifyButton}
                         </Button>
                     </form>
 
                     <div className="mt-8 flex flex-col items-center space-y-4">
                         {resendCooldown > 0 ? (
                             <p className="text-sm text-slate-500">
-                                Didn't receive the code? Resend in <span className="font-semibold text-blue-600">{resendCooldown}s</span>
+                                {tr.didntReceive} {tr.resendIn(resendCooldown)}
                             </p>
                         ) : (
                             <p className="text-sm text-slate-500">
-                                Didn't receive the code?{' '}
+                                {tr.didntReceive}{' '}
                                 <button
                                     type="button"
                                     onClick={handleResendOtp}
                                     disabled={isResending}
                                     className="font-semibold text-blue-600 hover:text-blue-500 transition-colors focus:outline-none focus:underline disabled:opacity-50"
                                 >
-                                    {isResending ? 'Resending...' : 'Resend now'}
+                                    {isResending ? tr.resending : tr.resendNow}
                                 </button>
                             </p>
                         )}
@@ -151,7 +155,7 @@ export default function ValidateEmailOtp() {
                             to="/login"
                             className="text-sm font-medium text-slate-500 hover:text-slate-900 transition-colors flex items-center gap-1.5"
                         >
-                            <span aria-hidden="true">&larr;</span> {translations.validateOtp.backToLogin}
+                            <span aria-hidden="true">&larr;</span> {tr.backToLogin}
                         </Link>
                     </div>
                 </Card>

@@ -1,3 +1,4 @@
+import { useTranslation } from '@/hooks';
 import { type UserProfile } from '@/services/userService';
 import { InfoRow } from './InfoRow';
 
@@ -7,13 +8,16 @@ interface PersonalInfoViewProps {
 }
 
 export function PersonalInfoView({ profile, displayName }: PersonalInfoViewProps) {
+    const { t } = useTranslation();
+    const tr = t().personalInfo;
+
     return (
         <div className="max-w-2xl mx-auto space-y-1">
-            <InfoRow label="Full Name" value={displayName} />
-            <InfoRow label="Email Address" value={profile?.email || '-'} />
+            <InfoRow label={tr.fullName} value={displayName} />
+            <InfoRow label={tr.emailAddress} value={profile?.email || '-'} />
             <InfoRow
-                label="Two-Factor Authentication"
-                value={profile?.isTwoFactorEnabled ? 'Enabled' : 'Disabled'}
+                label={tr.twoFactorAuth}
+                value={profile?.isTwoFactorEnabled ? tr.enabled : tr.disabled}
                 isStatus
                 statusActive={profile?.isTwoFactorEnabled}
             />

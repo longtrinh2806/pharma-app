@@ -1,16 +1,11 @@
 import { en } from './en';
+import { vi } from './vi';
 
-export type Locale = 'en' | 'vi' | 'ja' | 'ko' | 'zh';
+export type Locale = 'en' | 'vi';
 
-export const SUPPORTED_LOCALES = ['en', 'vi', 'ja', 'ko', 'zh'] as const;
+export const SUPPORTED_LOCALES: Locale[] = ['en', 'vi'];
 
-const translations: Record<Locale, typeof en> = {
-  en,
-  vi: en,
-  ja: en,
-  ko: en,
-  zh: en,
-};
+const translations: Record<Locale, typeof en> = { en, vi };
 
 export const STORAGE_KEY = 'locale';
 
@@ -31,5 +26,4 @@ export const getTranslation = (): typeof en => {
   return translations[locale];
 };
 
-// Shorthand for getting translations
 export const t = (): typeof en => getTranslation();

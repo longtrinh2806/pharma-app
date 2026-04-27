@@ -13,4 +13,8 @@ export const API_ENDPOINTS = {
     PROFILE: `/userprofile`,
   },
   LOGIN_HISTORY: `/loginhistory`,
+  TWO_FACTOR: {
+    INITIALIZE: `/twofactor/initialize-setup`,
+    VERIFY: `/twofactor/verify-setup`,
+  },
 };

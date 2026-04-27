@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Login, Register, ValidateEmailOtp, Home, PersonalInformation } from '../pages';
 import PersonalInfoPage from '../pages/UserInformation/PersonalInfoPage';
 import LoginHistoryPage from '../pages/UserInformation/LoginHistoryPage';
+import TwoFactorSetupPage from '../pages/UserInformation/TwoFactorSetupPage';
 import ProtectedRoute from '../components/ProtectedRoute';
 import { useAuth } from '@/hooks';
 
@@ -43,6 +44,7 @@ export default function AppRoutes() {
             >
                 <Route index element={<PersonalInfoPage />} />
                 <Route path="login-history" element={<LoginHistoryPage />} />
+                <Route path="two-factor-setup" element={<TwoFactorSetupPage />} />
             </Route>
 
             <Route path="/" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} />

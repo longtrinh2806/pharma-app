@@ -1,3 +1,4 @@
+import { useTranslation } from '@/hooks';
 import { Input } from '@/components/ui';
 
 interface PersonalInfoFormProps {
@@ -6,22 +7,25 @@ interface PersonalInfoFormProps {
 }
 
 export function PersonalInfoForm({ editData, onChange }: PersonalInfoFormProps) {
+    const { t } = useTranslation();
+    const tr = t().personalInfo;
+
     return (
         <div className="max-w-2xl mx-auto space-y-1">
             <div className="space-y-4 py-4 animate-in fade-in slide-in-from-top-4 duration-300">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <Input
-                        label="First Name"
+                        label={tr.firstName}
                         value={editData.firstName}
                         onChange={(e) => onChange({ ...editData, firstName: e.target.value })}
-                        placeholder="Enter first name"
+                        placeholder={tr.firstNamePlaceholder}
                         className="!mb-0"
                     />
                     <Input
-                        label="Last Name"
+                        label={tr.lastName}
                         value={editData.lastName}
                         onChange={(e) => onChange({ ...editData, lastName: e.target.value })}
-                        placeholder="Enter last name"
+                        placeholder={tr.lastNamePlaceholder}
                         className="!mb-0"
                     />
                 </div>

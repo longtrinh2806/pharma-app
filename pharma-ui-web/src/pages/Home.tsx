@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Button, Badge } from '../components/ui';
+import { Card, Button, Badge, LanguageSwitcher } from '../components/ui';
 import { healthService, userService, type UserProfile } from '@/services';
 import { useAuth, useTranslation } from '@/hooks';
 
@@ -15,16 +15,19 @@ export default function Home() {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
     const { t } = useTranslation();
-    const profileT = t().profile;
 
     const [healthStatus, setHealthStatus] = useState<HealthStatus>({
         status: null,
-        message: 'Click the button to check API health',
+        message: '',
     });
     const [isCheckingHealth, setIsCheckingHealth] = useState(false);
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [showProfileDropdown, setShowProfileDropdown] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        setHealthStatus(prev => ({ ...prev, message: t().home.clickToCheck }));
+    }, [t]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -59,7 +62,7 @@ export default function Home() {
 
     const handleCheckHealth = async () => {
         setIsCheckingHealth(true);
-        setHealthStatus(prev => ({ ...prev, message: 'Checking...' }));
+        setHealthStatus(prev => ({ ...prev, message: t().home.checking }));
 
         try {
             const response = await healthService.check();
@@ -104,16 +107,16 @@ export default function Home() {
 
     if (!user) return null;
 
+    const tr = t();
+
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col">
-            {/* Top Navigation Bar */}
             <header className="bg-white border-b border-slate-200 relative z-10">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-end gap-6">
-                    <div
-                        ref={dropdownRef}
-                        className="relative h-full flex items-center"
-                    >
-                        <div 
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-end gap-4">
+                    <LanguageSwitcher />
+
+                    <div ref={dropdownRef} className="relative h-full flex items-center">
+                        <div
                             onClick={() => setShowProfileDropdown(!showProfileDropdown)}
                             className="flex items-center gap-3 cursor-pointer group p-1 rounded-lg hover:bg-slate-50 transition-colors"
                         >
@@ -123,7 +126,6 @@ export default function Home() {
                             <span className="font-medium text-slate-700">{displayName}</span>
                         </div>
 
-                        {/* Dropdown menu */}
                         {showProfileDropdown && (
                             <div className="absolute top-full left-0 w-56 bg-white rounded-lg shadow-xl py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200 border border-slate-100">
                                 <button
@@ -138,7 +140,7 @@ export default function Home() {
                                             <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                                         </svg>
                                     </div>
-                                    <span className="font-medium">{profileT.personalInfo}</span>
+                                    <span className="font-medium">{tr.profile.personalInfo}</span>
                                 </button>
                             </div>
                         )}
@@ -149,25 +151,23 @@ export default function Home() {
                         onClick={handleLogout}
                         className="h-10 px-4 py-0 flex items-center text-sm"
                     >
-                        Logout
+                        {tr.home.logout}
                     </Button>
                 </div>
             </header>
 
             <main className="flex-1 p-8">
                 <div className="max-w-4xl mx-auto">
-                    {/* Header */}
                     <div className="flex justify-between items-center mb-8">
                         <div>
-                            <h1 className="text-3xl font-bold text-slate-800">Dashboard</h1>
-                            <p className="text-slate-500 mt-1">Welcome back!</p>
+                            <h1 className="text-3xl font-bold text-slate-800">{tr.home.title}</h1>
+                            <p className="text-slate-500 mt-1">{tr.home.welcome}</p>
                         </div>
                     </div>
 
-                    {/* Health Check Card */}
                     <Card className="mb-6">
                         <h3 className="text-lg font-semibold text-slate-800 mb-4">
-                            API Health Check
+                            {tr.home.healthCheck}
                         </h3>
                         <div className="flex items-center gap-4 mb-4">
                             <Button
@@ -175,11 +175,11 @@ export default function Home() {
                                 isLoading={isCheckingHealth}
                                 disabled={isCheckingHealth}
                             >
-                                Check Health
+                                {tr.home.checkHealthBtn}
                             </Button>
                             {healthStatus.status && (
                                 <Badge variant={getHealthVariant(healthStatus.status)}>
-                                    {healthStatus.status === 'healthy' ? 'Healthy' : 'Unhealthy'}
+                                    {healthStatus.status === 'healthy' ? tr.home.healthy : tr.home.unhealthy}
                                 </Badge>
                             )}
                         </div>
@@ -187,7 +187,7 @@ export default function Home() {
                             <pre className="text-slate-700 whitespace-pre-wrap">{healthStatus.message}</pre>
                             {healthStatus.timestamp && (
                                 <p className="text-slate-500 text-sm mt-2">
-                                    Last checked: {new Date(healthStatus.timestamp).toLocaleString()}
+                                    {tr.home.lastChecked} {new Date(healthStatus.timestamp).toLocaleString()}
                                 </p>
                             )}
                         </div>

@@ -1,19 +1,14 @@
-import {useState, useCallback, useEffect} from 'react';
-import type {ReactNode} from 'react';
-import {en} from '@/locales';
-import {STORAGE_KEY, SUPPORTED_LOCALES} from '@/locales';
-import type {Locale} from '@/locales';
-import {I18nContext} from './I18nContext';
+import { useState, useCallback, useEffect } from 'react';
+import type { ReactNode } from 'react';
+import { en } from '@/locales';
+import { vi } from '@/locales';
+import { STORAGE_KEY, SUPPORTED_LOCALES } from '@/locales';
+import type { Locale } from '@/locales';
+import { I18nContext } from './I18nContext';
 
-const translations: Record<Locale, typeof en> = {
-    en,
-    vi: en, // Fallback to en for now
-    ja: en,
-    ko: en,
-    zh: en,
-};
+const translations: Record<Locale, typeof en> = { en, vi };
 
-export function I18nProvider({children}: { children: ReactNode }) {
+export function I18nProvider({ children }: { children: ReactNode }) {
     const [locale, setLocaleState] = useState<Locale>(() => {
         const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;
         return stored && SUPPORTED_LOCALES.includes(stored) ? stored : 'en';
@@ -28,7 +23,6 @@ export function I18nProvider({children}: { children: ReactNode }) {
         return translations[locale];
     }, [locale]);
 
-    // Sync state if localStorage changes from another tab
     useEffect(() => {
         const handleStorageChange = (e: StorageEvent) => {
             if (e.key === STORAGE_KEY && e.newValue) {
@@ -43,9 +37,8 @@ export function I18nProvider({children}: { children: ReactNode }) {
     }, []);
 
     return (
-        <I18nContext.Provider value={{locale, setLanguage, t}}>
+        <I18nContext.Provider value={{ locale, setLanguage, t }}>
             {children}
         </I18nContext.Provider>
     );
 }
-

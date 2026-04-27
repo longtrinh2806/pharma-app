@@ -1,5 +1,6 @@
 import { useOutletContext } from 'react-router-dom';
 import { Card, Button } from '@/components/ui';
+import { useTranslation } from '@/hooks';
 import { PersonalInfoView } from './components/PersonalInfoView';
 import { PersonalInfoForm } from './components/PersonalInfoForm';
 import type { ProfileOutletContext } from './types';
@@ -16,11 +17,13 @@ export default function PersonalInfoPage() {
         handleCancel,
         handleSave,
     } = useOutletContext<ProfileOutletContext>();
+    const { t } = useTranslation();
+    const tr = t().personalInfo;
 
     return (
         <Card className="p-0 border-slate-200 shadow-sm overflow-hidden bg-white rounded-2xl max-w-none">
             <div className="px-8 py-5 border-b border-slate-100 bg-white">
-                <h2 className="text-xl font-bold text-slate-800 text-center">Personal Information</h2>
+                <h2 className="text-xl font-bold text-slate-800 text-center">{tr.title}</h2>
             </div>
 
             <div className="p-8 lg:p-12">
@@ -49,7 +52,7 @@ export default function PersonalInfoPage() {
                                 className="px-8 py-3 rounded-xl font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border-none transition-all"
                                 disabled={isSaving}
                             >
-                                Cancel
+                                {tr.cancel}
                             </Button>
                             <Button
                                 onClick={handleSave}
@@ -59,9 +62,9 @@ export default function PersonalInfoPage() {
                                 {isSaving ? (
                                     <>
                                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                        Saving...
+                                        {tr.saving}
                                     </>
-                                ) : 'Save'}
+                                ) : tr.save}
                             </Button>
                         </>
                     ) : (
@@ -69,7 +72,7 @@ export default function PersonalInfoPage() {
                             onClick={handleEdit}
                             className="px-12 py-3 bg-blue-100 hover:bg-blue-200 text-blue-700 font-bold rounded-xl border-none transition-all hover:scale-105 active:scale-95"
                         >
-                            Edit Information
+                            {tr.editButton}
                         </Button>
                     )}
                 </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Input, Card, Alert } from '@/components/ui';
+import { Button, Input, Card, Alert, LanguageSwitcher } from '@/components/ui';
 import { getApiErrorMessage, isApiError } from '@/api';
 import { authService as apiAuthService } from '@/services';
 import { useAuth, useTranslation } from '@/hooks';
@@ -95,6 +95,9 @@ export default function LoginPage() {
 
     return (
         <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+            <div className="absolute top-4 right-4">
+                <LanguageSwitcher />
+            </div>
             <Card>
                 <div className="text-center mb-8">
                     <h1 className="text-3xl font-bold text-slate-800 mb-2">
