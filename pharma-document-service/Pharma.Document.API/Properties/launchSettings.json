@@ -19,6 +19,8 @@
         "JWT_SECRET_KEY" : "YourSuperSecretKey123456789~!@#$%^&*()_++_)(*&^%$#@!~~!@#$%^&*()_++_)(*&^%$#@!~",
         "JWT_ACCESS_TOKEN_EXPIRATION_MINUTES" : "60",
         "JWT_REFRESH_TOKEN_EXPIRATION_DAYS" : "7",
+        "ENCRYPTION_KEY": "12345678901234567890123456789012",
+        "ENCRYPTION_IV": "1234567890123456"
       }
     }
   }

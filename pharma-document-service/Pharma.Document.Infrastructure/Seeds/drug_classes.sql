@@ -1,4 +1,4 @@
-INSERT INTO drug_classes (drug_class_id, name, created_at)
+INSERT INTO pharma_document.drug_class (drug_class_id, name, created_at)
 VALUES
     (gen_random_uuid(), 'ACE Inhibitors',           NOW()),
     (gen_random_uuid(), 'Analgesics',               NOW()),
