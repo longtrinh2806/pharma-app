@@ -1,0 +1,98 @@
+name: "Pipeline: Pharma Document Service"
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened]
+
+jobs:
+  validate:
+    name: CI - Validation
+    runs-on: ubuntu-latest
+    env:
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+      DOTNET_NOLOGO: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create nuget.config
+        shell: bash
+        run: |
+          echo "$NUGET_CONFIG_CONTENT" > nuget.config
+        env:
+          NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore
+        run: dotnet restore pharma-document-service.sln -p:Configuration=Release
+
+      - name: Build
+        run: dotnet build pharma-document-service.sln --configuration Release --no-restore
+
+      - name: Detect test projects
+        id: find-tests
+        shell: bash
+        run: |
+          set -e
+          if git ls-files '*.Tests/*.csproj' '*.Test/*.csproj' '*.UnitTests/*.csproj' '*.IntegrationTests/*.csproj' | grep -q .; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run tests (if any)
+        if: steps.find-tests.outputs.found == 'true'
+        run: dotnet test pharma-document-service.sln --configuration Release --no-build --verbosity normal
+
+  deploy:
+    name: CD - Docker Build & Deploy
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: [self-hosted, docker, linux]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create nuget.config
+        shell: bash
+        run: |
+          echo "$NUGET_CONFIG_CONTENT" > nuget.config
+        env:
+          NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
+
+      - name: Create .env.api
+        shell: bash
+        run: |
+          echo "$API_ENV_CONTENT" > .env.api
+        env:
+          API_ENV_CONTENT: ${{ secrets.API_ENV }}
+
+      - name: Build Docker Image
+        run: |
+          docker build -t pharma-document-api:latest \
+                       -f Pharma.Document.API/Dockerfile .
+
+      - name: Verify Images
+        run: docker images pharma-document-api
+
+      - name: Deploy Container
+        run: |
+          docker compose up -d pharma-document-api
+
+      - name: Cleanup old images
+        run: docker image prune -f
