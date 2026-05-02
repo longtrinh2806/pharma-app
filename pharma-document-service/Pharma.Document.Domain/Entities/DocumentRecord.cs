@@ -18,7 +18,8 @@ public class DocumentRecord : AuditableEntity
 
     public string DrugName { get; set; } = string.Empty;
 
-    public string? DrugClass { get; set; }
+    public int? DrugClassId { get; set; }
+    public DrugClass? DrugClass { get; set; }
 
     public DocumentStatus Status { get; set; }
 
