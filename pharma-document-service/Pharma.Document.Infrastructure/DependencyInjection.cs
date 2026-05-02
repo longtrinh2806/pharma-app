@@ -9,6 +9,7 @@ using Pharma.Document.Infrastructure.Persistence;
 using Pharma.Document.Infrastructure.Services;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure;
+using Pharma.SharedKernel.Infrastructure.Configurations;
 using Pharma.SharedKernel.Infrastructure.Persistence.Interceptors;
 using Serilog;
 
@@ -34,8 +35,9 @@ public static class DependencyInjection
         #region DbContext Configuration
 
         var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")!;
+        var readonlyConnectionString = Environment.GetEnvironmentVariable("READONLY_DB_CONNECTION_STRING")!;
 
-        services.AddDbContext<DocumentDbContext>((serviceProvider, options) =>
+        services.AddDbContext<WriteDbContext>((serviceProvider, options) =>
         {
             options
                 .UseNpgsql(connectionString)
@@ -43,7 +45,15 @@ public static class DependencyInjection
                 .AddInterceptors(serviceProvider.GetRequiredService<AuditableEntityInterceptor>());
         });
 
-        services.AddScoped<IDbContext>(provider => provider.GetRequiredService<DocumentDbContext>());
+        services.AddDbContext<ReadOnlyDbContext>(options =>
+        {
+            options
+                .UseNpgsql(readonlyConnectionString)
+                .UseSnakeCaseNamingConvention();
+        });
+
+        services.AddScoped<IDbContext>(provider => provider.GetRequiredService<WriteDbContext>());
+        services.AddScoped<IReadOnlyDbContext>(provider => provider.GetRequiredService<ReadOnlyDbContext>());
 
         #endregion
 
@@ -72,6 +82,25 @@ public static class DependencyInjection
                 ClockSkew = TimeSpan.Zero
             };
         });
+
+        #endregion
+
+        #region Redis Cache Configuration
+
+        var redisConnectionString = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING") ?? "localhost:6379";
+        services.AddStackExchangeRedisCache(options => options.Configuration = redisConnectionString);
+        services.AddSingleton(new CacheConfiguration { DefaultExpiration = TimeSpan.FromMinutes(15) });
+
+        #endregion
+
+        #region Encryption Configuration
+
+        var encryptionConfiguration = new EncryptionConfiguration
+        {
+            Key = Environment.GetEnvironmentVariable("ENCRYPTION_KEY") ?? string.Empty,
+            Iv = Environment.GetEnvironmentVariable("ENCRYPTION_IV") ?? string.Empty
+        };
+        services.AddSingleton(encryptionConfiguration);
 
         #endregion
 

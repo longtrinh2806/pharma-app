@@ -1,0 +1,28 @@
+INSERT INTO drug_classes (drug_class_id, name, created_at)
+VALUES
+    (gen_random_uuid(), 'ACE Inhibitors',           NOW()),
+    (gen_random_uuid(), 'Analgesics',               NOW()),
+    (gen_random_uuid(), 'Antacids',                 NOW()),
+    (gen_random_uuid(), 'Antibiotics',              NOW()),
+    (gen_random_uuid(), 'Anticoagulants',           NOW()),
+    (gen_random_uuid(), 'Anticonvulsants',          NOW()),
+    (gen_random_uuid(), 'Antidepressants',          NOW()),
+    (gen_random_uuid(), 'Antidiabetics',            NOW()),
+    (gen_random_uuid(), 'Antifungals',              NOW()),
+    (gen_random_uuid(), 'Antihistamines',           NOW()),
+    (gen_random_uuid(), 'Antihypertensives',        NOW()),
+    (gen_random_uuid(), 'Antipsychotics',           NOW()),
+    (gen_random_uuid(), 'Antivirals',               NOW()),
+    (gen_random_uuid(), 'Beta Blockers',            NOW()),
+    (gen_random_uuid(), 'Calcium Channel Blockers', NOW()),
+    (gen_random_uuid(), 'Corticosteroids',          NOW()),
+    (gen_random_uuid(), 'Diuretics',                NOW()),
+    (gen_random_uuid(), 'Hormones',                 NOW()),
+    (gen_random_uuid(), 'Immunosuppressants',       NOW()),
+    (gen_random_uuid(), 'NSAIDs',                   NOW()),
+    (gen_random_uuid(), 'Opioids',                  NOW()),
+    (gen_random_uuid(), 'Proton Pump Inhibitors',   NOW()),
+    (gen_random_uuid(), 'Statins',                  NOW()),
+    (gen_random_uuid(), 'Thyroid Drugs',            NOW()),
+    (gen_random_uuid(), 'Vitamins & Supplements',   NOW())
+ON CONFLICT (name) DO NOTHING;

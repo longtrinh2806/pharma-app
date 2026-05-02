@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Pharma.Document.Application;
 using Pharma.Document.Infrastructure;
+using Pharma.Document.Infrastructure.Persistence;
 #if DEBUG
 using Pharma.ServiceDefaults;
 #endif
@@ -48,6 +49,7 @@ app.MapDefaultEndpoints();
 #endif
 
 app.UseForwardedHeaders();
+app.ApplyMigrations();
 app.UseExceptionHandler();
 
 app.MapOpenApi();

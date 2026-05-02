@@ -10,20 +10,21 @@ public enum DocumentStatus
     Failed
 }
 
-public class DocumentRecord : AuditableEntity
+public class DrugDocument : AuditableEntity
 {
     public Ulid DocumentId { get; set; }
+
+    public Guid? DrugClassId { get; set; }
 
     public string FileName { get; set; } = string.Empty;
 
     public string DrugName { get; set; } = string.Empty;
-
-    public int? DrugClassId { get; set; }
-    public DrugClass? DrugClass { get; set; }
 
     public DocumentStatus Status { get; set; }
 
     public string? StorageKey { get; set; }
 
     public int? ChunkCount { get; set; }
+
+    public DrugClass? DrugClass { get; set; }
 }
