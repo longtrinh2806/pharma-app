@@ -1,0 +1,11 @@
+using Pharma.Document.Application.Services;
+
+namespace Pharma.Document.Infrastructure.Services;
+
+public class TextChunkingService : ITextChunkingService
+{
+    public IEnumerable<string> Chunk(string text, int maxTokens = 512, int overlapTokens = 50)
+    {
+        throw new NotImplementedException();
+    }
+}

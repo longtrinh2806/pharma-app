@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="FluentValidation" Version="12.1.1" />
+        <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
+        <PackageReference Include="MediatR" Version="13.1.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.6" />
+        <PackageReference Include="Ulid" Version="1.4.1" />
+    </ItemGroup>
+
+    <!-- NuGet package (default: CI / published builds) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
+        <PackageReference Include="Pharma.SharedKernel.Application" Version="1.0.3" />
+    </ItemGroup>
+
+    <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' == 'true'">
+        <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Application\Pharma.SharedKernel.Application.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Pharma.Document.Domain\Pharma.Document.Domain.csproj" />
+    </ItemGroup>
+
+</Project>

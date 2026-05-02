@@ -1,0 +1,57 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Pharma.Document.Domain/1.0.0": {
+        "dependencies": {
+          "Pharma.SharedKernel.Domain": "1.0.1",
+          "Ulid": "1.4.1"
+        },
+        "runtime": {
+          "Pharma.Document.Domain.dll": {}
+        }
+      },
+      "Pharma.SharedKernel.Domain/1.0.1": {
+        "runtime": {
+          "lib/net10.0/Pharma.SharedKernel.Domain.dll": {
+            "assemblyVersion": "1.0.1.0",
+            "fileVersion": "1.0.1.0"
+          }
+        }
+      },
+      "Ulid/1.4.1": {
+        "runtime": {
+          "lib/net8.0/Ulid.dll": {
+            "assemblyVersion": "1.4.1.0",
+            "fileVersion": "1.4.1.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Pharma.Document.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Pharma.SharedKernel.Domain/1.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-wN6wne/Su6s3dk9ChqeArh3LjaWnnmt0ageCxiVUgjf1LPTGIbNPc3Jc6cK77qDbN3LJ8Q3/eCbhr1EdjwTB5g==",
+      "path": "pharma.sharedkernel.domain/1.0.1",
+      "hashPath": "pharma.sharedkernel.domain.1.0.1.nupkg.sha512"
+    },
+    "Ulid/1.4.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-V6crLJ8a29raWeNwxYGfH9RTKA3H0nR0D9LAGzN3KtEsbiiaWkUjDor6OT5Oz7pxCK+NaY2hu2FLoYEOa8oCkA==",
+      "path": "ulid/1.4.1",
+      "hashPath": "ulid.1.4.1.nupkg.sha512"
+    }
+  }
+}

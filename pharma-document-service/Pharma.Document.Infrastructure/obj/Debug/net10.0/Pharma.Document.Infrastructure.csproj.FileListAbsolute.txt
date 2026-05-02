@@ -1,0 +1,17 @@
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\bin\Debug\net10.0\Pharma.Document.Infrastructure.deps.json
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\bin\Debug\net10.0\Pharma.Document.Infrastructure.dll
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\bin\Debug\net10.0\Pharma.Document.Infrastructure.pdb
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\bin\Debug\net10.0\Pharma.Document.Application.dll
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\bin\Debug\net10.0\Pharma.Document.Domain.dll
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\bin\Debug\net10.0\Pharma.Document.Application.pdb
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\bin\Debug\net10.0\Pharma.Document.Domain.pdb
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\Pharma.Document.Infrastructure.csproj.AssemblyReference.cache
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\Pharma.Document.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\Pharma.Document.Infrastructure.AssemblyInfoInputs.cache
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\Pharma.Document.Infrastructure.AssemblyInfo.cs
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\Pharma.Document.Infrastructure.csproj.CoreCompileInputs.cache
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\Pharma.D.D3E5D0B3.Up2Date
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\Pharma.Document.Infrastructure.dll
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\refint\Pharma.Document.Infrastructure.dll
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\Pharma.Document.Infrastructure.pdb
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Infrastructure\obj\Debug\net10.0\ref\Pharma.Document.Infrastructure.dll

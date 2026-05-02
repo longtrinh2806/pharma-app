@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+services:
+  pharma-document-api:
+    image: pharma-document-api:latest
+    container_name: pharma-document-api
+    restart: always
+    ports:
+      - "8083:8080"
+    env_file:
+      - .env.api
+    networks:
+      - pharma-network
+
+networks:
+  pharma-network:
+    external: true

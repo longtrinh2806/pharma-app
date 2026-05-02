@@ -1,0 +1,12 @@
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\bin\Debug\net10.0\Pharma.Document.Domain.deps.json
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\bin\Debug\net10.0\Pharma.Document.Domain.dll
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\bin\Debug\net10.0\Pharma.Document.Domain.pdb
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\Pharma.Document.Domain.csproj.AssemblyReference.cache
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\Pharma.Document.Domain.GeneratedMSBuildEditorConfig.editorconfig
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\Pharma.Document.Domain.AssemblyInfoInputs.cache
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\Pharma.Document.Domain.AssemblyInfo.cs
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\Pharma.Document.Domain.csproj.CoreCompileInputs.cache
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\Pharma.Document.Domain.dll
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\refint\Pharma.Document.Domain.dll
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\Pharma.Document.Domain.pdb
+E:\Learning_IT\pharma-app-v2\pharma-document-service\Pharma.Document.Domain\obj\Debug\net10.0\ref\Pharma.Document.Domain.dll
