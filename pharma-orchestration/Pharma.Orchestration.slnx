@@ -21,4 +21,10 @@
     <Project Path="../pharma-notification-service/Pharma.Notification.Domain/Pharma.Notification.Domain.csproj" />
     <Project Path="../pharma-notification-service/Pharma.Notification.Infrastructure/Pharma.Notification.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/2. Services/Document/">
+    <Project Path="../pharma-document-service/Pharma.Document.API/Pharma.Document.API.csproj" />
+    <Project Path="../pharma-document-service/Pharma.Document.Application/Pharma.Document.Application.csproj" />
+    <Project Path="../pharma-document-service/Pharma.Document.Domain/Pharma.Document.Domain.csproj" />
+    <Project Path="../pharma-document-service/Pharma.Document.Infrastructure/Pharma.Document.Infrastructure.csproj" />
+  </Folder>
 </Solution>

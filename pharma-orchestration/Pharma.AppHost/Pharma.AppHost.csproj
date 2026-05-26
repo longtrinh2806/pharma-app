@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\pharma-identity-service\Pharma.Identity.API\Pharma.Identity.API.csproj" />
     <ProjectReference Include="..\..\pharma-notification-service\Pharma.Notification.API\Pharma.Notification.API.csproj" />
+    <ProjectReference Include="..\..\pharma-document-service\Pharma.Document.API\Pharma.Document.API.csproj" />
     <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Domain\Pharma.SharedKernel.Domain.csproj" />
     <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Application\Pharma.SharedKernel.Application.csproj" />
     <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Infrastructure\Pharma.SharedKernel.Infrastructure.csproj" />

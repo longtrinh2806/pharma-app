@@ -29,7 +29,17 @@ builder.AddProject<Projects.Pharma_Identity_API>("identity-api")
     .WithEnvironment("REDIS_CONNECTION_STRING", redis)
     .WithEnvironment("RABBITMQ_CONNECTION_STRING", rabbitmq);
 
-// 3. Add Notification Service
+// 3. Add Document Service
+builder.AddProject<Projects.Pharma_Document_API>("document-api")
+    .WithReference(postgres)
+    .WithReference(redis)
+    .WaitFor(postgres)
+    .WaitFor(redis)
+    .WithEnvironment("DB_CONNECTION_STRING", postgres)
+    .WithEnvironment("READONLY_DB_CONNECTION_STRING", postgres)
+    .WithEnvironment("REDIS_CONNECTION_STRING", redis);
+
+// 4. Add Notification Service
 builder.AddProject<Projects.Pharma_Notification_API>("notification-api")
     .WithReference(rabbitmq)
     .WaitFor(rabbitmq)
