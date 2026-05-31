@@ -1,4 +1,4 @@
-import api from '@/api/axios';
+import api from '@/api/identityApi';
 import { API_ENDPOINTS } from '@/api/endpoints';
 import type { ApiResponse } from '@/services/userService';
 

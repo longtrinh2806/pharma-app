@@ -25,10 +25,10 @@ class DocumentService {
     return response.data;
   }
 
-  async uploadDocument(drugName: string, file: File, drugClassId?: string): Promise<ApiResponse<{ documentId: string }>> {
+  async uploadDocument(file: File, drugClassId?: string, drugName?: string): Promise<ApiResponse<{ documentId: string }>> {
     const formData = new FormData();
-    formData.append('drugName', drugName);
     formData.append('file', file);
+    if (drugName) formData.append('drugName', drugName);
     if (drugClassId) formData.append('drugClassId', drugClassId);
 
     const response = await documentApi.post<ApiResponse<{ documentId: string }>>(

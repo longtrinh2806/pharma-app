@@ -101,13 +101,15 @@ export const vi: Translation = {
         checking: 'Đang kiểm tra...',
         logout: 'Đăng xuất',
         clickToCheck: 'Nhấn nút để kiểm tra trạng thái API',
-        uploadDocument: 'Tải Lên Tài Liệu',
-        uploadDocumentDesc: 'Tải lên PDF thông tin thuốc',
+    },
+    nav: {
+        home: 'Trang Chủ',
+        documentUpload: 'Tải Lên Tài Liệu',
     },
     documentUpload: {
         title: 'Tải Lên Tài Liệu',
         subtitle: 'Tải lên PDF thông tin thuốc vào kho dữ liệu RAG',
-        drugName: 'Tên Thuốc',
+        drugName: 'Tên Thuốc (tùy chọn)',
         drugNamePlaceholder: 'VD: Omeprazole',
         drugClass: 'Nhóm Thuốc',
         drugClassPlaceholder: 'Chọn nhóm thuốc (tùy chọn)',

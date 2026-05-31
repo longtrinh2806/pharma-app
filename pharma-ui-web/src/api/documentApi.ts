@@ -1,12 +1,12 @@
 import axios from 'axios';
+import { API_CONFIG } from './config';
 import { addAuthInterceptor } from './interceptors/request';
 import { handleAuthError } from './interceptors/response';
 
 const documentApi = axios.create({
+  ...API_CONFIG,
   baseURL: import.meta.env.VITE_DOCUMENT_API_URL,
-  timeout: 10000,
-  withCredentials: true,
-  headers: { 'Content-Type': 'application/json' },
+  headers: {},
 });
 
 documentApi.interceptors.request.use(addAuthInterceptor);

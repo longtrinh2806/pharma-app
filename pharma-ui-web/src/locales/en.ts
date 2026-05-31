@@ -99,13 +99,15 @@ export const en = {
         checking: 'Checking...',
         logout: 'Logout',
         clickToCheck: 'Click the button to check API health',
-        uploadDocument: 'Document Upload',
-        uploadDocumentDesc: 'Upload drug information PDFs',
+    },
+    nav: {
+        home: 'Dashboard',
+        documentUpload: 'Document Upload',
     },
     documentUpload: {
         title: 'Upload Document',
         subtitle: 'Upload a drug information PDF to the RAG knowledge base',
-        drugName: 'Drug Name',
+        drugName: 'Drug Name (optional)',
         drugNamePlaceholder: 'e.g. Omeprazole',
         drugClass: 'Drug Class',
         drugClassPlaceholder: 'Select a drug class (optional)',
