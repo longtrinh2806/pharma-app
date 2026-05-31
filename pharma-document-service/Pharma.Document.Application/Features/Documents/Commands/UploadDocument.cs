@@ -1,0 +1,61 @@
+using FluentValidation;
+using MediatR;
+using Pharma.Document.Application.Services;
+using Pharma.Document.Domain.Entities;
+using Pharma.SharedKernel.Application.Interfaces;
+using Pharma.SharedKernel.Application.OperationResult;
+
+namespace Pharma.Document.Application.Features.Documents.Commands;
+
+public static class UploadDocument
+{
+    public record Command(
+        string DrugName,
+        Guid? DrugClassId,
+        string FileName,
+        Stream FileStream
+    ) : IRequest<OperationResult<Response>>;
+
+    public record Response(string DocumentId);
+
+    public class Validator : AbstractValidator<Command>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.DrugName).NotEmpty();
+            RuleFor(x => x.FileName)
+                .NotEmpty()
+                .Must(f => Path.GetExtension(f).Equals(".pdf", StringComparison.OrdinalIgnoreCase))
+                .WithMessage("Only PDF files are supported.");
+            RuleFor(x => x.FileStream).NotNull();
+        }
+    }
+
+    internal sealed class Handler(
+        IGenericRepository<DrugDocument> documentRepository,
+        IFileStorageService fileStorageService
+    ) : IRequestHandler<Command, OperationResult<Response>>
+    {
+        public async Task<OperationResult<Response>> Handle(Command request, CancellationToken cancellationToken)
+        {
+            var storageKey = await fileStorageService.UploadAsync(
+                $"documents/{request.FileName}",
+                request.FileStream,
+                cancellationToken
+            );
+
+            var document = new DrugDocument
+            {
+                DrugClassId = request.DrugClassId,
+                FileName = request.FileName,
+                DrugName = request.DrugName,
+                Status = DocumentStatus.Pending,
+                StorageKey = storageKey
+            };
+
+            var saved = await documentRepository.AddAsync(document, cancellationToken);
+
+            return OperationResult.Ok(new Response(saved.DocumentId.ToString()));
+        }
+    }
+}

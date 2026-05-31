@@ -12,8 +12,8 @@ using Pharma.Document.Infrastructure.Persistence;
 namespace Pharma.Document.Infrastructure.Migrations
 {
     [DbContext(typeof(WriteDbContext))]
-    [Migration("20260502141946_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260530095820_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -31,7 +31,8 @@ namespace Pharma.Document.Infrastructure.Migrations
                     b.Property<Guid>("DrugClassId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("drug_class_id");
+                        .HasColumnName("drug_class_id")
+                        .HasDefaultValueSql("uuidv7()");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -72,10 +73,11 @@ namespace Pharma.Document.Infrastructure.Migrations
 
             modelBuilder.Entity("Pharma.Document.Domain.Entities.DrugDocument", b =>
                 {
-                    b.Property<string>("DocumentId")
-                        .HasMaxLength(26)
-                        .HasColumnType("varchar(26)")
-                        .HasColumnName("document_id");
+                    b.Property<Guid>("DocumentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("document_id")
+                        .HasDefaultValueSql("uuidv7()");
 
                     b.Property<int?>("ChunkCount")
                         .HasColumnType("integer")
@@ -139,7 +141,7 @@ namespace Pharma.Document.Infrastructure.Migrations
                         .WithMany("Documents")
                         .HasForeignKey("DrugClassId")
                         .OnDelete(DeleteBehavior.SetNull)
-                        .HasConstraintName("fk_drug_document_drug_classes_drug_class_id");
+                        .HasConstraintName("fk_drug_document_drug_class_drug_class_id");
 
                     b.Navigation("DrugClass");
                 });

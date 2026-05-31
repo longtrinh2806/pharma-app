@@ -5,13 +5,16 @@ using Pharma.Document.Domain.Entities;
 
 namespace Pharma.Document.Infrastructure.Persistence.Configurations;
 
-public class DocumentRecordConfiguration : IEntityTypeConfiguration<DrugDocument>
+public class DrugDocumentConfiguration : IEntityTypeConfiguration<DrugDocument>
 {
     public void Configure(EntityTypeBuilder<DrugDocument> builder)
     {
         builder.ToTable("drug_document", Constant.DocumentDatabaseSchema);
 
         builder.HasKey(x => x.DocumentId);
+        builder.Property(x => x.DocumentId)
+            .HasDefaultValueSql("uuidv7()")
+            .ValueGeneratedOnAdd();
 
         builder.Property(x => x.FileName).IsRequired().HasMaxLength(500);
         builder.Property(x => x.DrugName).IsRequired().HasMaxLength(200);

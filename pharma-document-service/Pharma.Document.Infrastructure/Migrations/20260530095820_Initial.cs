@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Pharma.Document.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -19,7 +19,7 @@ namespace Pharma.Document.Infrastructure.Migrations
                 schema: "pharma_document",
                 columns: table => new
                 {
-                    drug_class_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    drug_class_id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "uuidv7()"),
                     name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     description = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -37,7 +37,7 @@ namespace Pharma.Document.Infrastructure.Migrations
                 schema: "pharma_document",
                 columns: table => new
                 {
-                    document_id = table.Column<string>(type: "varchar(26)", maxLength: 26, nullable: false),
+                    document_id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "uuidv7()"),
                     drug_class_id = table.Column<Guid>(type: "uuid", nullable: true),
                     file_name = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: false),
                     drug_name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
@@ -53,7 +53,7 @@ namespace Pharma.Document.Infrastructure.Migrations
                 {
                     table.PrimaryKey("pk_drug_document", x => x.document_id);
                     table.ForeignKey(
-                        name: "fk_drug_document_drug_classes_drug_class_id",
+                        name: "fk_drug_document_drug_class_drug_class_id",
                         column: x => x.drug_class_id,
                         principalSchema: "pharma_document",
                         principalTable: "drug_class",

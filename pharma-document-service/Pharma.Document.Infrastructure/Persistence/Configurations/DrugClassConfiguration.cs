@@ -12,7 +12,9 @@ public class DrugClassConfiguration : IEntityTypeConfiguration<DrugClass>
         builder.ToTable("drug_class", Constant.DocumentDatabaseSchema);
 
         builder.HasKey(x => x.DrugClassId);
-        builder.Property(x => x.DrugClassId).HasColumnType("uuid");
+        builder.Property(x => x.DrugClassId)
+            .HasDefaultValueSql("uuidv7()")
+            .ValueGeneratedOnAdd();
         builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
         builder.Property(x => x.Description).HasMaxLength(500);
         builder.HasIndex(x => x.Name).IsUnique();

@@ -2,17 +2,9 @@ using Pharma.SharedKernel.Domain;
 
 namespace Pharma.Document.Domain.Entities;
 
-public enum DocumentStatus
-{
-    Pending,
-    Processing,
-    Completed,
-    Failed
-}
-
 public class DrugDocument : AuditableEntity
 {
-    public Ulid DocumentId { get; set; }
+    public Guid DocumentId { get; set; }
 
     public Guid? DrugClassId { get; set; }
 
