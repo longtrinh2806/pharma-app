@@ -1,4 +1,3 @@
-using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Pharma.Document.Application;
 using Pharma.Document.Infrastructure;

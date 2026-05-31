@@ -7,7 +7,7 @@ using Pharma.SharedKernel.Application.OperationResult;
 
 namespace Pharma.Document.Application.Features.Documents.Commands;
 
-public static class UploadDocument
+public static class UploadDrugDocument
 {
     public record Command(
         string DrugName,

@@ -9,17 +9,17 @@ namespace Pharma.Document.API.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
-public class DocumentController(IMediator mediator) : ControllerBase
+public class DrugDocumentController(IMediator mediator) : ControllerBase
 {
     [HttpPost("upload")]
     [Consumes("multipart/form-data")]
-    public async Task<IResult> UploadAsync(
+    public async Task<IResult> UploadDrugDocumentAsync(
         [FromForm] string drugName,
         [FromForm] Guid? drugClassId,
         IFormFile file,
         CancellationToken cancellationToken)
     {
-        var command = new UploadDocument.Command(
+        var command = new UploadDrugDocument.Command(
             drugName,
             drugClassId,
             file.FileName,
