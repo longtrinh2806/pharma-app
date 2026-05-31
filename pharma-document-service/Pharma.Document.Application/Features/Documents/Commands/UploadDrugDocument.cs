@@ -49,7 +49,7 @@ public static class UploadDrugDocument
             }
 
             var storageKey = await fileStorageService.UploadAsync(
-                $"documents/{request.FileName}",
+                $"{request.FileName}",
                 request.FileStream,
                 cancellationToken
             );
