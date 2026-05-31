@@ -37,14 +37,26 @@ public static class UploadDrugDocument
     {
         public async Task<OperationResult<Response>> Handle(Command request, CancellationToken cancellationToken)
         {
+            var existingDocument = await documentRepository.AnyAsync(
+                document => document.FileName.ToLower() == request.FileName.ToLower() &&
+                            document.DrugClassId == request.DrugClassId,
+                cancellationToken
+            );
+
+            if (existingDocument)
+            {
+                return OperationResult.BadRequest("A document with the same name already exists for this drug class.");
+            }
+
             var storageKey = await fileStorageService.UploadAsync(
                 $"documents/{request.FileName}",
                 request.FileStream,
                 cancellationToken
             );
 
-            var document = new DrugDocument
+            var drugDocument = new DrugDocument
             {
+                DocumentId = Guid.CreateVersion7(),
                 DrugClassId = request.DrugClassId,
                 FileName = request.FileName,
                 DrugName = request.DrugName,
@@ -52,9 +64,9 @@ public static class UploadDrugDocument
                 StorageKey = storageKey
             };
 
-            var saved = await documentRepository.AddAsync(document, cancellationToken);
+            await documentRepository.AddAsync(drugDocument, cancellationToken);
 
-            return OperationResult.Ok(new Response(saved.DocumentId.ToString()));
+            return OperationResult.Ok(new Response(drugDocument.DocumentId.ToString()));
         }
     }
 }

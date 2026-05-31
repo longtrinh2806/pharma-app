@@ -25,14 +25,24 @@ public class MinioFileStorageService(IAmazonS3 s3Client, MinioConfig config) : I
         return fileName;
     }
 
-    public Task<Stream> DownloadAsync(string storageKey, CancellationToken cancellationToken = default)
+    public async Task<Stream> DownloadAsync(string storageKey, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        var response = await s3Client.GetObjectAsync(new GetObjectRequest
+        {
+            BucketName = config.DocumentsBucket,
+            Key = storageKey,
+        }, cancellationToken);
+
+        return response.ResponseStream;
     }
 
-    public Task DeleteAsync(string storageKey, CancellationToken cancellationToken = default)
+    public async Task DeleteAsync(string storageKey, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        await s3Client.DeleteObjectAsync(new DeleteObjectRequest
+        {
+            BucketName = config.DocumentsBucket,
+            Key = storageKey,
+        }, cancellationToken);
     }
 
     #region Private Methods
