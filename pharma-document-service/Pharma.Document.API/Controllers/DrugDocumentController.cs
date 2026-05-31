@@ -14,7 +14,7 @@ public class DrugDocumentController(IMediator mediator) : ControllerBase
     [HttpPost("upload")]
     [Consumes("multipart/form-data")]
     public async Task<IResult> UploadDrugDocumentAsync(
-        [FromForm] string drugName,
+        [FromForm] string? drugName,
         [FromForm] Guid? drugClassId,
         IFormFile file,
         CancellationToken cancellationToken)

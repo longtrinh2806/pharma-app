@@ -93,7 +93,6 @@ namespace Pharma.Document.Infrastructure.Migrations
                         .HasColumnName("drug_class_id");
 
                     b.Property<string>("DrugName")
-                        .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("drug_name");

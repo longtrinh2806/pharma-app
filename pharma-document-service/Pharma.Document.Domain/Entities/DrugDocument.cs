@@ -10,7 +10,7 @@ public class DrugDocument : AuditableEntity
 
     public string FileName { get; set; } = string.Empty;
 
-    public string DrugName { get; set; } = string.Empty;
+    public string? DrugName { get; set; }
 
     public DocumentStatus Status { get; set; }
 

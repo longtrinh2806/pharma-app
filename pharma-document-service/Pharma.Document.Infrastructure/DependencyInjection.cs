@@ -1,10 +1,13 @@
 using System.Text;
+using Amazon.Runtime;
+using Amazon.S3;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Pharma.Document.Application.Services;
+using Pharma.Document.Infrastructure.Configurations;
 using Pharma.Document.Infrastructure.Persistence;
 using Pharma.Document.Infrastructure.Services;
 using Pharma.SharedKernel.Application.Interfaces;
@@ -101,6 +104,28 @@ public static class DependencyInjection
             Iv = Environment.GetEnvironmentVariable("ENCRYPTION_IV") ?? string.Empty
         };
         services.AddSingleton(encryptionConfiguration);
+
+        #endregion
+
+        #region MinIO Configuration
+
+        var minioOptions = new MinioConfig(
+            Endpoint: Environment.GetEnvironmentVariable("MINIO_ENDPOINT")!,
+            AccessKey: Environment.GetEnvironmentVariable("MINIO_ACCESS_KEY")!,
+            SecretKey: Environment.GetEnvironmentVariable("MINIO_SECRET_KEY")!,
+            DocumentsBucket: Environment.GetEnvironmentVariable("MINIO_DOCUMENTS_BUCKET")!
+        );
+
+        services.AddSingleton(minioOptions);
+
+        services.AddSingleton<IAmazonS3>(_ => new AmazonS3Client(
+            new BasicAWSCredentials(minioOptions.AccessKey, minioOptions.SecretKey),
+            new AmazonS3Config
+            {
+                ServiceURL    = minioOptions.Endpoint,
+                ForcePathStyle = true,
+            }
+        ));
 
         #endregion
 

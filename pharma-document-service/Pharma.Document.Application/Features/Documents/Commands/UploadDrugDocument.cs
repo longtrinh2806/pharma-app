@@ -10,7 +10,7 @@ namespace Pharma.Document.Application.Features.Documents.Commands;
 public static class UploadDrugDocument
 {
     public record Command(
-        string DrugName,
+        string? DrugName,
         Guid? DrugClassId,
         string FileName,
         Stream FileStream
@@ -22,7 +22,6 @@ public static class UploadDrugDocument
     {
         public Validator()
         {
-            RuleFor(x => x.DrugName).NotEmpty();
             RuleFor(x => x.FileName)
                 .NotEmpty()
                 .Must(f => Path.GetExtension(f).Equals(".pdf", StringComparison.OrdinalIgnoreCase))

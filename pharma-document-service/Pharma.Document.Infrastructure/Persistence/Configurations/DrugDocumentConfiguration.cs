@@ -17,7 +17,7 @@ public class DrugDocumentConfiguration : IEntityTypeConfiguration<DrugDocument>
             .ValueGeneratedOnAdd();
 
         builder.Property(x => x.FileName).IsRequired().HasMaxLength(500);
-        builder.Property(x => x.DrugName).IsRequired().HasMaxLength(200);
+        builder.Property(x => x.DrugName).HasMaxLength(200);
         builder.Property(x => x.StorageKey).HasMaxLength(1000);
         builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
 
