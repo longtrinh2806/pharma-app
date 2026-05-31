@@ -1,0 +1,42 @@
+import documentApi from '@/api/documentApi';
+import { API_ENDPOINTS } from '@/api/endpoints';
+import type { ApiResponse } from './userService';
+
+export interface DrugClass {
+  drugClassId: string;
+  name: string;
+  description: string;
+}
+
+class DocumentService {
+  private static instance: DocumentService;
+
+  private constructor() {}
+
+  public static getInstance(): DocumentService {
+    if (!DocumentService.instance) {
+      DocumentService.instance = new DocumentService();
+    }
+    return DocumentService.instance;
+  }
+
+  async getDrugClasses(): Promise<ApiResponse<DrugClass[]>> {
+    const response = await documentApi.get<ApiResponse<DrugClass[]>>(API_ENDPOINTS.DOCUMENT.DRUG_CLASSES);
+    return response.data;
+  }
+
+  async uploadDocument(drugName: string, file: File, drugClassId?: string): Promise<ApiResponse<{ documentId: string }>> {
+    const formData = new FormData();
+    formData.append('drugName', drugName);
+    formData.append('file', file);
+    if (drugClassId) formData.append('drugClassId', drugClassId);
+
+    const response = await documentApi.post<ApiResponse<{ documentId: string }>>(
+      API_ENDPOINTS.DOCUMENT.UPLOAD,
+      formData,
+    );
+    return response.data;
+  }
+}
+
+export const documentService = DocumentService.getInstance();

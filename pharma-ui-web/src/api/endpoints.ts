@@ -18,4 +18,8 @@ export const API_ENDPOINTS = {
     INITIALIZE: `/twofactor/initialize-setup`,
     VERIFY: `/twofactor/verify-setup`,
   },
+  DOCUMENT: {
+    DRUG_CLASSES: `/documentclass`,
+    UPLOAD: `/document/upload`,
+  },
 };

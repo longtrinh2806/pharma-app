@@ -1,33 +1,17 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Button, Badge, LanguageSwitcher } from '../components/ui';
-import { healthService, userService, type UserProfile } from '@/services';
+import { LanguageSwitcher } from '../components/ui';
+import { userService, type UserProfile } from '@/services';
 import { useAuth, useTranslation } from '@/hooks';
-
-interface HealthStatus {
-    status: 'healthy' | 'unhealthy' | null;
-    message: string;
-    timestamp?: string;
-    version?: string;
-}
 
 export default function Home() {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
     const { t } = useTranslation();
 
-    const [healthStatus, setHealthStatus] = useState<HealthStatus>({
-        status: null,
-        message: '',
-    });
-    const [isCheckingHealth, setIsCheckingHealth] = useState(false);
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [showProfileDropdown, setShowProfileDropdown] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        setHealthStatus(prev => ({ ...prev, message: t().home.clickToCheck }));
-    }, [t]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -60,37 +44,9 @@ export default function Home() {
         fetchProfile();
     }, []);
 
-    const handleCheckHealth = async () => {
-        setIsCheckingHealth(true);
-        setHealthStatus(prev => ({ ...prev, message: t().home.checking }));
-
-        try {
-            const response = await healthService.check();
-            const message = typeof response.data === 'object' ? JSON.stringify(response.data, null, 2) : String(response.data);
-
-            setHealthStatus({
-                status: 'healthy',
-                message,
-                timestamp: new Date().toISOString(),
-            });
-        } catch (error) {
-            setHealthStatus({
-                status: 'unhealthy',
-                message: `Failed to connect to API: ${error}`,
-            });
-        } finally {
-            setIsCheckingHealth(false);
-        }
-    };
-
     const handleLogout = () => {
         logout();
         navigate('/login');
-    };
-
-    const getHealthVariant = (status: string | null): 'success' | 'error' | 'secondary' => {
-        if (!status) return 'secondary';
-        return status === 'healthy' ? 'success' : 'error';
     };
 
     const getInitial = () => {
@@ -128,7 +84,6 @@ export default function Home() {
 
                         {showProfileDropdown && (
                             <div className="absolute top-full left-0 w-56 bg-white rounded-xl shadow-xl py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-200 border border-slate-100">
-                                {/* User info header */}
                                 <div className="px-4 py-2.5 border-b border-slate-100 mb-1">
                                     <p className="text-sm font-semibold text-slate-800 truncate">{displayName}</p>
                                     <p className="text-xs text-slate-400 truncate">{userProfile?.email ?? user.email}</p>
@@ -163,7 +118,6 @@ export default function Home() {
                                     </button>
                                 ))}
 
-                                {/* Logout */}
                                 <div className="border-t border-slate-100 mt-1 pt-1">
                                     <button
                                         onClick={() => { setShowProfileDropdown(false); handleLogout(); }}
@@ -178,46 +132,34 @@ export default function Home() {
                             </div>
                         )}
                     </div>
-
                 </div>
             </header>
 
             <main className="flex-1 p-8">
                 <div className="max-w-4xl mx-auto">
-                    <div className="flex justify-between items-center mb-8">
-                        <div>
-                            <h1 className="text-3xl font-bold text-slate-800">{tr.home.title}</h1>
-                            <p className="text-slate-500 mt-1">{tr.home.welcome}</p>
-                        </div>
+                    <div className="mb-8">
+                        <h1 className="text-3xl font-bold text-slate-800">{tr.home.title}</h1>
+                        <p className="text-slate-500 mt-1">{tr.home.welcome}</p>
                     </div>
 
-                    <Card className="mb-6">
-                        <h3 className="text-lg font-semibold text-slate-800 mb-4">
-                            {tr.home.healthCheck}
-                        </h3>
-                        <div className="flex items-center gap-4 mb-4">
-                            <Button
-                                onClick={handleCheckHealth}
-                                isLoading={isCheckingHealth}
-                                disabled={isCheckingHealth}
-                            >
-                                {tr.home.checkHealthBtn}
-                            </Button>
-                            {healthStatus.status && (
-                                <Badge variant={getHealthVariant(healthStatus.status)}>
-                                    {healthStatus.status === 'healthy' ? tr.home.healthy : tr.home.unhealthy}
-                                </Badge>
-                            )}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div
+                            onClick={() => navigate('/documents/upload')}
+                            className="bg-white rounded-xl border border-slate-200 p-5 cursor-pointer hover:shadow-md hover:border-blue-300 transition-all group"
+                        >
+                            <div className="flex items-center gap-4">
+                                <div className="w-11 h-11 rounded-lg bg-blue-50 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition-colors">
+                                    <svg className="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="font-semibold text-slate-800 group-hover:text-blue-600 transition-colors text-sm">{tr.home.uploadDocument}</p>
+                                    <p className="text-xs text-slate-500 mt-0.5">{tr.home.uploadDocumentDesc}</p>
+                                </div>
+                            </div>
                         </div>
-                        <div className="bg-slate-50 rounded-lg p-4 w-full">
-                            <pre className="text-slate-700 whitespace-pre-wrap">{healthStatus.message}</pre>
-                            {healthStatus.timestamp && (
-                                <p className="text-slate-500 text-sm mt-2">
-                                    {tr.home.lastChecked} {new Date(healthStatus.timestamp).toLocaleString()}
-                                </p>
-                            )}
-                        </div>
-                    </Card>
+                    </div>
                 </div>
             </main>
         </div>
