@@ -124,6 +124,7 @@ export const vi: Translation = {
         successId: (id: string) => `Document ID: ${id}`,
         uploadAnother: 'Tải lên tài liệu khác',
         error: 'Tải lên thất bại. Vui lòng thử lại.',
+        errorDuplicate: 'Tài liệu với tên này đã tồn tại trong nhóm thuốc đã chọn.',
         backToHome: 'Về Trang Chủ',
         loadingClasses: 'Đang tải nhóm thuốc...',
         clearSelection: 'Xóa',

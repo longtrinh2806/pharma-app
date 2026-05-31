@@ -82,10 +82,13 @@ export default function DocumentUploadPage() {
             if (response.isSuccess) {
                 setSubmitSuccess(response.value.documentId);
             } else {
-                setSubmitError(tr.documentUpload.error);
+                const apiMessage = (response.errors as unknown as Record<string, string>)?.message;
+                setSubmitError(apiMessage ? tr.documentUpload.errorDuplicate : tr.documentUpload.error);
             }
-        } catch {
-            setSubmitError(tr.documentUpload.error);
+        } catch (err: unknown) {
+            const data = (err as { response?: { data?: { errors?: Record<string, string> } } })?.response?.data;
+            const apiMessage = data?.errors?.message;
+            setSubmitError(apiMessage ? tr.documentUpload.errorDuplicate : tr.documentUpload.error);
         } finally {
             setIsSubmitting(false);
         }
@@ -253,7 +256,12 @@ export default function DocumentUploadPage() {
                             </div>
 
                             {submitError && (
-                                <p className="text-red-500 text-sm text-center">{submitError}</p>
+                                <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+                                    <svg className="w-4 h-4 text-red-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <p className="text-sm text-red-700">{submitError}</p>
+                                </div>
                             )}
 
                             <Button type="submit" fullWidth isLoading={isSubmitting} disabled={isSubmitting}>

@@ -122,6 +122,7 @@ export const en = {
         successId: (id: string) => `Document ID: ${id}`,
         uploadAnother: 'Upload another',
         error: 'Upload failed. Please try again.',
+        errorDuplicate: 'A document with this name already exists for the selected drug class.',
         backToHome: 'Back to Home',
         loadingClasses: 'Loading classes...',
         clearSelection: 'Clear',
