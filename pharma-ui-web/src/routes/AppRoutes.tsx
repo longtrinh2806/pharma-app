@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Login, Register, ValidateEmailOtp, Home, PersonalInformation } from '../pages';
 import NotFoundPage from '../pages/NotFoundPage';
 import DocumentUploadPage from '../pages/Documents/DocumentUploadPage';
+import DocumentManagePage from '../pages/Documents/DocumentManagePage';
 import PersonalInfoPage from '../pages/UserInformation/PersonalInfoPage';
 import LoginHistoryPage from '../pages/UserInformation/LoginHistoryPage';
 import TwoFactorSetupPage from '../pages/UserInformation/TwoFactorSetupPage';
@@ -49,6 +50,14 @@ export default function AppRoutes() {
                 <Route path="two-factor-setup" element={<TwoFactorSetupPage />} />
             </Route>
 
+            <Route
+                path="/documents"
+                element={
+                    <ProtectedRoute>
+                        <DocumentManagePage />
+                    </ProtectedRoute>
+                }
+            />
             <Route
                 path="/documents/upload"
                 element={
