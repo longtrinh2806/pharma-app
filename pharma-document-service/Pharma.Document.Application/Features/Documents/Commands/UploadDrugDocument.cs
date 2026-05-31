@@ -14,9 +14,7 @@ public static class UploadDrugDocument
         Guid? DrugClassId,
         string FileName,
         Stream FileStream
-    ) : IRequest<OperationResult<Response>>;
-
-    public record Response(string DocumentId);
+    ) : IRequest<OperationResult<string>>;
 
     public class Validator : AbstractValidator<Command>
     {
@@ -33,9 +31,9 @@ public static class UploadDrugDocument
     internal sealed class Handler(
         IGenericRepository<DrugDocument> documentRepository,
         IFileStorageService fileStorageService
-    ) : IRequestHandler<Command, OperationResult<Response>>
+    ) : IRequestHandler<Command, OperationResult<string>>
     {
-        public async Task<OperationResult<Response>> Handle(Command request, CancellationToken cancellationToken)
+        public async Task<OperationResult<string>> Handle(Command request, CancellationToken cancellationToken)
         {
             var existingDocument = await documentRepository.AnyAsync(
                 document => document.FileName.ToLower() == request.FileName.ToLower() &&
@@ -66,7 +64,7 @@ public static class UploadDrugDocument
 
             await documentRepository.AddAsync(drugDocument, cancellationToken);
 
-            return OperationResult.Ok(new Response(drugDocument.DocumentId.ToString()));
+            return OperationResult.Ok(drugDocument.DocumentId.ToString());
         }
     }
 }
