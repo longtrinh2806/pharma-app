@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { api, API_ENDPOINTS } from '@/api';
 import { useTranslation } from '@/hooks';
 import { formatDate } from '@/utils/date';
@@ -66,7 +66,7 @@ export function LoginHistoryView() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchLoginHistory = async (pageNumber: number) => {
+    const fetchLoginHistory = useCallback(async (pageNumber: number) => {
         setIsLoading(true);
         setError(null);
         try {
@@ -81,11 +81,11 @@ export function LoginHistoryView() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [t]);
 
     useEffect(() => {
         fetchLoginHistory(1);
-    }, []);
+    }, [fetchLoginHistory]);
 
     const { currentPage, totalPages, totalCount } = pagination;
     const firstItemNumber = totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;

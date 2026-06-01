@@ -71,7 +71,7 @@ export default function DocumentManagePage() {
     const toggle = (id: string) => {
         setExpandedIds(prev => {
             const next = new Set(prev);
-            next.has(id) ? next.delete(id) : next.add(id);
+            if (next.has(id)) { next.delete(id); } else { next.add(id); }
             return next;
         });
     };
@@ -88,8 +88,8 @@ export default function DocumentManagePage() {
 
     return (
         <AppLayout>
-            <div className="py-8 px-8 max-w-5xl mx-auto w-full">
-                <div className="mb-6 flex items-start justify-between">
+            <div className="py-6 px-4 sm:py-8 sm:px-8 max-w-5xl mx-auto w-full">
+                <div className="mb-6 flex items-start justify-between gap-4 flex-wrap">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-800">{tr.documents.title}</h1>
                         <p className="text-slate-500 mt-1 text-sm">{tr.documents.subtitle}</p>
@@ -135,6 +135,7 @@ export default function DocumentManagePage() {
                                         {group.documents.length === 0 ? (
                                             <p className="px-5 py-4 text-sm text-slate-400">{tr.documents.noDocumentsInClass}</p>
                                         ) : (
+                                            <div className="overflow-x-auto">
                                             <table className="w-full text-sm">
                                                 <thead>
                                                     <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide">
@@ -165,6 +166,7 @@ export default function DocumentManagePage() {
                                                     ))}
                                                 </tbody>
                                             </table>
+                                            </div>
                                         )}
                                     </div>
                                 )}

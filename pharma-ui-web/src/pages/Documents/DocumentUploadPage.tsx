@@ -105,7 +105,7 @@ export default function DocumentUploadPage() {
 
     return (
         <AppLayout>
-            <div className="py-8 px-8 max-w-2xl mx-auto w-full">
+            <div className="py-6 px-4 sm:py-8 sm:px-8 max-w-2xl mx-auto w-full">
                 <div className="mb-6">
                     <h1 className="text-2xl font-bold text-slate-800">{tr.documentUpload.title}</h1>
                     <p className="text-slate-500 mt-1 text-sm">{tr.documentUpload.subtitle}</p>

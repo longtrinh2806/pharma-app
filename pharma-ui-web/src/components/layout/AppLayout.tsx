@@ -33,6 +33,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
     const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [showProfileDropdown, setShowProfileDropdown] = useState(false);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const tr = t();
@@ -84,8 +85,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
     return (
         <div className="min-h-screen bg-slate-50 flex">
+            {/* Mobile overlay */}
+            {sidebarOpen && (
+                <div
+                    className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+                    onClick={() => setSidebarOpen(false)}
+                />
+            )}
+
             {/* Sidebar */}
-            <aside className="w-60 bg-white border-r border-slate-200 flex flex-col shrink-0">
+            <aside className={`fixed inset-y-0 left-0 z-40 w-60 bg-white border-r border-slate-200 flex flex-col shrink-0 transition-transform duration-200 lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="h-16 flex items-center px-5 border-b border-slate-100">
                     <span className="font-bold text-slate-800 text-base tracking-tight">Pharma App</span>
                 </div>
@@ -96,7 +105,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                         return (
                             <button
                                 key={item.path}
-                                onClick={() => navigate(item.path)}
+                                onClick={() => { navigate(item.path); setSidebarOpen(false); }}
                                 className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors w-full text-left ${
                                     isActive
                                         ? 'bg-blue-50 text-blue-600'
@@ -116,7 +125,19 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {/* Main area */}
             <div className="flex-1 flex flex-col min-w-0">
                 {/* Header */}
-                <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-end px-6 gap-4 shrink-0">
+                <header className="h-16 bg-white border-b border-slate-200 flex items-center px-4 sm:px-6 gap-4 shrink-0">
+                    <button
+                        className="lg:hidden p-2 -ml-1 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                        onClick={() => setSidebarOpen(v => !v)}
+                        aria-label="Open menu"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <div className="flex-1" />
+
                     <LanguageSwitcher />
 
                     <div ref={dropdownRef} className="relative h-full flex items-center">
@@ -127,7 +148,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                             <div className="w-9 h-9 rounded-full bg-blue-500 flex items-center justify-center font-bold text-base text-white shadow-sm">
                                 {getInitial()}
                             </div>
-                            <span className="font-medium text-slate-700 text-sm">{displayName}</span>
+                            <span className="hidden sm:block font-medium text-slate-700 text-sm">{displayName}</span>
                         </div>
 
                         {showProfileDropdown && (
