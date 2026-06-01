@@ -8,6 +8,16 @@ export interface DrugClass {
   description: string;
 }
 
+export interface DrugDocument {
+  documentId: string;
+  drugClassId: string | null;
+  drugClassName: string | null;
+  fileName: string;
+  drugName: string | null;
+  status: 'Pending' | 'Processing' | 'Completed' | 'Failed';
+  createdAt: string;
+}
+
 class DocumentService {
   private static instance: DocumentService;
 
@@ -22,6 +32,14 @@ class DocumentService {
 
   async getDrugClasses(): Promise<ApiResponse<DrugClass[]>> {
     const response = await documentApi.get<ApiResponse<DrugClass[]>>(API_ENDPOINTS.DOCUMENT.DRUG_CLASSES);
+    return response.data;
+  }
+
+  async getDrugDocuments(params?: { drugName?: string; drugClassId?: string }): Promise<ApiResponse<Record<string, DrugDocument[]>>> {
+    const response = await documentApi.get<ApiResponse<Record<string, DrugDocument[]>>>(
+      API_ENDPOINTS.DOCUMENT.DRUG_DOCUMENTS,
+      { params },
+    );
     return response.data;
   }
 

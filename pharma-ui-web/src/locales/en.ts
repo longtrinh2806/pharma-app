@@ -119,6 +119,9 @@ export const en = {
         statusProcessing: 'Processing',
         statusCompleted: 'Completed',
         statusFailed: 'Failed',
+        loading: 'Loading documents...',
+        loadFailed: 'Failed to load documents.',
+        uncategorized: 'Uncategorized',
     },
     documentUpload: {
         title: 'Upload Document',

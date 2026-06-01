@@ -1,10 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Button, Input } from '@/components/ui';
 import { documentService, type DrugClass } from '@/services';
 import { useTranslation } from '@/hooks';
 import AppLayout from '@/components/layout/AppLayout';
 
 export default function DocumentUploadPage() {
+    const navigate = useNavigate();
     const { t } = useTranslation();
 
     const [drugName, setDrugName] = useState('');
@@ -21,7 +24,6 @@ export default function DocumentUploadPage() {
     const [isDragging, setIsDragging] = useState(false);
 
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
     const [submitError, setSubmitError] = useState('');
 
     const tr = t();
@@ -80,7 +82,8 @@ export default function DocumentUploadPage() {
                 drugName.trim() || undefined,
             );
             if (response.isSuccess) {
-                setSubmitSuccess(response.value.documentId);
+                toast.success(tr.documentUpload.success);
+                navigate('/documents');
             } else {
                 const apiMessage = (response.errors as unknown as Record<string, string>)?.message;
                 setSubmitError(apiMessage ? tr.documentUpload.errorDuplicate : tr.documentUpload.error);
@@ -94,15 +97,6 @@ export default function DocumentUploadPage() {
         }
     };
 
-    const handleReset = () => {
-        setDrugName('');
-        setSelectedClass(null);
-        setSelectedFile(null);
-        setSubmitSuccess(null);
-        setSubmitError('');
-        setFileError('');
-    };
-
     return (
         <AppLayout>
             <div className="py-6 px-4 sm:py-8 sm:px-8 max-w-2xl mx-auto w-full">
@@ -111,21 +105,7 @@ export default function DocumentUploadPage() {
                     <p className="text-slate-500 mt-1 text-sm">{tr.documentUpload.subtitle}</p>
                 </div>
 
-                {submitSuccess ? (
-                    <div className="bg-white rounded-xl border border-slate-200 p-8 text-center">
-                        <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
-                            <svg className="w-7 h-7 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                            </svg>
-                        </div>
-                        <p className="font-semibold text-slate-800 text-lg mb-1">{tr.documentUpload.success}</p>
-                        <p className="text-slate-400 text-sm font-mono mb-6">{tr.documentUpload.successId(submitSuccess)}</p>
-                        <Button onClick={handleReset} variant="secondary">
-                            {tr.documentUpload.uploadAnother}
-                        </Button>
-                    </div>
-                ) : (
-                    <form onSubmit={handleSubmit} noValidate>
+                <form onSubmit={handleSubmit} noValidate>
                         <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col gap-6">
 
                             {/* Drug Name */}
@@ -269,7 +249,6 @@ export default function DocumentUploadPage() {
                             </Button>
                         </div>
                     </form>
-                )}
             </div>
         </AppLayout>
     );

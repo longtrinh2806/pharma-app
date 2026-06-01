@@ -121,6 +121,9 @@ export const vi: Translation = {
         statusProcessing: 'Đang Xử Lý',
         statusCompleted: 'Hoàn Thành',
         statusFailed: 'Thất Bại',
+        loading: 'Đang tải tài liệu...',
+        loadFailed: 'Không thể tải danh sách tài liệu.',
+        uncategorized: 'Chưa phân loại',
     },
     documentUpload: {
         title: 'Tải Lên Tài Liệu',

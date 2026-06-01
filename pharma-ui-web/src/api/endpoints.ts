@@ -21,5 +21,6 @@ export const API_ENDPOINTS = {
   DOCUMENT: {
     DRUG_CLASSES: `/documentclass`,
     UPLOAD: `/drugdocument/upload`,
+    DRUG_DOCUMENTS: `/drugdocument`,
   },
 };
