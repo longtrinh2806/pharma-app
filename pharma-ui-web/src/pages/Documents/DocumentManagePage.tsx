@@ -144,7 +144,7 @@ export default function DocumentManagePage() {
                                                                         </span>
                                                                     </td>
                                                                     <td className="px-5 py-3 text-slate-400 text-xs">
-                                                                        {new Date(doc.createdAt).toLocaleDateString()}
+                                                                        {new Date(doc.createdAt).toLocaleString()}
                                                                     </td>
                                                                 </tr>
                                                             ))}
