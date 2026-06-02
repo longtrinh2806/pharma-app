@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Pharma.Document.Application.Features.Documents.Consumers;
 using Pharma.Document.Application.Features.Documents.Messages;
 using Pharma.Document.Application.Services;
 using Pharma.Document.Infrastructure.Configurations;
@@ -137,6 +138,8 @@ public static class DependencyInjection
 
         services.AddMassTransit(x =>
         {
+            x.AddConsumer<DocumentUploadedConsumer>();
+
             x.UsingRabbitMq((context, config) =>
             {
                 if (!string.IsNullOrEmpty(rabbitMqConnectionString))
