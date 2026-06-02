@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui';
 import { useTranslation } from '@/hooks';
 import { documentService, type DrugDocument } from '@/services';
-import AppLayout from '@/components/layout/AppLayout';
 
 type DocumentStatus = DrugDocument['status'];
 
@@ -59,8 +58,7 @@ export default function DocumentManagePage() {
     };
 
     return (
-        <AppLayout>
-            <div className="py-6 px-4 sm:py-8 sm:px-8 max-w-5xl mx-auto w-full">
+        <div className="py-6 px-4 sm:py-8 sm:px-8 max-w-5xl mx-auto w-full">
                 <div className="mb-6 flex items-start justify-between gap-4 flex-wrap">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-800">{tr.documents.title}</h1>
@@ -162,6 +160,5 @@ export default function DocumentManagePage() {
                     </div>
                 )}
             </div>
-        </AppLayout>
     );
 }

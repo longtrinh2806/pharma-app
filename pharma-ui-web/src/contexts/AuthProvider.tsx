@@ -1,6 +1,6 @@
 import {useState, useCallback} from 'react';
 import type {ReactNode} from 'react';
-import {authStorageService, type UserInfo} from '@/services';
+import {authStorageService, type UserInfo, type UserProfile} from '@/services';
 import {AuthContext} from './AuthContext';
 
 function loadInitialState(): { isAuthenticated: boolean; user: UserInfo | null } {
@@ -15,6 +15,7 @@ function loadInitialState(): { isAuthenticated: boolean; user: UserInfo | null }
 
 export function AuthProvider({children}: { children: ReactNode }) {
     const [authState, setAuthState] = useState(loadInitialState);
+    const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
 
     const login = useCallback(
         (accessToken: string, user: UserInfo) => {
@@ -27,12 +28,15 @@ export function AuthProvider({children}: { children: ReactNode }) {
     const logout = useCallback(() => {
         authStorageService.clearAuthData();
         setAuthState({isAuthenticated: false, user: null});
+        setUserProfile(null);
     }, []);
 
     return (
         <AuthContext.Provider value={{
             isAuthenticated: authState.isAuthenticated,
             user: authState.user,
+            userProfile,
+            setUserProfile,
             login,
             logout
         }}>

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { LanguageSwitcher } from '@/components/ui';
-import { userService, type UserProfile } from '@/services';
 import { useAuth, useTranslation } from '@/hooks';
 
 const NAV_ITEMS = [
@@ -28,21 +27,14 @@ const NAV_ITEMS = [
 export default function AppLayout({ children }: { children: React.ReactNode }) {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user, logout } = useAuth();
+    const { user, logout, userProfile } = useAuth();
     const { t } = useTranslation();
 
-    const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
     const [showProfileDropdown, setShowProfileDropdown] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
 
     const tr = t();
-
-    useEffect(() => {
-        userService.getProfile()
-            .then(res => { if (res.isSuccess) setUserProfile(res.value); })
-            .catch(() => {});
-    }, []);
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {

@@ -7,6 +7,7 @@ import PersonalInfoPage from '../pages/UserInformation/PersonalInfoPage';
 import LoginHistoryPage from '../pages/UserInformation/LoginHistoryPage';
 import TwoFactorSetupPage from '../pages/UserInformation/TwoFactorSetupPage';
 import ProtectedRoute from '../components/ProtectedRoute';
+import ProtectedLayout from '../components/ProtectedLayout';
 import { useAuth } from '@/hooks';
 
 export default function AppRoutes() {
@@ -28,15 +29,14 @@ export default function AppRoutes() {
                 element={isAuthenticated ? <Navigate to="/home" replace /> : <ValidateEmailOtp />}
             />
 
-            {/* Private / Protected Routes */}
-            <Route
-                path="/home"
-                element={
-                    <ProtectedRoute>
-                        <Home />
-                    </ProtectedRoute>
-                }
-            />
+            {/* Protected Routes — AppLayout shared, mounts once */}
+            <Route element={<ProtectedLayout />}>
+                <Route path="/home" element={<Home />} />
+                <Route path="/documents" element={<DocumentManagePage />} />
+                <Route path="/documents/upload" element={<DocumentUploadPage />} />
+            </Route>
+
+            {/* Profile — has its own layout */}
             <Route
                 path="/profile"
                 element={
@@ -49,23 +49,6 @@ export default function AppRoutes() {
                 <Route path="login-history" element={<LoginHistoryPage />} />
                 <Route path="two-factor-setup" element={<TwoFactorSetupPage />} />
             </Route>
-
-            <Route
-                path="/documents"
-                element={
-                    <ProtectedRoute>
-                        <DocumentManagePage />
-                    </ProtectedRoute>
-                }
-            />
-            <Route
-                path="/documents/upload"
-                element={
-                    <ProtectedRoute>
-                        <DocumentUploadPage />
-                    </ProtectedRoute>
-                }
-            />
 
             <Route path="/" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} />
             <Route path="*" element={<NotFoundPage />} />
