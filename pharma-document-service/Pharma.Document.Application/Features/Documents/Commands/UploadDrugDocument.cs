@@ -1,5 +1,7 @@
 using FluentValidation;
+using MassTransit;
 using MediatR;
+using Pharma.Document.Application.Features.Documents.Messages;
 using Pharma.Document.Application.Services;
 using Pharma.Document.Domain.Entities;
 using Pharma.SharedKernel.Application.Interfaces;
@@ -29,8 +31,9 @@ public static class UploadDrugDocument
     }
 
     internal sealed class Handler(
-        IGenericRepository<DrugDocument> documentRepository,
-        IFileStorageService fileStorageService
+        IPublishEndpoint publishEndpoint,
+        IFileStorageService fileStorageService,
+        IGenericRepository<DrugDocument> documentRepository
     ) : IRequestHandler<Command, OperationResult<string>>
     {
         public async Task<OperationResult<string>> Handle(Command request, CancellationToken cancellationToken)
@@ -47,7 +50,7 @@ public static class UploadDrugDocument
             }
 
             var storageKey = await fileStorageService.UploadAsync(
-                $"{request.FileName}",
+                request.FileName,
                 request.FileStream,
                 cancellationToken
             );
@@ -63,6 +66,11 @@ public static class UploadDrugDocument
             };
 
             await documentRepository.AddAsync(drugDocument, cancellationToken);
+
+            await publishEndpoint.Publish(
+                new DocumentUploadedMessage(drugDocument.DocumentId, storageKey, request.FileName),
+                cancellationToken
+            );
 
             return OperationResult.Ok(drugDocument.DocumentId.ToString());
         }

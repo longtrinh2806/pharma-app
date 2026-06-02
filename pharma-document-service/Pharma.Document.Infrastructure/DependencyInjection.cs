@@ -1,11 +1,13 @@
 using System.Text;
 using Amazon.Runtime;
 using Amazon.S3;
+using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Pharma.Document.Application.Features.Documents.Messages;
 using Pharma.Document.Application.Services;
 using Pharma.Document.Infrastructure.Configurations;
 using Pharma.Document.Infrastructure.Persistence;
@@ -126,6 +128,30 @@ public static class DependencyInjection
                 ForcePathStyle = true,
             }
         ));
+
+        #endregion
+
+        #region MassTransit Configuration
+
+        var rabbitMqConnectionString = Environment.GetEnvironmentVariable("RABBITMQ_CONNECTION_STRING");
+
+        services.AddMassTransit(x =>
+        {
+            x.UsingRabbitMq((context, config) =>
+            {
+                if (!string.IsNullOrEmpty(rabbitMqConnectionString))
+                {
+                    config.Host(rabbitMqConnectionString);
+                }
+
+                config.Message<DocumentUploadedMessage>(configurator =>
+                {
+                    configurator.SetEntityName("document.uploaded");
+                });
+
+                config.ConfigureEndpoints(context);
+            });
+        });
 
         #endregion
 
