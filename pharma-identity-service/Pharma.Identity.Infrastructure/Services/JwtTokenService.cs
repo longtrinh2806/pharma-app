@@ -36,7 +36,7 @@ public class JwtTokenService(IJwtTokenConfiguration jwtTokenConfiguration) : IJw
         return _tokenHandler.WriteToken(token);
     }
 
-    public string GenerateRefreshToken(Ulid userId, string email, TimeSpan? expiration = null)
+    public string GenerateRefreshToken(Ulid userId, string email, string jti, TimeSpan? expiration = null)
     {
         var secretKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtTokenConfiguration.SecretKey));
         var signingCredentials = new SigningCredentials(secretKey, SecurityAlgorithms.HmacSha512);
@@ -45,7 +45,8 @@ public class JwtTokenService(IJwtTokenConfiguration jwtTokenConfiguration) : IJw
         {
             new Claim("userId", userId.ToString()),
             new Claim(ClaimTypes.Email, email),
-            new Claim("tokenType", "refresh")
+            new Claim("tokenType", "refresh"),
+            new Claim(JwtRegisteredClaimNames.Jti, jti)
         };
 
         var tokenDescriptor = new SecurityTokenDescriptor

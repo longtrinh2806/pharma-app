@@ -105,8 +105,9 @@ public static class Login
         private async Task<OperationResult<LoginResponse>> HandleSuccessfulLoginAsync(
             User user, CancellationToken cancellationToken)
         {
-            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(user.UserId);
-            var refreshToken = jwtTokenService.GenerateRefreshToken(user.UserId, user.Email);
+            var jti = Guid.NewGuid().ToString("N");
+            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(user.UserId, jti);
+            var refreshToken = jwtTokenService.GenerateRefreshToken(user.UserId, user.Email, jti);
             var accessToken = jwtTokenService.GenerateAccessToken(user.UserId, user.Email);
 
             try

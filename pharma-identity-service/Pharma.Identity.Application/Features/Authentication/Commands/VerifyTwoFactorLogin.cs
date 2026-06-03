@@ -130,13 +130,14 @@ public static class VerifyTwoFactorLogin
         private async Task<OperationResult<LoginResponse>> IssueTokensAsync(User user,
             CancellationToken cancellationToken)
         {
-            var refreshToken = jwtTokenService.GenerateRefreshToken(user.UserId, user.Email);
+            var jti = Guid.NewGuid().ToString("N");
+            var refreshToken = jwtTokenService.GenerateRefreshToken(user.UserId, user.Email, jti);
             var accessToken = jwtTokenService.GenerateAccessToken(user.UserId, user.Email);
 
             try
             {
                 await cachingService.SetAsync(
-                    key: Constant.CacheKeys.RefreshToken(user.UserId),
+                    key: Constant.CacheKeys.RefreshToken(user.UserId, jti),
                     value: refreshToken,
                     expiration: TimeSpan.FromDays(jwtTokenConfiguration.RefreshTokenExpirationDays),
                     cancellationToken: cancellationToken

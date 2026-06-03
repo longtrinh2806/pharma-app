@@ -47,34 +47,36 @@ public static class RefreshToken
                 return claimsValidationResult.Error!;
             }
 
-            var (userId, email) = claimsValidationResult.Value;
+            var (userId, email, oldJti) = claimsValidationResult.Value;
 
             // Step 3: Verify token exists in cache
-            var cacheValidationResult = await ValidateTokenInCache(userId, request.RefreshToken, cancellationToken);
+            var cacheValidationResult = await ValidateTokenInCache(userId, oldJti, request.RefreshToken, cancellationToken);
             if (!cacheValidationResult.IsSuccess)
             {
                 return cacheValidationResult.Error!;
             }
 
             // Step 5: Invalidate old refresh token
-            var invalidationResult = await InvalidateOldRefreshToken(userId, cancellationToken);
+            var invalidationResult = await InvalidateOldRefreshToken(userId, oldJti, cancellationToken);
             if (!invalidationResult.IsSuccess)
             {
                 return invalidationResult.Error!;
             }
-            
+
             var expirationTimeSpan = TimeSpan.FromDays(jwtTokenConfiguration.RefreshTokenExpirationDays);
 
-            // Step 6: Generate new tokens with remaining TTL
+            // Step 6: Generate new tokens
+            var newJti = Guid.NewGuid().ToString("N");
             var newAccessToken = jwtTokenService.GenerateAccessToken(userId, email);
             var newRefreshToken = jwtTokenService.GenerateRefreshToken(
                 userId: userId,
                 email: email,
+                jti: newJti,
                 expiration: expirationTimeSpan
             );
 
             // Step 7: Store new refresh token in cache
-            var storeResult = await StoreNewRefreshToken(userId, newRefreshToken, expirationTimeSpan, cancellationToken);
+            var storeResult = await StoreNewRefreshToken(userId, newJti, newRefreshToken, expirationTimeSpan, cancellationToken);
             if (!storeResult.IsSuccess)
             {
                 return storeResult.Error!;
@@ -96,27 +98,29 @@ public static class RefreshToken
 
         private static (
             bool IsSuccess,
-            (Ulid UserId, string Email) Value,
+            (Ulid UserId, string Email, string Jti) Value,
             OperationResult<LoginResponse>? Error) ExtractAndValidateClaims(ClaimsPrincipal principal)
         {
             var userIdClaim = principal.Claims.FirstOrDefault(c => c.Type == "userId");
             var emailClaim = principal.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
+            var jtiClaim = principal.Claims.FirstOrDefault(c => c.Type == "jti")?.Value;
 
             if (userIdClaim is null || !Ulid.TryParse(userIdClaim.Value, out var userId) ||
-                string.IsNullOrEmpty(emailClaim))
+                string.IsNullOrEmpty(emailClaim) || string.IsNullOrEmpty(jtiClaim))
             {
                 return (false, default, OperationResult.Unauthorized("Invalid token claims"));
             }
 
-            return (true, (userId, emailClaim), null);
+            return (true, (userId, emailClaim, jtiClaim), null);
         }
 
         private async Task<(bool IsSuccess, OperationResult<LoginResponse>? Error)> ValidateTokenInCache(
             Ulid userId,
+            string jti,
             string requestToken,
             CancellationToken cancellationToken)
         {
-            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(userId);
+            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(userId, jti);
 
             try
             {
@@ -139,9 +143,10 @@ public static class RefreshToken
 
         private async Task<(bool IsSuccess, OperationResult<LoginResponse>? Error)> InvalidateOldRefreshToken(
             Ulid userId,
+            string jti,
             CancellationToken cancellationToken)
         {
-            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(userId);
+            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(userId, jti);
 
             try
             {
@@ -158,11 +163,12 @@ public static class RefreshToken
 
         private async Task<(bool IsSuccess, OperationResult<LoginResponse>? Error)> StoreNewRefreshToken(
             Ulid userId,
+            string jti,
             string newRefreshToken,
             TimeSpan remainingTtl,
             CancellationToken cancellationToken)
         {
-            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(userId);
+            var refreshTokenCacheKey = Constant.CacheKeys.RefreshToken(userId, jti);
 
             try
             {

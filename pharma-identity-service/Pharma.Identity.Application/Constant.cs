@@ -5,7 +5,7 @@ public static class Constant
     public static class CacheKeys
     {
         public static string PendingUser(string email) => $"pending-user:{email}";
-        public static string RefreshToken(Ulid userId) => $"refresh-token:{userId}";
+        public static string RefreshToken(Ulid userId, string jti) => $"refresh-token:{userId}:{jti}";
         public static string TwoFactorSetup(Ulid userId) => $"two-factor-setup:{userId}";
         public static string TwoFactorLoginSession(string token) => $"two-factor-login-session:{token}";
     }
