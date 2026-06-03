@@ -1,5 +1,7 @@
 using System.Text;
 using Amazon.Runtime;
+using OpenAI.Embeddings;
+using Qdrant.Client;
 using Amazon.S3;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -138,7 +140,13 @@ public static class DependencyInjection
 
         services.AddMassTransit(x =>
         {
-            x.AddConsumer<DocumentUploadedConsumer>();
+            x.AddConsumer<DocumentUploadedConsumer>(c =>
+                c.UseMessageRetry(r => r.Intervals(
+                    TimeSpan.FromSeconds(10),
+                    TimeSpan.FromSeconds(30),
+                    TimeSpan.FromMinutes(2)
+                ))
+            );
 
             x.UsingRabbitMq((context, config) =>
             {
@@ -155,6 +163,25 @@ public static class DependencyInjection
                 config.ConfigureEndpoints(context);
             });
         });
+
+        #endregion
+
+        #region OpenAI Configuration
+
+        services.AddSingleton(_ => new EmbeddingClient(
+            model: "text-embedding-3-small",
+            apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY")!
+        ));
+
+        #endregion
+
+        #region Qdrant Configuration
+
+        services.AddSingleton(_ => new QdrantClient(
+            host: Environment.GetEnvironmentVariable("QDRANT_HOST") ?? "localhost",
+            port: int.Parse(Environment.GetEnvironmentVariable("QDRANT_PORT") ?? "6334"),
+            apiKey: Environment.GetEnvironmentVariable("QDRANT_API_KEY")
+        ));
 
         #endregion
 

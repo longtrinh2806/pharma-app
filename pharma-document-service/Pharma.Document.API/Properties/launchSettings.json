@@ -24,7 +24,12 @@
         "MINIO_ENDPOINT": "http://192.168.68.200:9000",
         "MINIO_ACCESS_KEY": "longtk5",
         "MINIO_SECRET_KEY": "12345678",
-        "MINIO_DOCUMENTS_BUCKET": "pharma-documents"
+        "MINIO_DOCUMENTS_BUCKET": "pharma-documents",
+        "OPENAI_API_KEY": "",
+        "QDRANT_HOST": "192.168.68.200",
+        "QDRANT_PORT": "6334",
+        "QDRANT_API_KEY": "AndrewDangHocAI12345"
+        
       }
     }
   }
