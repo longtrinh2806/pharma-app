@@ -102,27 +102,23 @@ public partial class DocumentUploadedConsumer(
     {
         await vectorStoreService.EnsureCollectionExistsAsync(collectionName, EmbeddingVectorSize, cancellationToken);
 
-        for (var i = 0; i < chunks.Count; i++)
-        {
-            var vector = await embeddingService.GenerateEmbeddingAsync(chunks[i], cancellationToken);
-            var pointId = DeterministicGuid.Create(message.DocumentId, i.ToString());
+        var embeddings = await embeddingService.GenerateEmbeddingsAsync(chunks, cancellationToken);
 
-            await vectorStoreService.UpsertAsync(
-                collectionName,
-                pointId,
-                vector,
-                new Dictionary<string, object>
-                {
-                    ["documentId"]  = message.DocumentId.ToString(),
-                    ["chunkIndex"]  = i,
-                    ["chunkText"]   = chunks[i],
-                    ["fileName"]    = message.FileName,
-                    ["drugName"]    = document.DrugName ?? string.Empty,
-                    ["drugClassId"] = document.DrugClassId?.ToString() ?? string.Empty,
-                },
-                cancellationToken
-            );
-        }
+        var points = chunks.Select((chunk, i) => new VectorPoint(
+            Id: DeterministicGuid.Create(message.DocumentId, i.ToString()),
+            Vector: embeddings[i],
+            Payload: new Dictionary<string, object>
+            {
+                ["documentId"]  = message.DocumentId.ToString(),
+                ["chunkIndex"]  = i,
+                ["chunkText"]   = chunk,
+                ["fileName"]    = message.FileName,
+                ["drugName"]    = document.DrugName ?? string.Empty,
+                ["drugClassId"] = document.DrugClassId?.ToString() ?? string.Empty,
+            }
+        ));
+
+        await vectorStoreService.UpsertBatchAsync(collectionName, points, cancellationToken);
     }
 
     private static string BuildCollectionName(string drugClassName)

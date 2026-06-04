@@ -140,14 +140,16 @@ public static class DependencyInjection
 
         services.AddMassTransit(x =>
         {
-            x.AddConsumer<DocumentUploadedConsumer>(c =>
-                c.UseMessageRetry(r => r.Intervals(
-                    TimeSpan.FromSeconds(10),
-                    TimeSpan.FromSeconds(30),
-                    TimeSpan.FromMinutes(2)
-                ))
-            );
+            // x.AddConsumer<DocumentUploadedConsumer>(c =>
+            //     c.UseMessageRetry(r => r.Intervals(
+            //         TimeSpan.FromSeconds(10),
+            //         TimeSpan.FromSeconds(40),
+            //         TimeSpan.FromMinutes(2)
+            //     ))
+            // );
 
+            x.AddConsumer<DocumentUploadedConsumer>();
+            
             x.UsingRabbitMq((context, config) =>
             {
                 if (!string.IsNullOrEmpty(rabbitMqConnectionString))

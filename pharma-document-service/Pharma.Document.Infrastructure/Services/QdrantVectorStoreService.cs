@@ -19,21 +19,27 @@ public class QdrantVectorStoreService(QdrantClient qdrantClient) : IVectorStoreS
         }
     }
 
-    public async Task UpsertAsync(string collectionName, Guid pointId, float[] vector, Dictionary<string, object> payload, CancellationToken cancellationToken = default)
+    public async Task UpsertBatchAsync(string collectionName, IEnumerable<VectorPoint> points, CancellationToken cancellationToken = default)
     {
-        var point = new PointStruct
+        var qdrantPoints = points.Select(p =>
         {
-            Id = new PointId { Uuid = pointId.ToString() },
-            Vectors = vector,
-        };
+            var point = new PointStruct
+            {
+                Id = new PointId { Uuid = p.Id.ToString() },
+                Vectors = p.Vector,
+            };
+            foreach (var (key, value) in p.Payload)
+            {
+                point.Payload[key] = ToValue(value);
+            }
 
-        foreach (var (key, value) in payload)
-        {
-            point.Payload[key] = ToValue(value);
-        }
+            return point;
+        }).ToList();
 
-        await qdrantClient.UpsertAsync(collectionName, [point], cancellationToken: cancellationToken);
+        await qdrantClient.UpsertAsync(collectionName, qdrantPoints, cancellationToken: cancellationToken);
     }
+
+    #region Private methods
 
     private static Value ToValue(object obj) => obj switch
     {
@@ -43,6 +49,8 @@ public class QdrantVectorStoreService(QdrantClient qdrantClient) : IVectorStoreS
         float f   => new Value { DoubleValue = f },
         double d  => new Value { DoubleValue = d },
         bool b    => new Value { BoolValue = b },
-        _         => new Value { StringValue = obj.ToString() ?? string.Empty }
+        _         => new Value { StringValue = obj?.ToString() ?? string.Empty }
     };
+
+    #endregion   
 }
