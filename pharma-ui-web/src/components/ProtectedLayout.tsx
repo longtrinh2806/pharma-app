@@ -13,7 +13,7 @@ export default function ProtectedLayout() {
                 .then(res => { if (res.isSuccess) setUserProfile(res.value); })
                 .catch(() => {});
         }
-    }, []);
+    }, [userProfile, setUserProfile]);
 
     if (!isAuthenticated) return <Navigate to="/login" replace />;
 
