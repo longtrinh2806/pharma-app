@@ -48,10 +48,7 @@ jobs:
       #     UI_ENV_CONTENT: ${{ secrets.UI_ENV }}
 
       - name: Build Docker Image
-        run: |
-          docker build --build-arg VITE_IDENTITY_API_URL=/api \
-                       --build-arg VITE_DOCUMENT_API_URL=/document-api \
-                       -t pharma-ui-web:latest .
+        run: docker build -t pharma-ui-web:latest .
           
       - name: Verify Images
         run: docker images pharma-ui-web

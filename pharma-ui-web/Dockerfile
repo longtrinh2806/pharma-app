@@ -1,10 +1,6 @@
 # Stage 1: Build the React application
 FROM node:20-alpine AS builder
 
-# Define an argument for the API URL so it can be baked in at build time
-ARG VITE_IDENTITY_API_URL
-ARG VITE_DOCUMENT_API_URL
-
 # Set the working directory
 WORKDIR /app
 
@@ -17,11 +13,7 @@ RUN npm ci || npm install
 # Copy project files
 COPY . .
 
-# Set ENV variables for Vite build process
-ENV VITE_IDENTITY_API_URL=$VITE_IDENTITY_API_URL
-ENV VITE_DOCUMENT_API_URL=$VITE_DOCUMENT_API_URL
-
-# Build the app with Vite
+# Build the app with Vite — reads .env.production automatically
 RUN npm run build
 
 # Stage 2: Serve the app with Nginx
