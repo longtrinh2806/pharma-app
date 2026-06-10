@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\pharma-api-gateway\Pharma.ApiGateway\Pharma.ApiGateway.csproj" />
     <ProjectReference Include="..\..\pharma-identity-service\Pharma.Identity.API\Pharma.Identity.API.csproj" />
     <ProjectReference Include="..\..\pharma-notification-service\Pharma.Notification.API\Pharma.Notification.API.csproj" />
     <ProjectReference Include="..\..\pharma-document-service\Pharma.Document.API\Pharma.Document.API.csproj" />
