@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.HttpOverrides;
+using Pharma.SharedKernel.Presentation;
 #if DEBUG
 using Pharma.ServiceDefaults;
 #endif
@@ -13,6 +14,8 @@ builder.AddServiceDefaults();
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
+
+builder.Services.AddSharedPresentation();
 
 builder.Services.AddCors(options =>
 {
