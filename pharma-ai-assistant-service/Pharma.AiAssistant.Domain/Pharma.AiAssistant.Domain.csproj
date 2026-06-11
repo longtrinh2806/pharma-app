@@ -15,5 +15,8 @@
     <ItemGroup Condition="'$(UseLocalSharedKernel)' == 'true'">
         <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Domain\Pharma.SharedKernel.Domain.csproj" />
     </ItemGroup>
+    <ItemGroup>
+      <PackageReference Include="Ulid" Version="1.4.1" />
+    </ItemGroup>
 
 </Project>
