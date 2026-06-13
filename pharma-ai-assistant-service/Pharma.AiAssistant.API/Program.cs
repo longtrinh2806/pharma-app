@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.HttpOverrides;
-using Pharma.SharedKernel.Presentation;
+using Pharma.AiAssistant.Application;
+using Pharma.AiAssistant.Infrastructure;
+using Pharma.AiAssistant.Infrastructure.Persistence;
 #if DEBUG
 using Pharma.ServiceDefaults;
 #endif
+using Pharma.SharedKernel.Presentation;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -11,11 +14,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 #endif
 
+builder.Services.AddControllers();
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
+builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 builder.Services.AddSharedPresentation();
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration);
 
 builder.Services.AddCors(options =>
 {
@@ -39,10 +46,14 @@ var app = builder.Build();
 app.MapDefaultEndpoints();
 #endif
 
+app.ApplyMigrations();
 app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.MapOpenApi();
 app.MapScalarApiReference();
 app.UseCors("AllowAll");
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
 
 app.Run();

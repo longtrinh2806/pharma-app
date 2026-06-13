@@ -8,5 +8,5 @@ public class Conversation : AuditableEntity
 
     public Ulid UserId { get; set; }
 
-    public string Title { get; set; } = string.Empty;
+    public string? Title { get; set; }
 }

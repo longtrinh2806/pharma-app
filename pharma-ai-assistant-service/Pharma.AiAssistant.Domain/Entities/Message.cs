@@ -8,13 +8,13 @@ public class Message : AuditableEntity
 
     public Guid ConversationId { get; set; }
 
-    public string Role { get; set; }
+    public string Role { get; set; } = string.Empty;
 
-    public string Content { get; set; }
+    public string Content { get; set; } = string.Empty;
 
     public int? InputTokens { get; set; }
 
     public int? OutputTokens { get; set; }
 
-    public string Model { get; set; }
+    public string? Model { get; set; }
 }
