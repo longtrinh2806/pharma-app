@@ -119,25 +119,29 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
                 {/* Sidebar header */}
                 <div className="h-14 flex items-center border-b border-slate-100 shrink-0 px-3">
-                    {sidebarCollapsed ? (
-                        /* Collapsed: just the expand icon centered */
+                    {/* App name: always on mobile; on desktop only when not collapsed */}
+                    <span className={`font-bold text-slate-800 text-base tracking-tight flex-1 pl-1 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
+                        Pharma App
+                    </span>
+
+                    {/* Desktop only: collapse button (sidebar expanded) */}
+                    {!sidebarCollapsed && (
                         <button
-                            onClick={() => setSidebarCollapsed(false)}
-                            className="mx-auto p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                            onClick={() => setSidebarCollapsed(true)}
+                            className="hidden lg:flex p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
                         >
                             {PANEL_ICON}
                         </button>
-                    ) : (
-                        /* Expanded: app name + collapse icon */
-                        <>
-                            <span className="font-bold text-slate-800 text-base tracking-tight flex-1 pl-1">Pharma App</span>
-                            <button
-                                onClick={() => setSidebarCollapsed(true)}
-                                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
-                            >
-                                {PANEL_ICON}
-                            </button>
-                        </>
+                    )}
+
+                    {/* Desktop only: expand button (sidebar collapsed) */}
+                    {sidebarCollapsed && (
+                        <button
+                            onClick={() => setSidebarCollapsed(false)}
+                            className="hidden lg:flex mx-auto p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                        >
+                            {PANEL_ICON}
+                        </button>
                     )}
                 </div>
 
