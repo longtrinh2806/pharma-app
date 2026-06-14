@@ -18,7 +18,10 @@ public class ConversationController(IMediator mediator) : ControllerBase
         [FromQuery] GetConversationsRequest request,
         CancellationToken cancellationToken = default)
     {
-        var result = await mediator.Send(new GetConversations.Query(request.PageNumber, request.PageSize), cancellationToken);
+        var result = await mediator.Send(
+            new GetConversations.Query(request.PageNumber, request.PageSize),
+            cancellationToken
+        );
 
         return result.ToResult();
     }
@@ -31,7 +34,8 @@ public class ConversationController(IMediator mediator) : ControllerBase
     {
         var result = await mediator.Send(
             new GetConversationDetail.Query(conversationId, request.PageNumber, request.PageSize),
-            cancellationToken);
+            cancellationToken
+        );
 
         return result.ToResult();
     }

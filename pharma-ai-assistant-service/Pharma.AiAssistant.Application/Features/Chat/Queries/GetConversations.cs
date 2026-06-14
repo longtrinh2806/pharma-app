@@ -1,5 +1,7 @@
 using MediatR;
 using Pharma.AiAssistant.Application.Features.Chat.DTOs;
+using Pharma.AiAssistant.Domain.Entities;
+using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Application.Models;
 using Pharma.SharedKernel.Application.OperationResult;
 
@@ -9,11 +11,29 @@ public static class GetConversations
 {
     public record Query(int PageNumber, int PageSize) : IRequest<OperationResult<Pagination<ConversationsResponse>>>;
 
-    internal sealed class Handler : IRequestHandler<Query, OperationResult<Pagination<ConversationsResponse>>>
+    internal sealed class Handler(
+        ICurrentUser currentUser,
+        IReadOnlyRepository<Conversation> conversationRepository
+    ) : IRequestHandler<Query, OperationResult<Pagination<ConversationsResponse>>>
     {
-        public Task<OperationResult<Pagination<ConversationsResponse>>> Handle(Query request, CancellationToken cancellationToken)
+        public async Task<OperationResult<Pagination<ConversationsResponse>>> Handle(Query request, CancellationToken ctx)
         {
-            throw new NotImplementedException();
+            var conversations = await conversationRepository.FindAsync(
+                predicate: conversation => conversation.UserId == currentUser.UserId,
+                include: null,
+                orderBy: conservation => conservation.OrderByDescending(c => c.UpdatedAt),
+                selector: conversation => new ConversationsResponse
+                {
+                    ConversationId = conversation.ConversationId,
+                    UpdatedAt = conversation.UpdatedAt ?? default(DateTime),
+                    Title = conversation.Title ?? string.Empty
+                },
+                pageNumber: request.PageNumber,
+                pageSize: request.PageSize,
+                cancellationToken: ctx
+            );
+
+            return OperationResult.Ok(conversations);
         }
     }
 }
