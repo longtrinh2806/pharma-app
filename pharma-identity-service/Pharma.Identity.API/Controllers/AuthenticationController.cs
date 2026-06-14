@@ -123,6 +123,27 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
         ).ToResult();
     }
 
+    [HttpPost("logout")]
+    public async Task<IResult> LogoutAsync(CancellationToken cancellationToken)
+    {
+        var refreshToken = Request.Cookies["refreshToken"];
+
+        if (!string.IsNullOrEmpty(refreshToken))
+        {
+            await mediator.Send(new Logout.Command(refreshToken), cancellationToken);
+        }
+
+        Response.Cookies.Delete("refreshToken", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = true,
+            SameSite = SameSiteMode.Strict,
+            Path = "/api/authentication/refresh-token"
+        });
+
+        return OperationResult.Ok(true).ToResult();
+    }
+
     #region Private Methods
 
     private void SetRefreshTokenCookie(string refreshToken)
