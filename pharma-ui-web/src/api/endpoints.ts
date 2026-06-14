@@ -23,4 +23,8 @@ export const API_ENDPOINTS = {
     UPLOAD: `/drugdocument/upload`,
     DRUG_DOCUMENTS: `/drugdocument`,
   },
+  CONVERSATION: {
+    LIST: `/conversation`,
+    CREATE: `/conversation`,
+  },
 };

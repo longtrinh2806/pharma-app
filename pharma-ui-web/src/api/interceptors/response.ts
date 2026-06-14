@@ -1,5 +1,5 @@
 import axios, {type AxiosError, type InternalAxiosRequestConfig} from 'axios';
-import {API_ENDPOINTS} from '@/api';
+import {API_ENDPOINTS} from '@/api/endpoints';
 import {API_CONFIG} from '@/api/config';
 import {authStorageService} from '@/services/authStorage.service';
 import {AUTH_ROUTES} from '@/constants';

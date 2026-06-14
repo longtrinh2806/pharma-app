@@ -1,38 +1,54 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { LanguageSwitcher } from '@/components/ui';
-import { useAuth, useTranslation } from '@/hooks';
+import { useAuth, useTranslation, useConversationList } from '@/hooks';
+import type { ConversationSummary } from '@/types/conversation';
 
-const NAV_ITEMS = [
-    {
-        key: 'home' as const,
-        path: '/home',
-        icon: (
-            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-            </svg>
-        ),
-    },
-    {
-        key: 'documents' as const,
-        path: '/documents',
-        icon: (
-            <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clipRule="evenodd" />
-            </svg>
-        ),
-    },
-];
+const PANEL_ICON = (
+    <svg className="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path strokeLinecap="round" d="M9 3v18" />
+    </svg>
+);
+
+function groupConversations(conversations: ConversationSummary[], labels: { today: string; yesterday: string; lastWeek: string; older: string }) {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfYesterday = new Date(startOfToday);
+    startOfYesterday.setDate(startOfYesterday.getDate() - 1);
+    const startOfWeek = new Date(startOfToday);
+    startOfWeek.setDate(startOfWeek.getDate() - 7);
+
+    const groups: { label: string; items: ConversationSummary[] }[] = [
+        { label: labels.today, items: [] },
+        { label: labels.yesterday, items: [] },
+        { label: labels.lastWeek, items: [] },
+        { label: labels.older, items: [] },
+    ];
+
+    for (const conv of conversations) {
+        const date = new Date(conv.updatedAt);
+        if (date >= startOfToday) groups[0].items.push(conv);
+        else if (date >= startOfYesterday) groups[1].items.push(conv);
+        else if (date >= startOfWeek) groups[2].items.push(conv);
+        else groups[3].items.push(conv);
+    }
+
+    return groups.filter(g => g.items.length > 0);
+}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
     const navigate = useNavigate();
-    const location = useLocation();
     const { user, logout, userProfile } = useAuth();
     const { t } = useTranslation();
+    const { conversations, loading, hasMore, loadMore } = useConversationList();
 
     const [showProfileDropdown, setShowProfileDropdown] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
+    const sentinelRef = useRef<HTMLDivElement>(null);
+    const listRef = useRef<HTMLDivElement>(null);
 
     const tr = t();
 
@@ -45,6 +61,17 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         if (showProfileDropdown) document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [showProfileDropdown]);
+
+    useEffect(() => {
+        const el = sentinelRef.current;
+        if (!el || !hasMore) return;
+        const observer = new IntersectionObserver(
+            entries => { if (entries[0].isIntersecting) loadMore(); },
+            { root: listRef.current, threshold: 0.1 }
+        );
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [hasMore, loadMore]);
 
     const getInitial = () => {
         if (userProfile?.firstName) return userProfile.firstName[0].toUpperCase();
@@ -59,21 +86,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
     const DROPDOWN_ITEMS = [
         {
-            label: tr.sidebar.personalInfo,
+            label: tr.sidebar.settings,
             path: '/profile',
-            icon: <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />,
+            icon: <path fillRule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z" clipRule="evenodd" />,
         },
         {
-            label: tr.sidebar.loginHistory,
-            path: '/profile/login-history',
-            icon: <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />,
-        },
-        {
-            label: tr.sidebar.twoFactorAuth,
-            path: '/profile/two-factor-setup',
-            icon: <path fillRule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />,
+            label: tr.sidebar.documentUpload,
+            path: '/documents',
+            icon: <path fillRule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clipRule="evenodd" />,
         },
     ];
+
+    const groups = groupConversations(conversations, {
+        today: tr.chat.today,
+        yesterday: tr.chat.yesterday,
+        lastWeek: tr.chat.lastWeek,
+        older: tr.chat.older,
+    });
 
     return (
         <div className="min-h-screen bg-slate-50 flex">
@@ -86,65 +115,96 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             )}
 
             {/* Sidebar */}
-            <aside className={`fixed inset-y-0 left-0 z-40 w-60 bg-white border-r border-slate-200 flex flex-col shrink-0 transition-transform duration-200 lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                <div className="h-16 flex items-center px-5 border-b border-slate-100">
-                    <span className="font-bold text-slate-800 text-base tracking-tight">Pharma App</span>
+            <aside className={`fixed inset-y-0 left-0 z-40 bg-white border-r border-slate-200 flex flex-col shrink-0 overflow-hidden transition-all duration-200 lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0 w-60' : '-translate-x-full w-60'} ${sidebarCollapsed ? 'lg:w-14' : 'lg:w-60'}`}>
+
+                {/* Sidebar header */}
+                <div className="h-14 flex items-center border-b border-slate-100 shrink-0 px-3">
+                    {sidebarCollapsed ? (
+                        /* Collapsed: just the expand icon centered */
+                        <button
+                            onClick={() => setSidebarCollapsed(false)}
+                            className="mx-auto p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                        >
+                            {PANEL_ICON}
+                        </button>
+                    ) : (
+                        /* Expanded: app name + collapse icon */
+                        <>
+                            <span className="font-bold text-slate-800 text-base tracking-tight flex-1 pl-1">Pharma App</span>
+                            <button
+                                onClick={() => setSidebarCollapsed(true)}
+                                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                            >
+                                {PANEL_ICON}
+                            </button>
+                        </>
+                    )}
                 </div>
 
-                <nav className="flex-1 p-3 flex flex-col gap-0.5 pt-4">
-                    {NAV_ITEMS.map(item => {
-                        const isActive = location.pathname === item.path;
-                        return (
-                            <button
-                                key={item.path}
-                                onClick={() => { navigate(item.path); setSidebarOpen(false); }}
-                                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors w-full text-left ${
-                                    isActive
-                                        ? 'bg-blue-50 text-blue-600'
-                                        : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'
-                                }`}
-                            >
-                                <span className={isActive ? 'text-blue-500' : 'text-slate-400'}>
-                                    {item.icon}
-                                </span>
-                                {tr.nav[item.key]}
-                            </button>
-                        );
-                    })}
-                </nav>
-            </aside>
-
-            {/* Main area */}
-            <div className="flex-1 flex flex-col min-w-0">
-                {/* Header */}
-                <header className="h-16 bg-white border-b border-slate-200 flex items-center px-4 sm:px-6 gap-4 shrink-0">
+                {/* Actions section */}
+                <div className={`border-b border-slate-100 shrink-0 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
                     <button
-                        className="lg:hidden p-2 -ml-1 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
-                        onClick={() => setSidebarOpen(v => !v)}
-                        aria-label="Open menu"
+                        onClick={() => { navigate('/home'); setSidebarOpen(false); }}
+                        title={tr.chat.newChat}
+                        className={`flex items-center rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors ${sidebarCollapsed ? 'w-full justify-center p-2' : 'gap-2.5 w-full px-3 py-2'}`}
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                        <svg className="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12" />
                         </svg>
+                        {!sidebarCollapsed && <span>{tr.chat.newChat}</span>}
                     </button>
+                </div>
 
+                {/* Conversation list — hidden when collapsed */}
+                {sidebarCollapsed ? (
                     <div className="flex-1" />
+                ) : (
+                    <div ref={listRef} className="flex-1 overflow-y-auto">
+                        {conversations.length === 0 && !loading && (
+                            <p className="text-xs text-slate-400 text-center px-4 py-8">{tr.chat.noConversations}</p>
+                        )}
 
-                    <LanguageSwitcher />
+                        {groups.map(group => (
+                            <div key={group.label} className="pt-3">
+                                <p className="text-xs font-medium text-slate-400 px-4 pb-1">{group.label}</p>
+                                {group.items.map(conv => (
+                                    <button
+                                        key={conv.conversationId}
+                                        onClick={() => { navigate('/home'); setSidebarOpen(false); }}
+                                        className="w-full text-left px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 truncate transition-colors"
+                                    >
+                                        {conv.title ?? tr.chat.newConversation}
+                                    </button>
+                                ))}
+                            </div>
+                        ))}
 
-                    <div ref={dropdownRef} className="relative h-full flex items-center">
-                        <div
+                        {loading && (
+                            <p className="text-xs text-slate-400 text-center py-4">{tr.chat.loadingConversations}</p>
+                        )}
+
+                        <div ref={sentinelRef} className="h-4" />
+                    </div>
+                )}
+
+                {/* Bottom: Profile */}
+                <div className={`border-t border-slate-100 shrink-0 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
+                    <div ref={dropdownRef} className="relative">
+                        <button
                             onClick={() => setShowProfileDropdown(v => !v)}
-                            className="flex items-center gap-3 cursor-pointer group p-1 rounded-lg hover:bg-slate-50 transition-colors"
+                            title={sidebarCollapsed ? displayName : undefined}
+                            className={`flex items-center rounded-lg w-full hover:bg-slate-50 transition-colors ${sidebarCollapsed ? 'justify-center p-1' : 'gap-2.5 px-2 py-1.5'}`}
                         >
-                            <div className="w-9 h-9 rounded-full bg-blue-500 flex items-center justify-center font-bold text-base text-white shadow-sm">
+                            <div className="w-7 h-7 rounded-full bg-slate-900 flex items-center justify-center font-bold text-xs text-white shrink-0">
                                 {getInitial()}
                             </div>
-                            <span className="hidden sm:block font-medium text-slate-700 text-sm">{displayName}</span>
-                        </div>
+                            {!sidebarCollapsed && (
+                                <span className="text-sm font-medium text-slate-700 truncate">{displayName}</span>
+                            )}
+                        </button>
 
                         {showProfileDropdown && (
-                            <div className="absolute top-full right-0 w-56 bg-white rounded-xl shadow-xl py-1.5 z-50 border border-slate-100 mt-1">
+                            <div className="absolute bottom-full left-0 mb-1 w-56 bg-white rounded-xl shadow-xl py-1.5 z-50 border border-slate-100">
                                 <div className="px-4 py-2.5 border-b border-slate-100 mb-1">
                                     <p className="text-sm font-semibold text-slate-800 truncate">{displayName}</p>
                                     <p className="text-xs text-slate-400 truncate">{userProfile?.email ?? user?.email}</p>
@@ -177,6 +237,26 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                             </div>
                         )}
                     </div>
+                </div>
+            </aside>
+
+            {/* Main area */}
+            <div className="flex-1 flex flex-col min-w-0">
+                {/* Header — mobile hamburger + language switcher */}
+                <header className="h-14 bg-white border-b border-slate-200 flex items-center px-4 sm:px-6 gap-4 shrink-0 lg:border-b-0">
+                    <button
+                        className="lg:hidden p-2 -ml-1 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                        onClick={() => setSidebarOpen(v => !v)}
+                        aria-label="Open menu"
+                    >
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+
+                    <div className="flex-1" />
+
+                    <LanguageSwitcher />
                 </header>
 
                 <main className="flex-1 overflow-auto">
