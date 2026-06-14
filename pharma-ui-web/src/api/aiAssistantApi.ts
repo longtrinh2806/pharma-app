@@ -4,7 +4,7 @@ import { handleAuthError } from './interceptors/response';
 
 const aiAssistantApi = axios.create({
     baseURL: import.meta.env.VITE_AI_ASSISTANT_API_URL,
-    timeout: 30000,
+    timeout: 120000,
     withCredentials: true,
     headers: { 'Content-Type': 'application/json' },
 });

@@ -7,5 +7,17 @@ export interface ConversationSummary {
 export interface ConversationPage {
     items: ConversationSummary[];
     totalPages: number;
-    hasNextPage: boolean; // computed: currentPageNumber < totalPages
+    hasNextPage: boolean;
+}
+
+export interface ChatMessageResponse {
+    messageId: string;
+    role: 'user' | 'assistant';
+    content: string;
+    createdAt: string;
+}
+
+export interface ConversationDetail {
+    conversationId: string;
+    messages: ChatMessageResponse[];
 }

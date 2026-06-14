@@ -18,20 +18,21 @@ export default function AppRoutes() {
             {/* Public Routes */}
             <Route
                 path="/login"
-                element={isAuthenticated ? <Navigate to="/home" replace /> : <Login />}
+                element={isAuthenticated ? <Navigate to="/chat" replace /> : <Login />}
             />
             <Route
                 path="/register"
-                element={isAuthenticated ? <Navigate to="/home" replace /> : <Register />}
+                element={isAuthenticated ? <Navigate to="/chat" replace /> : <Register />}
             />
             <Route
                 path="/validate-email-otp"
-                element={isAuthenticated ? <Navigate to="/home" replace /> : <ValidateEmailOtp />}
+                element={isAuthenticated ? <Navigate to="/chat" replace /> : <ValidateEmailOtp />}
             />
 
             {/* Protected Routes — AppLayout shared, mounts once */}
             <Route element={<ProtectedLayout />}>
-                <Route path="/home" element={<Home />} />
+                <Route path="/chat" element={<Home />} />
+                <Route path="/chat/:conversationId" element={<Home />} />
                 <Route path="/documents" element={<DocumentManagePage />} />
                 <Route path="/documents/upload" element={<DocumentUploadPage />} />
             </Route>
@@ -50,7 +51,9 @@ export default function AppRoutes() {
                 <Route path="two-factor-setup" element={<TwoFactorSetupPage />} />
             </Route>
 
-            <Route path="/" element={<Navigate to={isAuthenticated ? '/home' : '/login'} replace />} />
+            <Route path="/home" element={<Navigate to="/chat" replace />} />
+            <Route path="/home/:conversationId" element={<Navigate to="/chat" replace />} />
+            <Route path="/" element={<Navigate to={isAuthenticated ? '/chat' : '/login'} replace />} />
             <Route path="*" element={<NotFoundPage />} />
         </Routes>
     );

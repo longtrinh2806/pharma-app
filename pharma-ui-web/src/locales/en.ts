@@ -201,7 +201,7 @@ export const en = {
         goodAfternoon: 'Good afternoon',
         goodEvening: 'Good evening',
         howCanIHelp: 'How can I help you today?',
-        messagePlaceholder: 'Message Pharma AI...',
+        messagePlaceholder: 'Write a message...',
         send: 'Send',
         today: 'Today',
         yesterday: 'Yesterday',

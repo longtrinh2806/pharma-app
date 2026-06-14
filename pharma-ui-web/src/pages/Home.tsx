@@ -1,5 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useTranslation, useAuth } from '@/hooks';
+import { conversationService } from '@/services';
+
+interface ChatMessage {
+    role: 'user' | 'assistant';
+    content: string;
+}
 
 const SUGGESTIONS = [
     { key: 'drugInteraction', icon: '💊', en: 'Drug interactions', vi: 'Tương tác thuốc' },
@@ -18,13 +27,41 @@ function getGreeting(tr: { goodMorning: string; goodAfternoon: string; goodEveni
 export default function Home() {
     const { t, locale } = useTranslation();
     const { userProfile, user } = useAuth();
+    const { conversationId: urlConversationId } = useParams<{ conversationId?: string }>();
     const tr = t();
 
     const [message, setMessage] = useState('');
     const [chatStarted, setChatStarted] = useState(false);
+    const [messages, setMessages] = useState<ChatMessage[]>([]);
+    const [conversationId, setConversationId] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isStreaming, setIsStreaming] = useState(false);
+
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const firstName = userProfile?.firstName || user?.email?.split('@')[0] || '';
+
+    // Load conversation from URL param
+    useEffect(() => {
+        if (!urlConversationId) {
+            setMessages([]);
+            setConversationId(null);
+            setChatStarted(false);
+            return;
+        }
+
+        setConversationId(urlConversationId);
+        setChatStarted(true);
+        setIsLoading(true);
+
+        conversationService.getConversationDetail(urlConversationId)
+            .then(detail => {
+                setMessages(detail.messages.map(m => ({ role: m.role, content: m.content })));
+            })
+            .catch(() => {})
+            .finally(() => setIsLoading(false));
+    }, [urlConversationId]);
 
     useEffect(() => {
         if (textareaRef.current) {
@@ -33,14 +70,60 @@ export default function Home() {
         }
     }, [message]);
 
-    const handleSend = () => {
-        if (!message.trim()) return;
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [messages, isLoading, isStreaming]);
+
+    const handleSend = async () => {
+        if (!message.trim() || isLoading || isStreaming) return;
+
+        const text = message.trim();
+        setMessage('');
         setChatStarted(true);
-        // TODO: createConversation() + sendMessage() when backend ready
+        setMessages(prev => [...prev, { role: 'user', content: text }]);
+        setIsLoading(true);
+
+        try {
+            let convId = conversationId;
+            if (!convId) {
+                convId = await conversationService.createConversation();
+                setConversationId(convId);
+            }
+
+            // Add empty assistant bubble, switch from loading dots → streaming
+            setMessages(prev => [...prev, { role: 'assistant', content: '' }]);
+            setIsLoading(false);
+            setIsStreaming(true);
+
+            await conversationService.streamMessage(convId, text, chunk => {
+                setMessages(prev => {
+                    const copy = [...prev];
+                    copy[copy.length - 1] = {
+                        role: 'assistant',
+                        content: copy[copy.length - 1].content + chunk,
+                    };
+                    return copy;
+                });
+            });
+        } catch {
+            setMessages(prev => {
+                const copy = [...prev];
+                const last = copy[copy.length - 1];
+                if (last?.role === 'assistant' && !last.content) {
+                    copy[copy.length - 1] = { role: 'assistant', content: 'Something went wrong. Please try again.' };
+                } else {
+                    copy.push({ role: 'assistant', content: 'Something went wrong. Please try again.' });
+                }
+                return copy;
+            });
+        } finally {
+            setIsLoading(false);
+            setIsStreaming(false);
+        }
     };
 
     const inputBox = (
-        <div className="flex items-end gap-3 bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm focus-within:border-slate-400 transition-colors">
+        <div className="bg-white border border-slate-200 rounded-3xl shadow-sm focus-within:border-slate-300 focus-within:shadow-md transition-all">
             <textarea
                 ref={textareaRef}
                 rows={1}
@@ -53,59 +136,95 @@ export default function Home() {
                     }
                 }}
                 placeholder={tr.chat.messagePlaceholder}
-                className="flex-1 resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed"
-                style={{ minHeight: '24px', maxHeight: '200px' }}
+                className="w-full resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed px-5 pt-4 pb-2"
+                style={{ minHeight: '28px', maxHeight: '200px' }}
             />
-            <button
-                disabled={!message.trim()}
-                onClick={handleSend}
-                className="shrink-0 w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
-                title={tr.chat.send}
-            >
-                <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clipRule="evenodd" />
-                </svg>
-            </button>
+            <div className="flex items-center justify-end px-3 pb-3">
+                <button
+                    disabled={!message.trim() || isLoading || isStreaming}
+                    onClick={handleSend}
+                    className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
+                    title={tr.chat.send}
+                >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                    </svg>
+                </button>
+            </div>
         </div>
     );
 
-    /* ── Welcome state: everything centered ── */
+    /* ── Welcome state ── */
     if (!chatStarted) {
         return (
-            <div className="flex-1 bg-white flex flex-col items-center justify-center px-6 py-8 overflow-auto">
-                <h1 className="text-3xl font-semibold text-slate-800 mb-8 text-center">
-                    {getGreeting(tr.chat)}{firstName ? `, ${firstName}` : ''}
-                </h1>
+            <div className="flex-1 min-h-0 bg-white flex flex-col overflow-auto">
+                <div className="flex-1 flex flex-col items-center justify-center px-6 py-8">
+                    <h1 className="text-3xl font-semibold text-slate-800 mb-8 text-center">
+                        {getGreeting(tr.chat)}{firstName ? `, ${firstName}` : ''}
+                    </h1>
 
-                <div className="w-full max-w-2xl">{inputBox}</div>
+                    <div className="w-full max-w-2xl">{inputBox}</div>
 
-                <div className="flex flex-wrap gap-2 justify-center max-w-xl mt-4">
-                    {SUGGESTIONS.map(s => (
-                        <button
-                            key={s.key}
-                            onClick={() => setMessage(locale === 'vi' ? s.vi : s.en)}
-                            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
-                        >
-                            <span>{s.icon}</span>
-                            <span>{locale === 'vi' ? s.vi : s.en}</span>
-                        </button>
-                    ))}
+                    <div className="flex flex-wrap gap-2 justify-center max-w-xl mt-4">
+                        {SUGGESTIONS.map(s => (
+                            <button
+                                key={s.key}
+                                onClick={() => setMessage(locale === 'vi' ? s.vi : s.en)}
+                                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                            >
+                                <span>{s.icon}</span>
+                                <span>{locale === 'vi' ? s.vi : s.en}</span>
+                            </button>
+                        ))}
+                    </div>
                 </div>
             </div>
         );
     }
 
-    /* ── Chat state: messages fill top, input pinned to bottom ── */
+    /* ── Chat state ── */
     return (
         <div className="flex-1 min-h-0 bg-white flex flex-col">
-            {/* Messages area — placeholder until SendMessage is implemented */}
             <div className="flex-1 overflow-y-auto px-4 py-6">
-                <div className="max-w-2xl mx-auto space-y-4">
-                    {/* TODO: render actual messages here */}
+                <div className="max-w-2xl mx-auto space-y-6">
+                    {messages.map((msg, i) => (
+                        <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                            {msg.role === 'assistant' && (
+                                <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                                    <span className="text-white text-xs font-bold">AI</span>
+                                </div>
+                            )}
+                            <div className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                                msg.role === 'user'
+                                    ? 'bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap'
+                                    : 'bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none'
+                            }`}>
+                                {msg.role === 'user' ? msg.content : (
+                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                        {msg.content}
+                                    </ReactMarkdown>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+
+                    {isLoading && (
+                        <div className="flex justify-start">
+                            <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                                <span className="text-white text-xs font-bold">AI</span>
+                            </div>
+                            <div className="bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1 items-center">
+                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0ms]" />
+                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:150ms]" />
+                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                            </div>
+                        </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
                 </div>
             </div>
 
-            {/* Input pinned to bottom */}
             <div className="px-4 pb-4 pt-2 max-w-2xl w-full mx-auto">
                 {inputBox}
             </div>

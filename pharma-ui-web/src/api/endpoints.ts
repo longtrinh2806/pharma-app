@@ -27,5 +27,8 @@ export const API_ENDPOINTS = {
   CONVERSATION: {
     LIST: `/conversation`,
     CREATE: `/conversation`,
+    DETAIL: (id: string) => `/conversation/${id}`,
+    SEND_MESSAGE: (id: string) => `/conversation/${id}/messages`,
+    STREAM_MESSAGE: (id: string) => `/conversation/${id}/messages/stream`,
   },
 };

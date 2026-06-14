@@ -203,7 +203,7 @@ export const vi: Translation = {
         goodAfternoon: 'Chào buổi chiều',
         goodEvening: 'Chào buổi tối',
         howCanIHelp: 'Tôi có thể giúp gì cho bạn hôm nay?',
-        messagePlaceholder: 'Nhắn tin với Pharma AI...',
+        messagePlaceholder: 'Viết tin nhắn...',
         send: 'Gửi',
         today: 'Hôm nay',
         yesterday: 'Hôm qua',

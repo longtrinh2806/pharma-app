@@ -1,6 +1,7 @@
 import aiAssistantApi from '@/api/aiAssistantApi';
 import { API_ENDPOINTS } from '@/api/endpoints';
-import type { ConversationPage } from '@/types/conversation';
+import { authStorageService } from '@/services/authStorage.service';
+import type { ConversationPage, ConversationDetail } from '@/types/conversation';
 
 class ConversationService {
     private static instance: ConversationService;
@@ -23,6 +24,76 @@ class ConversationService {
     async createConversation(): Promise<string> {
         const res = await aiAssistantApi.post(API_ENDPOINTS.CONVERSATION.CREATE);
         return res.data.value as string;
+    }
+
+    async getConversationDetail(conversationId: string): Promise<ConversationDetail> {
+        const res = await aiAssistantApi.get(API_ENDPOINTS.CONVERSATION.DETAIL(conversationId), {
+            params: { pageNumber: 1, pageSize: 50 },
+        });
+        const value = res.data.value;
+        const raw: { messageId: string; sender: string; text: string; createdAt: string }[] = value.messages?.data ?? [];
+        return {
+            conversationId: value.conversationId,
+            messages: raw.map(m => ({
+                messageId: m.messageId,
+                role: m.sender as 'user' | 'assistant',
+                content: m.text,
+                createdAt: m.createdAt,
+            })),
+        };
+    }
+
+    async sendMessage(conversationId: string, message: string): Promise<string> {
+        const res = await aiAssistantApi.post(
+            API_ENDPOINTS.CONVERSATION.SEND_MESSAGE(conversationId),
+            { message }
+        );
+        return res.data.value as string;
+    }
+
+    async streamMessage(
+        conversationId: string,
+        message: string,
+        onChunk: (chunk: string) => void,
+    ): Promise<void> {
+        const baseUrl = import.meta.env.VITE_AI_ASSISTANT_API_URL as string;
+        const token = authStorageService.getAccessToken();
+        const url = `${baseUrl}${API_ENDPOINTS.CONVERSATION.STREAM_MESSAGE(conversationId)}`;
+
+        const response = await fetch(url, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'text/event-stream',
+                ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: JSON.stringify({ message }),
+        });
+
+        if (!response.ok || !response.body) throw new Error('Stream request failed');
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() ?? '';
+
+            for (const line of lines) {
+                if (!line.startsWith('data: ')) continue;
+                const data = line.slice(6).trim();
+                if (data === '[DONE]') return;
+                try {
+                    onChunk(JSON.parse(data) as string);
+                } catch {}
+            }
+        }
     }
 }
 
