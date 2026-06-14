@@ -39,7 +39,7 @@ public class ConversationController(IMediator mediator) : ControllerBase
 
         return result.ToResult();
     }
-    
+
     [HttpPost]
     public async Task<IResult> CreateConversationAsync(CancellationToken cancellationToken)
     {
