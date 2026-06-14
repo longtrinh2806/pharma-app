@@ -16,7 +16,7 @@ public class ConversationController(IMediator mediator) : ControllerBase
     [HttpGet]
     public async Task<IResult> GetConversationsAsync(
         [FromQuery] GetConversationsRequest request,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var result = await mediator.Send(
             new GetConversations.Query(request.PageNumber, request.PageSize),
@@ -30,7 +30,7 @@ public class ConversationController(IMediator mediator) : ControllerBase
     public async Task<IResult> GetConversationDetailAsync(
         Guid conversationId,
         [FromQuery] GetConversationDetailRequest request,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var result = await mediator.Send(
             new GetConversationDetail.Query(conversationId, request.PageNumber, request.PageSize),
