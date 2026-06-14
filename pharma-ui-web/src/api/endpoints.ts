@@ -4,6 +4,7 @@ export const API_ENDPOINTS = {
     VERIFY_TWO_FACTOR: `/authentication/login/two-factor`,
     REGISTER: `/authentication/register`,
     REFRESH: `/authentication/refresh-token`,
+    LOGOUT: `/authentication/logout`,
     VALIDATE_OTP: `/authentication/validate-email-otp`,
     RESEND_OTP: `/authentication/resend-email-otp`
   },

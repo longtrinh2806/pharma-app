@@ -34,4 +34,7 @@ export const authService = {
 
     refreshToken: () =>
         api.post<AuthResponse>(API_ENDPOINTS.AUTH.REFRESH, {}),
+
+    logout: () =>
+        api.post(API_ENDPOINTS.AUTH.LOGOUT, {}, { withCredentials: true }),
 };
