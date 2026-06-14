@@ -53,7 +53,7 @@ export default function Home() {
                     }
                 }}
                 placeholder={tr.chat.messagePlaceholder}
-                className="flex-1 resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed text-center"
+                className="flex-1 resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed"
                 style={{ minHeight: '24px', maxHeight: '200px' }}
             />
             <button
