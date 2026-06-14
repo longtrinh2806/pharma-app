@@ -53,7 +53,7 @@ export default function Home() {
                     }
                 }}
                 placeholder={tr.chat.messagePlaceholder}
-                className="flex-1 resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed"
+                className="flex-1 resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed text-center"
                 style={{ minHeight: '24px', maxHeight: '200px' }}
             />
             <button
@@ -72,7 +72,7 @@ export default function Home() {
     /* ── Welcome state: everything centered ── */
     if (!chatStarted) {
         return (
-            <div className="h-full bg-white flex flex-col items-center justify-center px-6 py-12">
+            <div className="flex-1 bg-white flex flex-col items-center justify-center px-6 py-8 overflow-auto">
                 <h1 className="text-3xl font-semibold text-slate-800 mb-8 text-center">
                     {getGreeting(tr.chat)}{firstName ? `, ${firstName}` : ''}
                 </h1>
@@ -97,7 +97,7 @@ export default function Home() {
 
     /* ── Chat state: messages fill top, input pinned to bottom ── */
     return (
-        <div className="h-full bg-white flex flex-col">
+        <div className="flex-1 min-h-0 bg-white flex flex-col">
             {/* Messages area — placeholder until SendMessage is implemented */}
             <div className="flex-1 overflow-y-auto px-4 py-6">
                 <div className="max-w-2xl mx-auto space-y-4">
@@ -106,7 +106,7 @@ export default function Home() {
             </div>
 
             {/* Input pinned to bottom */}
-            <div className="px-4 pb-6 pt-2 max-w-2xl w-full mx-auto">
+            <div className="px-4 pb-4 pt-2 max-w-2xl w-full mx-auto">
                 {inputBox}
             </div>
         </div>
