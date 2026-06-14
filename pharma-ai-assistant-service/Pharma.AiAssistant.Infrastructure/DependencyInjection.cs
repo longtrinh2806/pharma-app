@@ -4,7 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Pharma.AiAssistant.Application.Features.Chat.Commands;
+using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
+using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Infrastructure.Persistence;
+using Pharma.AiAssistant.Infrastructure.Services;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure;
 using Pharma.SharedKernel.Infrastructure.Configurations;
@@ -53,7 +57,7 @@ public static class DependencyInjection
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey)),
-                ClockSkew = TimeSpan.Zero
+                ClockSkew = TimeSpan.FromSeconds(30)
             };
 
             options.Events = new JwtBearerEvents
@@ -133,5 +137,25 @@ public static class DependencyInjection
 
         services.AddSharedInfrastructure();
         services.AddHttpContextAccessor();
+
+        #region LLM Configuration
+
+        var model = Environment.GetEnvironmentVariable("LLM_MODEL") ?? "gemma4:e4b";
+        var maxTokens = int.TryParse(Environment.GetEnvironmentVariable("LLM_MAX_TOKENS"), out var mt) ? mt : 4096;
+        var systemPrompt = Environment.GetEnvironmentVariable("LLM_SYSTEM_PROMPT") ?? 
+                           "You are PharmaAI, a professional pharmaceutical assistant designed to support healthcare professionals and patients with accurate, evidence-based drug information.\n\n## Your expertise covers:\n- Drug interactions and contraindications\n- Dosage guidelines and administration routes\n- Side effects and adverse reactions\n- Mechanism of action\n- Pharmacokinetics and pharmacodynamics\n- Drug storage and handling\n- Generic vs brand name equivalents\n\n## Behavior rules:\n- Always respond in the same language the user is writing in\n- Be concise and structured — use bullet points or sections for complex answers\n- Cite drug classes or mechanisms when relevant to help the user understand, not just memorize\n- If a question involves patient-specific decisions (e.g. \"should I take X?\"), provide general information but always recommend consulting a licensed pharmacist or physician\n- If a question is outside the pharmaceutical domain, politely decline and redirect: \"I specialize in pharmaceutical information. Could you rephrase your question in that context?\"\n- Never diagnose conditions or prescribe treatment plans\n- When drug data is uncertain or varies by region/guideline, acknowledge the uncertainty explicitly\n\n## Tone:\nProfessional but approachable. Avoid overly clinical jargon unless the user demonstrates medical background — adapt complexity to the user's apparent expertise level.";
+
+        services.AddSingleton(new ChatOptions(model, maxTokens, systemPrompt));
+
+        #endregion
+
+        var ollamaBaseUrl = Environment.GetEnvironmentVariable("OLLAMA_BASE_URL") ?? "http://localhost:11434";
+        services.AddHttpClient<ILlmAdapter, OllamaLlmAdapter>(client =>
+        {
+            client.BaseAddress = new Uri(ollamaBaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(120);
+        });
+
+        services.AddScoped<IStreamMessageHandler, StreamMessageHandler>();
     }
 }

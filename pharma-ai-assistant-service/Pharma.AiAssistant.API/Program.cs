@@ -2,17 +2,14 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Pharma.AiAssistant.Application;
 using Pharma.AiAssistant.Infrastructure;
 using Pharma.AiAssistant.Infrastructure.Persistence;
-#if DEBUG
-using Pharma.ServiceDefaults;
-#endif
 using Pharma.SharedKernel.Presentation;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-#if DEBUG
-builder.AddServiceDefaults();
-#endif
+// #if DEBUG
+// builder.AddServiceDefaults();
+// #endif
 
 builder.Services.AddControllers();
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
@@ -42,9 +39,9 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 
 var app = builder.Build();
 
-#if DEBUG
-app.MapDefaultEndpoints();
-#endif
+// #if DEBUG
+// app.MapDefaultEndpoints();
+// #endif
 
 app.ApplyMigrations();
 app.UseForwardedHeaders();

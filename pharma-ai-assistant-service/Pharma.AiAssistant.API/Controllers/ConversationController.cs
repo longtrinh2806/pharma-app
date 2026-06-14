@@ -1,8 +1,10 @@
+using System.Text.Json;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pharma.AiAssistant.Application.Features.Chat.Commands;
 using Pharma.AiAssistant.Application.Features.Chat.DTOs;
+using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
 using Pharma.AiAssistant.Application.Features.Chat.Queries;
 using Pharma.SharedKernel.Presentation.Extensions;
 
@@ -11,7 +13,7 @@ namespace Pharma.AiAssistant.API.Controllers;
 [ApiController]
 [Route("api/conversation")]
 [Authorize]
-public class ConversationController(IMediator mediator) : ControllerBase
+public class ConversationController(IMediator mediator, IStreamMessageHandler streamMessageHandler) : ControllerBase
 {
     [HttpGet]
     public async Task<IResult> GetConversationsAsync(
@@ -48,16 +50,30 @@ public class ConversationController(IMediator mediator) : ControllerBase
         return result.ToResult();
     }
 
-    [HttpPost("{conversationId:guid}/messages")]
-    public async Task<IResult> SendMessageAsync(
+    [HttpPost("{conversationId:guid}/messages/stream")]
+    public async Task StreamMessageAsync(
         Guid conversationId,
         [FromBody] SendMessageRequest request,
         CancellationToken cancellationToken)
     {
-        var result = await mediator.Send(
-            new SendMessage.Command(conversationId, request.Message),
-            cancellationToken);
+        Response.Headers.ContentType = "text/event-stream";
+        Response.Headers.CacheControl = "no-cache";
+        Response.Headers.Connection = "keep-alive";
 
-        return result.ToResult();
+        try
+        {
+            await foreach (var chunk in streamMessageHandler.StreamAsync(conversationId, request.Message, cancellationToken))
+            {
+                await Response.WriteAsync($"data: {JsonSerializer.Serialize(chunk)}\n\n", cancellationToken);
+                await Response.Body.FlushAsync(cancellationToken);
+            }
+
+            await Response.WriteAsync("data: [DONE]\n", cancellationToken);
+            await Response.Body.FlushAsync(cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            // client disconnected
+        }
     }
 }

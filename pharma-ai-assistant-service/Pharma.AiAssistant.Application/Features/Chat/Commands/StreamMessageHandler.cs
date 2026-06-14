@@ -1,0 +1,101 @@
+using System.Runtime.CompilerServices;
+using System.Text;
+using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
+using Pharma.AiAssistant.Application.Services;
+using Pharma.AiAssistant.Domain.Ai;
+using Pharma.AiAssistant.Domain.Entities;
+using Pharma.SharedKernel.Application.Interfaces;
+
+namespace Pharma.AiAssistant.Application.Features.Chat.Commands;
+
+public sealed class StreamMessageHandler(
+    ILlmAdapter llmAdapter,
+    ChatOptions chatOptions,
+    IGenericRepository<Message> messageRepository,
+    IGenericRepository<Conversation> conversationRepository
+) : IStreamMessageHandler
+{
+    public async IAsyncEnumerable<string> StreamAsync(
+        Guid conversationId,
+        string message,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            throw new ArgumentException("No message provided.");
+        }
+
+        var conversation = await conversationRepository.GetFirstOrDefaultAsync(
+            c => c.ConversationId == conversationId, cancellationToken);
+
+        if (conversation is null)
+        {
+            throw new InvalidOperationException("Conversation does not exist.");
+        }
+
+        await messageRepository.AddAsync(new Message
+        {
+            MessageId = Guid.CreateVersion7(),
+            ConversationId = conversationId,
+            Content = message,
+            Role = "user"
+        }, cancellationToken);
+
+        var histories = await messageRepository.FindAsync(
+            m => m.ConversationId == conversationId, cancellationToken);
+
+        var llmMessages = histories
+            .OrderBy(m => m.CreatedAt)
+            .Select(m => m.Role == "user"
+                ? LlmMessage.UserText(m.Content)
+                : LlmMessage.AssistantText(m.Content))
+            .ToList();
+
+        var fullText = new StringBuilder();
+
+        await foreach (var chunk in llmAdapter.StreamAsync(llmMessages, chatOptions, cancellationToken))
+        {
+            fullText.Append(chunk);
+            yield return chunk;
+        }
+
+        var replyText = fullText.ToString();
+
+        await messageRepository.AddAsync(new Message
+        {
+            MessageId = Guid.CreateVersion7(),
+            ConversationId = conversationId,
+            Content = replyText,
+            Role = "assistant",
+            Model = chatOptions.Model
+        }, CancellationToken.None);
+
+        if (histories.Count == 1 && conversation.Title is null)
+        {
+            await GenerateTitleAsync(conversation, message, cancellationToken);
+        }
+    }
+
+    #region Private Methods
+
+    private async Task GenerateTitleAsync(Conversation conversation, string firstMessage, CancellationToken cancellationToken)
+    {
+        var titlePrompt = $"Generate a short title (max 6 words) for a conversation that starts with: \"{firstMessage}\". Reply with only the title, no quotes, no explanation.";
+        var titleOptions = chatOptions with { SystemPrompt = null, MaxTokens = 50 };
+
+        var titleResponse = await llmAdapter.ChatAsync(
+            [LlmMessage.UserText(titlePrompt)],
+            titleOptions,
+            cancellationToken);
+
+        var title = titleResponse.Content.OfType<TextBlock>().FirstOrDefault()?.Text.Trim();
+
+        if (!string.IsNullOrWhiteSpace(title))
+        {
+            conversation.Title = title;
+            await conversationRepository.UpdateAsync(conversation, cancellationToken);
+        }
+    }
+
+    #endregion
+}
