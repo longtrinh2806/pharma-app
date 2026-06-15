@@ -34,7 +34,7 @@ class ConversationService {
         const raw: { messageId: string; sender: string; text: string; createdAt: string }[] = value.messages?.data ?? [];
         return {
             conversationId: value.conversationId,
-            messages: raw.map(m => ({
+            messages: raw.reverse().map(m => ({
                 messageId: m.messageId,
                 role: m.sender as 'user' | 'assistant',
                 content: m.text,
