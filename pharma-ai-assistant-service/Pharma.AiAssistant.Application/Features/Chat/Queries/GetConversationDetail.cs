@@ -21,7 +21,7 @@ public static class GetConversationDetail
             var messages = await messageRepository.FindAsync(
                 predicate: m => m.ConversationId == request.ConversationId,
                 include: null,
-                orderBy: q => q.OrderByDescending(m => m.ConversationId),
+                orderBy: q => q.OrderByDescending(m => m.CreatedAt),
                 selector: m => new ChatMessageResponse(
                     m.MessageId,
                     m.Role,

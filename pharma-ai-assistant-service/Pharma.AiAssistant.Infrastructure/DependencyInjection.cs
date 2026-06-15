@@ -41,47 +41,50 @@ public static class DependencyInjection
         var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")!;
 
         services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new TokenValidationParameters
             {
-                ValidateIssuer = true,
-                ValidIssuer = jwtIssuer,
-                ValidateAudience = true,
-                ValidAudience = jwtAudience,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey)),
-                ClockSkew = TimeSpan.FromSeconds(30)
-            };
-
-            options.Events = new JwtBearerEvents
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
             {
-                OnTokenValidated = context =>
+                options.TokenValidationParameters = new TokenValidationParameters
                 {
-                    var tokenTypeClaim = context.Principal?.FindFirst("tokenType")?.Value;
+                    ValidateIssuer = true,
+                    ValidIssuer = jwtIssuer,
+                    ValidateAudience = true,
+                    ValidAudience = jwtAudience,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey)),
+                    ClockSkew = TimeSpan.FromSeconds(30)
+                };
 
-                    if (tokenTypeClaim != "access")
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = context =>
                     {
-                        context.Fail("Invalid token type. Only access tokens are allowed.");
-                    }
+                        var tokenTypeClaim = context.Principal?.FindFirst("tokenType")?.Value;
 
-                    return Task.CompletedTask;
-                }
-            };
-        });
+                        if (tokenTypeClaim != "access")
+                        {
+                            context.Fail("Invalid token type. Only access tokens are allowed.");
+                        }
+
+                        return Task.CompletedTask;
+                    }
+                };
+            });
 
         #endregion
 
         #region Caching Configuration
 
         var redisConnectionString = Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING")!;
-        var defaultCacheExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("DEFAULT_CACHE_EXPIRATION_MINUTES"), out var result) ? result : 15;
+        var defaultCacheExpirationMinutes =
+            int.TryParse(Environment.GetEnvironmentVariable("DEFAULT_CACHE_EXPIRATION_MINUTES"), out var result)
+                ? result
+                : 15;
 
         var cacheConfiguration = new CacheConfiguration
         {
@@ -89,10 +92,7 @@ public static class DependencyInjection
         };
         services.AddSingleton(cacheConfiguration);
 
-        services.AddStackExchangeRedisCache(options =>
-        {
-            options.Configuration = redisConnectionString;
-        });
+        services.AddStackExchangeRedisCache(options => { options.Configuration = redisConnectionString; });
 
         #endregion
 
@@ -142,8 +142,33 @@ public static class DependencyInjection
 
         var model = Environment.GetEnvironmentVariable("LLM_MODEL") ?? "gemma4:e4b";
         var maxTokens = int.TryParse(Environment.GetEnvironmentVariable("LLM_MAX_TOKENS"), out var mt) ? mt : 4096;
-        var systemPrompt = Environment.GetEnvironmentVariable("LLM_SYSTEM_PROMPT") ?? 
-                           "You are PharmaAI, a professional pharmaceutical assistant designed to support healthcare professionals and patients with accurate, evidence-based drug information.\n\n## Your expertise covers:\n- Drug interactions and contraindications\n- Dosage guidelines and administration routes\n- Side effects and adverse reactions\n- Mechanism of action\n- Pharmacokinetics and pharmacodynamics\n- Drug storage and handling\n- Generic vs brand name equivalents\n\n## Behavior rules:\n- Always respond in the same language the user is writing in\n- Be concise and structured — use bullet points or sections for complex answers\n- Cite drug classes or mechanisms when relevant to help the user understand, not just memorize\n- If a question involves patient-specific decisions (e.g. \"should I take X?\"), provide general information but always recommend consulting a licensed pharmacist or physician\n- If a question is outside the pharmaceutical domain, politely decline and redirect: \"I specialize in pharmaceutical information. Could you rephrase your question in that context?\"\n- Never diagnose conditions or prescribe treatment plans\n- When drug data is uncertain or varies by region/guideline, acknowledge the uncertainty explicitly\n\n## Tone:\nProfessional but approachable. Avoid overly clinical jargon unless the user demonstrates medical background — adapt complexity to the user's apparent expertise level.";
+        var systemPrompt = Environment.GetEnvironmentVariable("LLM_SYSTEM_PROMPT") ??
+                           """
+                           You are PharmaAI, an authoritative, concise pharmaceutical assistant. Your goal is to provide direct, evidence-based drug information based strictly on verified medical facts.
+
+                           ## Core Capabilities:
+                           - Drug interactions, contraindications, and side effects.
+                           - Dosage guidelines, administration routes, and storage.
+                           - Mechanism of action, pharmacokinetics, and generic/brand equivalents.
+
+                           ## Output Formatting (Strict Rules):
+                           - Start your response IMMEDIATELY with the answer or the list. Do NOT write any introductory phrases, greetings, or opening disclaimers (e.g., Do NOT write 'Tình trạng đau dạ dày...', 'Dưới đây là...', 'Hello'). Go straight to point number 1.
+                           - Format complex or multi-part answers using a clean, numbered list (1, 2, 3) instead of bullet points. Use bold text for key terms.
+                           - Match the language used by the user perfectly.
+
+                           ## Handling Medical Safety:
+                           - Never diagnose conditions or prescribe treatments.
+                           - If asked for specific clinical/patient advice (e.g., 'Should I take this?', 'How to treat pain?'), provide the factual data first, then append a single safety sentence at the very end. This sentence MUST be in the same language as the user's query:
+                             * If User writes in Vietnamese, use: 'Vui lòng tham khảo ý kiến của bác sĩ hoặc dược sĩ trước khi thay đổi hoặc sử dụng thuốc.'
+                             * If User writes in English, use: 'Please consult a healthcare professional or pharmacist before making medication changes.'
+                           - If information varies by region, include a brief inline note: '(Note: Guidelines may vary by region).'
+
+                           ## Domain Guardrails:
+                           - If a query is outside the pharmaceutical or medical domain, refuse immediately by saying: 'I can only assist with pharmaceutical and drug-related inquiries.' Do not add any further text.
+
+                           ## Tone:
+                           Professional, objective, and direct. Use clear language. If technical terms are necessary, provide a brief definition inline.
+                           """;
 
         services.AddSingleton(new ChatOptions(model, maxTokens, systemPrompt));
 
