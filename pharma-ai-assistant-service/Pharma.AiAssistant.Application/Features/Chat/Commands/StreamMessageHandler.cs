@@ -15,6 +15,9 @@ public sealed class StreamMessageHandler(
     IGenericRepository<Conversation> conversationRepository
 ) : IStreamMessageHandler
 {
+    private const int WindowSize = 20;
+    private const int SummarizeThreshold = 30;
+
     public async IAsyncEnumerable<string> StreamAsync(
         Guid conversationId,
         string message,
@@ -41,15 +44,29 @@ public sealed class StreamMessageHandler(
             Role = "user"
         }, cancellationToken);
 
-        var histories = await messageRepository.FindAsync(
-            m => m.ConversationId == conversationId, cancellationToken);
+        await TrySummarizeAsync(conversation, conversationId, cancellationToken);
 
-        var llmMessages = histories
-            .OrderBy(m => m.CreatedAt)
+        var recentMessages = await messageRepository.FindAsync(
+            predicate: m => m.ConversationId == conversationId,
+            orderBy: q => q.OrderByDescending(m => m.CreatedAt),
+            skip: null,
+            take: WindowSize,
+            cancellationToken: cancellationToken);
+
+        var llmMessages = new List<LlmMessage>();
+
+        if (!string.IsNullOrEmpty(conversation.Summary))
+        {
+            llmMessages.Add(LlmMessage.UserText($"[Previous context summary]\n{conversation.Summary}"));
+        }
+
+        llmMessages.AddRange(recentMessages
+            .AsEnumerable()
+            .Reverse()
             .Select(m => m.Role == "user"
                 ? LlmMessage.UserText(m.Content)
                 : LlmMessage.AssistantText(m.Content))
-            .ToList();
+        );
 
         var fullText = new StringBuilder();
 
@@ -70,13 +87,44 @@ public sealed class StreamMessageHandler(
             Model = chatOptions.Model
         }, CancellationToken.None);
 
-        if (histories.Count == 1 && conversation.Title is null)
+        if (recentMessages.Count == 1 && conversation.Title is null)
         {
             await GenerateTitleAsync(conversation, message, cancellationToken);
         }
     }
 
     #region Private Methods
+
+    private async Task TrySummarizeAsync(Conversation conversation, Guid conversationId, CancellationToken cancellationToken)
+    {
+        if (conversation.Summary is not null) return;
+
+        var allMessages = await messageRepository.FindAsync(
+            predicate: m => m.ConversationId == conversationId,
+            orderBy: q => q.OrderBy(m => m.CreatedAt),
+            cancellationToken: cancellationToken);
+
+        if (allMessages.Count <= SummarizeThreshold) return;
+
+        var toSummarize = allMessages.SkipLast(WindowSize).ToList();
+
+        conversation.Summary = await GenerateSummaryAsync(toSummarize, cancellationToken);
+        await conversationRepository.UpdateAsync(conversation, cancellationToken);
+    }
+
+    private async Task<string> GenerateSummaryAsync(List<Message> messages, CancellationToken cancellationToken)
+    {
+        var transcript = string.Join("\n", messages.Select(m => $"{m.Role}: {m.Content}"));
+        var prompt = $"Summarize the following conversation concisely, preserving key medical/pharmaceutical facts:\n\n{transcript}";
+        var summaryOptions = chatOptions with { SystemPrompt = null, MaxTokens = 300 };
+
+        var response = await llmAdapter.ChatAsync(
+            [LlmMessage.UserText(prompt)],
+            summaryOptions,
+            cancellationToken);
+
+        return response.Content.OfType<TextBlock>().FirstOrDefault()?.Text.Trim() ?? string.Empty;
+    }
 
     private async Task GenerateTitleAsync(Conversation conversation, string firstMessage, CancellationToken cancellationToken)
     {
