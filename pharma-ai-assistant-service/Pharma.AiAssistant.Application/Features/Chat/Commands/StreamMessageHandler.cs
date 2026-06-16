@@ -29,12 +29,8 @@ public sealed class StreamMessageHandler(
         }
 
         var conversation = await conversationRepository.GetFirstOrDefaultAsync(
-            c => c.ConversationId == conversationId, cancellationToken);
-
-        if (conversation is null)
-        {
-            throw new InvalidOperationException("Conversation does not exist.");
-        }
+            c => c.ConversationId == conversationId, cancellationToken
+        ) ?? throw new InvalidOperationException("Conversation does not exist.");
 
         await messageRepository.AddAsync(new Message
         {
