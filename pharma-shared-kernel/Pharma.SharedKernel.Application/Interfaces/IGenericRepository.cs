@@ -14,6 +14,14 @@ public interface IGenericRepository<TEntity> where TEntity : class
 
     Task<List<TEntity>> FindAsync(
         Expression<Func<TEntity, bool>> predicate,
+        Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy,
+        int? skip,
+        int? take,
+        CancellationToken cancellationToken = default
+    );
+
+    Task<List<TEntity>> FindAsync(
+        Expression<Func<TEntity, bool>> predicate,
         CancellationToken cancellationToken = default
     );
 

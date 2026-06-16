@@ -30,6 +30,21 @@ public class GenericRepository<TEntity>(
         return await FindAsync(predicate, null, null, cancellationToken);
     }
 
+    public async Task<List<TEntity>> FindAsync(
+        Expression<Func<TEntity, bool>> predicate,
+        Func<IQueryable<TEntity>, IOrderedQueryable<TEntity>>? orderBy,
+        int? skip,
+        int? take,
+        CancellationToken cancellationToken = default)
+    {
+        var query = ApplyQueryOptions(DbSet, predicate, null, orderBy);
+
+        if (skip.HasValue) query = query.Skip(skip.Value);
+        if (take.HasValue) query = query.Take(take.Value);
+
+        return await query.ToListAsync(cancellationToken);
+    }
+
     public Task<TEntity?> GetFirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate,
         CancellationToken cancellationToken = default)
     {
