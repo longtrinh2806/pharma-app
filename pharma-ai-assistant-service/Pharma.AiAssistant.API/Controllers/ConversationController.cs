@@ -15,6 +15,8 @@ namespace Pharma.AiAssistant.API.Controllers;
 [Authorize]
 public class ConversationController(IMediator mediator, IStreamMessageHandler streamMessageHandler) : ControllerBase
 {
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
     [HttpGet]
     public async Task<IResult> GetConversationsAsync(
         [FromQuery] GetConversationsRequest request,
@@ -64,7 +66,7 @@ public class ConversationController(IMediator mediator, IStreamMessageHandler st
         {
             await foreach (var chunk in streamMessageHandler.StreamAsync(conversationId, request.Message, cancellationToken))
             {
-                await Response.WriteAsync($"data: {JsonSerializer.Serialize(chunk)}\n\n", cancellationToken);
+                await Response.WriteAsync($"data: {JsonSerializer.Serialize(chunk, JsonOptions)}\n\n", cancellationToken);
                 await Response.Body.FlushAsync(cancellationToken);
             }
 

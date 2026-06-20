@@ -10,6 +10,7 @@ namespace Pharma.AiAssistant.Application.Features.Chat.Commands;
 
 public sealed class StreamMessageHandler(
     ILlmAdapter llmAdapter,
+    IAgentRunner agentRunner,
     ChatOptions chatOptions,
     IGenericRepository<Message> messageRepository,
     IGenericRepository<Conversation> conversationRepository
@@ -66,26 +67,34 @@ public sealed class StreamMessageHandler(
 
         var fullText = new StringBuilder();
 
-        await foreach (var chunk in llmAdapter.StreamAsync(llmMessages, chatOptions, cancellationToken))
+        await foreach (var streamEvent in agentRunner.StreamAsync(llmMessages, cancellationToken))
         {
-            fullText.Append(chunk);
-            yield return chunk;
-        }
+            switch (streamEvent)
+            {
+                case TextChunk textChunk:
+                    fullText.Append(textChunk.Text);
+                    break;
+                case DoneEvent:
+                {
+                    await messageRepository.AddAsync(new Message
+                    {
+                        MessageId = Guid.CreateVersion7(),
+                        ConversationId = conversationId,
+                        Content = fullText.ToString(),
+                        Role = "assistant",
+                        Model = chatOptions.Model
+                    }, CancellationToken.None);
 
-        var replyText = fullText.ToString();
+                    if (recentMessages.Count == 1 && conversation.Title is null)
+                    {
+                        await GenerateTitleAsync(conversation, message, cancellationToken);
+                    }
 
-        await messageRepository.AddAsync(new Message
-        {
-            MessageId = Guid.CreateVersion7(),
-            ConversationId = conversationId,
-            Content = replyText,
-            Role = "assistant",
-            Model = chatOptions.Model
-        }, CancellationToken.None);
+                    break;
+                }
+            }
 
-        if (recentMessages.Count == 1 && conversation.Title is null)
-        {
-            await GenerateTitleAsync(conversation, message, cancellationToken);
+            yield return streamEvent;
         }
     }
 

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Pharma.AiAssistant.Domain.Ai;
 
 /// <summary>
@@ -17,6 +19,12 @@ namespace Pharma.AiAssistant.Domain.Ai;
 /// }
 /// </code>
 /// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(TextChunk), "text")]
+[JsonDerivedType(typeof(ThinkingChunk), "thinking")]
+[JsonDerivedType(typeof(ToolUseEvent), "tool_use")]
+[JsonDerivedType(typeof(ToolResultEvent), "tool_result")]
+[JsonDerivedType(typeof(DoneEvent), "done")]
 public abstract record StreamEvent;
 
 /// <summary>Normal text delta — stream this directly to the user.</summary>

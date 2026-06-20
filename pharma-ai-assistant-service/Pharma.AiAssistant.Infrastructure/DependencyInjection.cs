@@ -7,8 +7,8 @@ using Microsoft.IdentityModel.Tokens;
 using Pharma.AiAssistant.Application.Features.Chat.Commands;
 using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
 using Pharma.AiAssistant.Application.Services;
-using Pharma.AiAssistant.Infrastructure.Persistence;
 using Pharma.AiAssistant.Infrastructure.Services;
+using Pharma.AiAssistant.Infrastructure.Persistence;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure;
 using Pharma.SharedKernel.Infrastructure.Configurations;
@@ -142,6 +142,7 @@ public static class DependencyInjection
 
         var model = Environment.GetEnvironmentVariable("LLM_MODEL") ?? "gemma4:e4b";
         var maxTokens = int.TryParse(Environment.GetEnvironmentVariable("LLM_MAX_TOKENS"), out var mt) ? mt : 4096;
+        var maxTurns = int.TryParse(Environment.GetEnvironmentVariable("LLM_MAX_TURNS"), out var mtr) ? mtr : 10;
         var systemPrompt = Environment.GetEnvironmentVariable("LLM_SYSTEM_PROMPT") ??
                            """
                            You are PharmaAI, an authoritative, concise pharmaceutical assistant. Your goal is to provide direct, evidence-based drug information based strictly on verified medical facts.
@@ -170,7 +171,7 @@ public static class DependencyInjection
                            Professional, objective, and direct. Use clear language. If technical terms are necessary, provide a brief definition inline.
                            """;
 
-        services.AddSingleton(new ChatOptions(model, maxTokens, systemPrompt));
+        services.AddSingleton(new ChatOptions(model, maxTokens, systemPrompt, maxTurns));
 
         #endregion
 
@@ -181,6 +182,8 @@ public static class DependencyInjection
             client.Timeout = TimeSpan.FromSeconds(120);
         });
 
+        services.AddSingleton<IToolExecutor, StubToolExecutor>();
+        services.AddScoped<IAgentRunner, AgentRunner>();
         services.AddScoped<IStreamMessageHandler, StreamMessageHandler>();
     }
 }
