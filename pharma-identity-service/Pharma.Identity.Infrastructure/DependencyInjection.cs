@@ -82,8 +82,7 @@ public static class DependencyInjection
         var jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY")!;
         var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")!;
         var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")!;
-        // var jwtAccessTokenExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("JWT_ACCESS_TOKEN_EXPIRATION_MINUTES"), out var accessTokenExp) ? accessTokenExp : 60;
-        var jwtAccessTokenExpirationMinutes = 1;
+        var jwtAccessTokenExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("JWT_ACCESS_TOKEN_EXPIRATION_MINUTES"), out var accessTokenExp) ? accessTokenExp : 60;
         var jwtRefreshTokenExpirationDays = int.TryParse(Environment.GetEnvironmentVariable("JWT_REFRESH_TOKEN_EXPIRATION_DAYS"), out var refreshTokenExp) ? refreshTokenExp : 7;
         var refreshTokenCookiePath = Environment.GetEnvironmentVariable("JWT_REFRESH_TOKEN_COOKIE_PATH") ?? "/api/identity/authentication/";
 
