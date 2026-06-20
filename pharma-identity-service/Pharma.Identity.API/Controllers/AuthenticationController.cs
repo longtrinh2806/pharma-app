@@ -138,7 +138,7 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
             HttpOnly = true,
             Secure = true,
             SameSite = SameSiteMode.Strict,
-            Path = "/api/authentication/refresh-token"
+            Path = jwtTokenConfiguration.RefreshTokenCookiePath
         });
 
         return OperationResult.Ok(true).ToResult();
@@ -156,9 +156,7 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
             Secure = true,
             SameSite = SameSiteMode.Strict,
             Expires = DateTime.UtcNow.AddDays(expirationDays),
-
-            // 2. Best Practice: Restrict the cookie to ONLY the refresh-token endpoint
-            Path = "/api/authentication/refresh-token"
+            Path = jwtTokenConfiguration.RefreshTokenCookiePath
         };
 
         Response.Cookies.Append("refreshToken", refreshToken, cookieOptions);

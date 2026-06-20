@@ -84,14 +84,16 @@ public static class DependencyInjection
         var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")!;
         var jwtAccessTokenExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("JWT_ACCESS_TOKEN_EXPIRATION_MINUTES"), out var accessTokenExp) ? accessTokenExp : 60;
         var jwtRefreshTokenExpirationDays = int.TryParse(Environment.GetEnvironmentVariable("JWT_REFRESH_TOKEN_EXPIRATION_DAYS"), out var refreshTokenExp) ? refreshTokenExp : 7;
-        
+        var refreshTokenCookiePath = Environment.GetEnvironmentVariable("JWT_REFRESH_TOKEN_COOKIE_PATH") ?? "/api/identity/authentication/refresh-token";
+
         var jwtConfiguration = new JwtTokenConfiguration
         {
             Audience = jwtAudience,
             Issuer = jwtIssuer,
             SecretKey = jwtSecretKey,
             AccessTokenExpirationMinutes = jwtAccessTokenExpirationMinutes,
-            RefreshTokenExpirationDays = jwtRefreshTokenExpirationDays
+            RefreshTokenExpirationDays = jwtRefreshTokenExpirationDays,
+            RefreshTokenCookiePath = refreshTokenCookiePath
         };
 
         services.AddSingleton<IJwtTokenConfiguration>(jwtConfiguration);

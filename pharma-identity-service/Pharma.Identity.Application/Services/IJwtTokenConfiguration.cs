@@ -7,4 +7,5 @@ public interface IJwtTokenConfiguration
     string SecretKey { get; }
     int AccessTokenExpirationMinutes { get; }
     int RefreshTokenExpirationDays { get; }
+    string RefreshTokenCookiePath { get; }
 }
