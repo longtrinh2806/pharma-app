@@ -30,12 +30,13 @@ export default function Home() {
     const { conversationId: urlConversationId } = useParams<{ conversationId?: string }>();
     const tr = t();
 
-    const [message, setMessage] = useState('');
+    const [hasContent, setHasContent] = useState(false);
     const [chatStarted, setChatStarted] = useState(false);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [conversationId, setConversationId] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isStreaming, setIsStreaming] = useState(false);
+    const [activeToolName, setActiveToolName] = useState<string | null>(null);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -63,22 +64,18 @@ export default function Home() {
             .finally(() => setIsLoading(false));
     }, [urlConversationId]);
 
-    useEffect(() => {
-        if (textareaRef.current) {
-            textareaRef.current.style.height = 'auto';
-            textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
-        }
-    }, [message]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages, isLoading, isStreaming]);
 
     const handleSend = async () => {
-        if (!message.trim() || isLoading || isStreaming) return;
+        const text = textareaRef.current?.value.trim() ?? '';
+        if (!text || isLoading || isStreaming) return;
 
-        const text = message.trim();
-        setMessage('');
+        textareaRef.current!.value = '';
+        textareaRef.current!.style.height = 'auto';
+        setHasContent(false);
         setChatStarted(true);
         setMessages(prev => [...prev, { role: 'user', content: text }]);
         setIsLoading(true);
@@ -95,15 +92,19 @@ export default function Home() {
             setIsLoading(false);
             setIsStreaming(true);
 
-            await conversationService.streamMessage(convId, text, chunk => {
-                setMessages(prev => {
-                    const copy = [...prev];
-                    copy[copy.length - 1] = {
-                        role: 'assistant',
-                        content: copy[copy.length - 1].content + chunk,
-                    };
-                    return copy;
-                });
+            await conversationService.streamMessage(convId, text, {
+                onText: chunk => {
+                    setMessages(prev => {
+                        const copy = [...prev];
+                        copy[copy.length - 1] = {
+                            role: 'assistant',
+                            content: copy[copy.length - 1].content + chunk,
+                        };
+                        return copy;
+                    });
+                },
+                onToolUse: toolName => setActiveToolName(toolName),
+                onDone: () => setActiveToolName(null),
             });
         } catch {
             setMessages(prev => {
@@ -127,8 +128,12 @@ export default function Home() {
             <textarea
                 ref={textareaRef}
                 rows={1}
-                value={message}
-                onChange={e => setMessage(e.target.value)}
+                onInput={e => {
+                    const el = e.currentTarget;
+                    setHasContent(el.value.trim().length > 0);
+                    el.style.height = 'auto';
+                    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+                }}
                 onKeyDown={e => {
                     if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault();
@@ -141,7 +146,7 @@ export default function Home() {
             />
             <div className="flex items-center justify-end px-3 pb-3">
                 <button
-                    disabled={!message.trim() || isLoading || isStreaming}
+                    disabled={!hasContent || isLoading || isStreaming}
                     onClick={handleSend}
                     className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
                     title={tr.chat.send}
@@ -169,7 +174,13 @@ export default function Home() {
                         {SUGGESTIONS.map(s => (
                             <button
                                 key={s.key}
-                                onClick={() => setMessage(locale === 'vi' ? s.vi : s.en)}
+                                onClick={() => {
+                                    if (textareaRef.current) {
+                                        textareaRef.current.value = locale === 'vi' ? s.vi : s.en;
+                                        setHasContent(true);
+                                        textareaRef.current.focus();
+                                    }
+                                }}
                                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
                             >
                                 <span>{s.icon}</span>
@@ -207,6 +218,18 @@ export default function Home() {
                             </div>
                         </div>
                     ))}
+
+                    {activeToolName && (
+                        <div className="flex justify-start">
+                            <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                                <span className="text-white text-xs font-bold">AI</span>
+                            </div>
+                            <div className="bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-2 text-xs text-slate-500 flex items-center gap-2">
+                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-pulse" />
+                                Searching {activeToolName}...
+                            </div>
+                        </div>
+                    )}
 
                     {isLoading && (
                         <div className="flex justify-start">

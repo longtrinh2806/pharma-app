@@ -54,7 +54,12 @@ class ConversationService {
     async streamMessage(
         conversationId: string,
         message: string,
-        onChunk: (chunk: string) => void,
+        callbacks: {
+            onText: (text: string) => void;
+            onThinking?: (thinking: string) => void;
+            onToolUse?: (toolName: string) => void;
+            onDone?: () => void;
+        },
     ): Promise<void> {
         const baseUrl = import.meta.env.VITE_AI_ASSISTANT_API_URL as string;
         const token = authStorageService.getAccessToken();
@@ -87,11 +92,16 @@ class ConversationService {
 
             for (const line of lines) {
                 if (!line.startsWith('data: ')) continue;
-                const data = line.slice(6).trim();
-                if (data === '[DONE]') return;
+                const raw = line.slice(6).trim();
+                if (raw === '[DONE]') return;
+
                 try {
-                    onChunk(JSON.parse(data) as string);
-                } catch {}
+                    const evt = JSON.parse(raw) as { type: string; text?: string; thinking?: string; block?: { name: string } };
+                    if (evt.type === 'text' && evt.text)         callbacks.onText(evt.text);
+                    if (evt.type === 'thinking' && evt.thinking) callbacks.onThinking?.(evt.thinking);
+                    if (evt.type === 'tool_use' && evt.block)    callbacks.onToolUse?.(evt.block.name);
+                    if (evt.type === 'done')                     callbacks.onDone?.();
+                } catch { /* malformed SSE chunk — skip */ }
             }
         }
     }
