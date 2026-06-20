@@ -18,7 +18,7 @@ public sealed class StreamMessageHandler(
     private const int WindowSize = 20;
     private const int SummarizeThreshold = 30;
 
-    public async IAsyncEnumerable<string> StreamAsync(
+    public async IAsyncEnumerable<StreamEvent> StreamAsync(
         Guid conversationId,
         string message,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)

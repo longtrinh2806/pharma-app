@@ -28,7 +28,7 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient) : ILlmAdapter
             new TokenUsage(result?.PromptEvalCount ?? 0, result?.EvalCount ?? 0));
     }
 
-    public async IAsyncEnumerable<string> StreamAsync(
+    public async IAsyncEnumerable<StreamEvent> StreamAsync(
         IList<LlmMessage> messages,
         ChatOptions options,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
@@ -42,10 +42,14 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient) : ILlmAdapter
             httpRequest,
             HttpCompletionOption.ResponseHeadersRead,
             cancellationToken);
+
         response.EnsureSuccessStatusCode();
 
         await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
         using var reader = new StreamReader(stream);
+
+        var totalInputTokens = 0;
+        var totalOutputTokens = 0;
 
         while (await reader.ReadLineAsync(cancellationToken) is { } line)
         {
@@ -53,13 +57,20 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient) : ILlmAdapter
 
             var chunk = JsonSerializer.Deserialize<OllamaChatResponse>(line, JsonOptions);
 
-            if (chunk?.Done == true) break;
+            if (chunk?.Done == true)
+            {
+                totalInputTokens = chunk.PromptEvalCount ?? 0;
+                totalOutputTokens = chunk.EvalCount ?? 0;
+                break;
+            }
 
             if (chunk?.Message?.Content is { Length: > 0 } text)
             {
-                yield return text;
+                yield return new TextChunk(text);
             }
         }
+
+        yield return new DoneEvent(new RunResult("", [], new TokenUsage(totalInputTokens, totalOutputTokens), 1));
     }
 
     #region Private Helpers

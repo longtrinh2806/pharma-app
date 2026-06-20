@@ -9,7 +9,7 @@ public interface ILlmAdapter
         ChatOptions options,
         CancellationToken cancellationToken = default);
 
-    IAsyncEnumerable<string> StreamAsync(
+    IAsyncEnumerable<StreamEvent> StreamAsync(
         IList<LlmMessage> messages,
         ChatOptions options,
         CancellationToken cancellationToken = default);
