@@ -93,7 +93,10 @@ public sealed class StreamMessageHandler(
 
     private async Task TrySummarizeAsync(Conversation conversation, Guid conversationId, CancellationToken cancellationToken)
     {
-        if (conversation.Summary is not null) return;
+        if (!string.IsNullOrEmpty(conversation.Summary))
+        {
+            return;
+        }
 
         var allMessages = await messageRepository.FindAsync(
             predicate: m => m.ConversationId == conversationId,
