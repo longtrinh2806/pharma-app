@@ -8,6 +8,7 @@ import { conversationService } from '@/services';
 interface ChatMessage {
     role: 'user' | 'assistant';
     content: string;
+    thinking?: string;
 }
 
 const SUGGESTIONS = [
@@ -96,10 +97,16 @@ export default function Home() {
                 onText: chunk => {
                     setMessages(prev => {
                         const copy = [...prev];
-                        copy[copy.length - 1] = {
-                            role: 'assistant',
-                            content: copy[copy.length - 1].content + chunk,
-                        };
+                        const last = copy[copy.length - 1];
+                        copy[copy.length - 1] = { ...last, content: last.content + chunk };
+                        return copy;
+                    });
+                },
+                onThinking: chunk => {
+                    setMessages(prev => {
+                        const copy = [...prev];
+                        const last = copy[copy.length - 1];
+                        copy[copy.length - 1] = { ...last, thinking: (last.thinking ?? '') + chunk };
                         return copy;
                     });
                 },
@@ -196,9 +203,11 @@ export default function Home() {
     /* ── Chat state ── */
     return (
         <div className="flex-1 min-h-0 bg-white flex flex-col">
-            <div className="flex-1 overflow-y-auto px-4 py-6">
-                <div className="max-w-2xl mx-auto space-y-6">
-                    {messages.map((msg, i) => (
+            <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-6">
+                <div className="max-w-3xl mx-auto space-y-6">
+                    {messages.map((msg, i) => {
+                        const isThisMessageStreaming = isStreaming && i === messages.length - 1;
+                        return (
                         <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                             {msg.role === 'assistant' && (
                                 <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
@@ -207,17 +216,39 @@ export default function Home() {
                             )}
                             <div className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                                 msg.role === 'user'
-                                    ? 'bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap'
+                                    ? 'bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap break-words'
                                     : 'bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none'
                             }`}>
                                 {msg.role === 'user' ? msg.content : (
-                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                        {msg.content}
-                                    </ReactMarkdown>
+                                    <>
+                                        {msg.thinking && (
+                                            <details className="mb-3 not-prose group">
+                                                <summary className="cursor-pointer select-none list-none flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 transition-colors w-fit">
+                                                    <svg className={`w-3.5 h-3.5 ${isThisMessageStreaming ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                        <path strokeLinecap="round" d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
+                                                    </svg>
+                                                    <span className="font-medium">Thinking</span>
+                                                    <svg className="w-2.5 h-2.5 ml-0.5 transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
+                                                    </svg>
+                                                </summary>
+                                                <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate overflow-x-hidden break-words
+                                                    prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-headings:text-slate-600">
+                                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                                        {msg.thinking}
+                                                    </ReactMarkdown>
+                                                </div>
+                                            </details>
+                                        )}
+                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                            {msg.content}
+                                        </ReactMarkdown>
+                                    </>
                                 )}
                             </div>
                         </div>
-                    ))}
+                        );
+                    })}
 
                     {activeToolName && (
                         <div className="flex justify-start">

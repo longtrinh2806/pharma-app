@@ -181,7 +181,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                                         onClick={() => { navigate(`/chat/${conv.conversationId}`); setSidebarOpen(false); }}
                                         className={`w-full text-left px-4 py-2 text-sm truncate transition-colors ${conv.conversationId === activeConversationId ? 'bg-slate-100 text-slate-900 font-medium' : 'text-slate-700 hover:bg-slate-50'}`}
                                     >
-                                        {conv.title ?? tr.chat.newConversation}
+                                        {conv.title || tr.chat.newConversation}
                                     </button>
                                 ))}
                             </div>
