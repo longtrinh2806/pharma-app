@@ -21,12 +21,12 @@ public static class GetConversations
             var conversations = await conversationRepository.FindAsync(
                 predicate: conversation => conversation.UserId == currentUser.UserId,
                 include: null,
-                orderBy: conservation => conservation.OrderByDescending(c => c.UpdatedAt),
+                orderBy: conservation => conservation.OrderByDescending(c => c.UpdatedAt ?? c.CreatedAt),
                 selector: conversation => new ConversationsResponse
                 {
                     ConversationId = conversation.ConversationId,
-                    UpdatedAt = conversation.UpdatedAt ?? default(DateTime),
-                    Title = conversation.Title ?? string.Empty
+                    UpdatedAt = conversation.UpdatedAt ?? conversation.CreatedAt,
+                    Title = conversation.Title
                 },
                 pageNumber: request.PageNumber,
                 pageSize: request.PageSize,

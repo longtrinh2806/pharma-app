@@ -1,3 +1,4 @@
+using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Domain.Ai;
 
 namespace Pharma.AiAssistant.Application.Services;

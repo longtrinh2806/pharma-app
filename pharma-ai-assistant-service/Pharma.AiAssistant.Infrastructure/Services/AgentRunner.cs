@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using System.Text;
+using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
 
@@ -19,46 +21,76 @@ public sealed class AgentRunner(
 
         while (turns++ < chatOptions.MaxTurns)
         {
-            var response = await llmAdapter.ChatAsync(conversation, chatOptions, cancellationToken);
+            var toolBlocks = new List<ToolUseBlock>();
+            var textContent = new StringBuilder();
+            var turnUsage = TokenUsage.Zero;
+
+            await foreach (var evt in llmAdapter.StreamAsync(conversation, chatOptions, cancellationToken))
+            {
+                switch (evt)
+                {
+                    case ThinkingChunk thinking:
+                        yield return thinking;
+                        break;
+
+                    case TextChunk text:
+                        textContent.Append(text.Text);
+                        yield return text;
+                        break;
+
+                    case ToolUseEvent toolUse:
+                        toolBlocks.Add(toolUse.Block);
+                        yield return toolUse;
+                        break;
+
+                    case DoneEvent done:
+                        turnUsage = done.Result.Usage;
+                        break;
+                }
+            }
 
             totalUsage = new TokenUsage(
-                totalUsage.InputTokens + response.Usage.InputTokens,
-                totalUsage.OutputTokens + response.Usage.OutputTokens
+                totalUsage.InputTokens + turnUsage.InputTokens,
+                totalUsage.OutputTokens + turnUsage.OutputTokens
             );
-
-            conversation.Add(new LlmMessage("assistant", response.Content));
-
-            var toolBlocks = response.Content.OfType<ToolUseBlock>().ToList();
 
             if (toolBlocks.Count == 0)
             {
-                var text = response.Content.OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
-
-                if (text.Length > 0)
-                {
-                    yield return new TextChunk(text);
-                }
+                var text = textContent.ToString();
+                conversation.Add(new LlmMessage("assistant", [new TextBlock(text)]));
 
                 yield return new DoneEvent(new RunResult(
                     text,
                     conversation.Skip(messages.Count).ToList(),
                     totalUsage,
-                    turns)
-                );
+                    turns));
 
                 yield break;
             }
 
-            foreach (var block in toolBlocks)
+            var assistantContent = new List<ContentBlock>();
+            if (textContent.Length > 0)
             {
-                yield return new ToolUseEvent(block);
+                assistantContent.Add(new TextBlock(textContent.ToString()));
             }
 
+            assistantContent.AddRange(toolBlocks);
+            conversation.Add(new LlmMessage("assistant", assistantContent));
+
             var executions = await Task.WhenAll(
-                toolBlocks.Select(b => toolExecutor.ExecuteAsync(b, cancellationToken)));
+                toolBlocks.Select(async b =>
+                {
+                    try
+                    {
+                        return await toolExecutor.ExecuteAsync(b, cancellationToken);
+                    }
+                    catch (NotImplementedException)
+                    {
+                        return new ToolExecutionResult(b.Id, $"Tool '{b.Name}' is not yet implemented.", IsError: true);
+                    }
+                }));
 
             var resultBlocks = new List<ContentBlock>();
-
             foreach (var result in executions)
             {
                 var resultBlock = new ToolResultBlock(result.ToolUseId, result.Output, result.IsError);

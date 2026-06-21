@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
+using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
 using Pharma.AiAssistant.Domain.Entities;

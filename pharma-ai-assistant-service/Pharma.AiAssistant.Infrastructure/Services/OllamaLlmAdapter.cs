@@ -1,13 +1,16 @@
 using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
+using Pharma.AiAssistant.Infrastructure.Tools;
 
 namespace Pharma.AiAssistant.Infrastructure.Services;
 
-public sealed class OllamaLlmAdapter(HttpClient httpClient) : ILlmAdapter
+public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolRegistry) : ILlmAdapter
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -16,16 +19,30 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient) : ILlmAdapter
         ChatOptions options,
         CancellationToken cancellationToken = default)
     {
-        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: false);
+        var tools = BuildTools();
+        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: false, tools);
 
         var response = await httpClient.PostAsJsonAsync("/api/chat", request, cancellationToken);
         response.EnsureSuccessStatusCode();
 
-        var result = await response.Content.ReadFromJsonAsync<OllamaChatResponse>(cancellationToken);
+        var result = await response.Content.ReadFromJsonAsync<OllamaChatResponse>(JsonOptions, cancellationToken);
+        var usage = new TokenUsage(result?.PromptEvalCount ?? 0, result?.EvalCount ?? 0);
+
+        // LLM muốn gọi tool
+        if (result?.Message?.ToolCalls is { Count: > 0 } toolCalls)
+        {
+            var blocks = toolCalls.Select(ContentBlock (toolCall) => new ToolUseBlock(
+                Id: Guid.NewGuid().ToString("N"),
+                Name: toolCall.Function.Name,
+                Input: toolCall.Function.Arguments ?? new JsonObject()
+            )).ToList();
+
+            return new LlmResponse(blocks, usage);
+        }
 
         return new LlmResponse(
             [new TextBlock(result?.Message?.Content ?? "")],
-            new TokenUsage(result?.PromptEvalCount ?? 0, result?.EvalCount ?? 0));
+            usage);
     }
 
     public async IAsyncEnumerable<StreamEvent> StreamAsync(
@@ -33,10 +50,11 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient) : ILlmAdapter
         ChatOptions options,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var requestBody = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: true);
+        var tools = BuildTools();
+        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: true, Tools: tools);
 
         using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/api/chat");
-        httpRequest.Content = JsonContent.Create(requestBody);
+        httpRequest.Content = JsonContent.Create(request);
 
         using var response = await httpClient.SendAsync(
             httpRequest,
@@ -57,6 +75,23 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient) : ILlmAdapter
 
             var chunk = JsonSerializer.Deserialize<OllamaChatResponse>(line, JsonOptions);
 
+            if (chunk?.Message?.Thinking is { Length: > 0 } thinking)
+            {
+                yield return new ThinkingChunk(thinking);
+            }
+
+            if (chunk?.Message?.ToolCalls is { Count: > 0 } toolCalls)
+            {
+                foreach (var tc in toolCalls)
+                {
+                    yield return new ToolUseEvent(new ToolUseBlock(
+                        Id: Guid.NewGuid().ToString("N"),
+                        Name: tc.Function.Name,
+                        Input: tc.Function.Arguments ?? new JsonObject()
+                    ));
+                }
+            }
+
             if (chunk?.Done == true)
             {
                 totalInputTokens = chunk.PromptEvalCount ?? 0;
@@ -75,27 +110,58 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient) : ILlmAdapter
 
     #region Private Helpers
 
+    private List<OllamaTool>? BuildTools()
+    {
+        var tools = toolRegistry.GetAll();
+        if (tools.Count == 0) return null;
+
+        return tools.Select(t => new OllamaTool(
+            Type: "function",
+            Function: new OllamaToolFunction(t.Name, t.Description, t.InputSchema)
+        )).ToList();
+    }
+
     private static List<OllamaMessage> BuildMessages(IList<LlmMessage> messages, ChatOptions options)
     {
         var result = new List<OllamaMessage>();
 
         if (!string.IsNullOrWhiteSpace(options.SystemPrompt))
         {
-            result.Add(new OllamaMessage("system", options.SystemPrompt));
+            var systemContent = options.ThinkingEnabled
+                ? $"<|think|>\n{options.SystemPrompt}"
+                : options.SystemPrompt;
+
+            result.Add(new OllamaMessage("system", Content: systemContent, ToolCalls: null));
         }
 
         foreach (var m in messages)
         {
             var text = m.Content.OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
-            result.Add(new OllamaMessage(m.Role, text));
+            result.Add(new OllamaMessage(m.Role, Content: text, ToolCalls: null));
         }
 
         return result;
     }
 
-    private record OllamaChatRequest(string Model, List<OllamaMessage> Messages, bool Stream);
+    private record OllamaChatRequest(
+        string Model,
+        List<OllamaMessage> Messages,
+        bool Stream,
+        List<OllamaTool>? Tools);
 
-    private record OllamaMessage(string Role, string Content);
+    private record OllamaMessage(
+        string Role,
+        string? Content,
+        [property: JsonPropertyName("tool_calls")] List<OllamaToolCall>? ToolCalls,
+        string? Thinking = null);
+
+    private record OllamaTool(string Type, OllamaToolFunction Function);
+
+    private record OllamaToolFunction(string Name, string Description, JsonObject Parameters);
+
+    private record OllamaToolCall(OllamaToolCallFunction Function);
+
+    private record OllamaToolCallFunction(string Name, JsonObject? Arguments);
 
     private record OllamaChatResponse(
         OllamaMessage? Message,
