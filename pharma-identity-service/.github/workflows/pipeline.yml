@@ -1,4 +1,4 @@
-name: "Pipeline: Pharma Identity Service"
+﻿name: "Pipeline: Pharma Identity Service"
 
 on:
   push:
@@ -80,7 +80,7 @@ jobs:
         run: |
           echo "$API_ENV_CONTENT" > .env.api
         env:
-          API_ENV_CONTENT: ${{ secrets.API_ENV }}
+          API_ENV_CONTENT: ${{ vars.API_ENV }}
 
       - name: Build Docker Image
         run: |
