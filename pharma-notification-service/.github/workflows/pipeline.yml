@@ -1,4 +1,4 @@
-name: "Pipeline: Pharma Notification Service"
+﻿name: "Pipeline: Pharma Notification Service"
 
 on:
   push:
@@ -80,7 +80,7 @@ jobs:
         run: |
           echo "$API_ENV_CONTENT" > .env.api
         env:
-          API_ENV_CONTENT: ${{ secrets.NOTIFICATION_ENV }}
+          API_ENV_CONTENT: ${{ vars.NOTIFICATION_ENV }}
 
       - name: Build Docker Image
         run: |
