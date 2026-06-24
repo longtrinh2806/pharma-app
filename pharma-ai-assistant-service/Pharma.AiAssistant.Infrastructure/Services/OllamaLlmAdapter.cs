@@ -83,12 +83,12 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
 
             if (chunk?.Message?.ToolCalls is { Count: > 0 } toolCalls)
             {
-                foreach (var tc in toolCalls)
+                foreach (var toolCall in toolCalls)
                 {
                     yield return new ToolUseEvent(new ToolUseBlock(
                         Id: Guid.NewGuid().ToString("N"),
-                        Name: tc.Function.Name,
-                        Input: tc.Function.Arguments ?? new JsonObject()
+                        Name: toolCall.Function.Name,
+                        Input: toolCall.Function.Arguments ?? new JsonObject()
                     ));
                 }
             }

@@ -78,15 +78,15 @@ public sealed class AgentRunner(
             conversation.Add(new LlmMessage("assistant", assistantContent));
 
             var executions = await Task.WhenAll(
-                toolBlocks.Select(async b =>
+                toolBlocks.Select(async toolUseBlock =>
                 {
                     try
                     {
-                        return await toolExecutor.ExecuteAsync(b, cancellationToken);
+                        return await toolExecutor.ExecuteAsync(toolUseBlock, cancellationToken);
                     }
                     catch (NotImplementedException)
                     {
-                        return new ToolExecutionResult(b.Id, $"Tool '{b.Name}' is not yet implemented.", IsError: true);
+                        return new ToolExecutionResult(toolUseBlock.Id, $"Tool '{toolUseBlock.Name}' is not yet implemented.", IsError: true);
                     }
                 }));
 
