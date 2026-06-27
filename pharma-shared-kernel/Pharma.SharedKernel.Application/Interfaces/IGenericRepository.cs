@@ -32,6 +32,8 @@ public interface IGenericRepository<TEntity> where TEntity : class
     
     Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
 
+    Task<int> CountAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default);
+
     Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default);
 
     Task AddRangeAsync(IEnumerable<TEntity> entities, CancellationToken cancellationToken = default);

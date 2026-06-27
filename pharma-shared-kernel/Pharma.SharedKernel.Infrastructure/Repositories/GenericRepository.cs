@@ -60,6 +60,13 @@ public class GenericRepository<TEntity>(
         return query.AnyAsync(cancellationToken);
     }
 
+    public Task<int> CountAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken cancellationToken = default)
+    {
+        var query = ApplyQueryOptions(DbSet, predicate, null, null);
+
+        return query.CountAsync(cancellationToken);
+    }
+
     public async Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default)
     {
         var entry = await DbSet.AddAsync(entity, cancellationToken);
