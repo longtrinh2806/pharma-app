@@ -92,7 +92,16 @@ public sealed class StreamMessageHandler(
             yield return streamEvent;
         }
 
-        if (recentMessages.Count == 1 && conversation.Title is null)
+        if (conversation.Title is not null)
+        {
+            yield break;
+        }
+
+        var totalCount = await messageRepository.CountAsync(
+            m => m.ConversationId == conversationId,
+            CancellationToken.None);
+
+        if (totalCount == 2)
         {
             await GenerateTitleAsync(conversation, message, CancellationToken.None);
         }
@@ -106,18 +115,17 @@ public sealed class StreamMessageHandler(
 
         if (messageCount < conversation.SummarizedUpToCount + WindowSize + SummarizeThreshold) return;
 
-        var allMessages = await messageRepository.FindAsync(
+        var newMessageCount = messageCount - conversation.SummarizedUpToCount - WindowSize;
+
+        var newMessages = await messageRepository.FindAsync(
             predicate: m => m.ConversationId == conversationId,
             orderBy: q => q.OrderBy(m => m.CreatedAt),
+            skip: conversation.SummarizedUpToCount,
+            take: newMessageCount,
             cancellationToken: cancellationToken);
 
-        var newMessages = allMessages
-            .Skip(conversation.SummarizedUpToCount)
-            .Take(allMessages.Count - conversation.SummarizedUpToCount - WindowSize)
-            .ToList();
-
         conversation.Summary = await GenerateSummaryAsync(newMessages, conversation.Summary, cancellationToken);
-        conversation.SummarizedUpToCount = allMessages.Count - WindowSize;
+        conversation.SummarizedUpToCount = messageCount - WindowSize;
 
         await conversationRepository.UpdateAsync(conversation, cancellationToken);
     }
