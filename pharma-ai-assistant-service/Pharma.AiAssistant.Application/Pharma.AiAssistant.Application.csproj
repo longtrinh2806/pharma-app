@@ -12,7 +12,7 @@
 
     <!-- NuGet package (default: CI / published builds) -->
     <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
-        <PackageReference Include="Pharma.SharedKernel.Application" Version="1.0.4" />
+        <PackageReference Include="Pharma.SharedKernel.Application" Version="1.0.5" />
     </ItemGroup>
 
     <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->

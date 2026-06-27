@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text;
+using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
@@ -8,8 +9,10 @@ namespace Pharma.AiAssistant.Infrastructure.Services;
 
 public sealed class AgentRunner(
     ILlmAdapter llmAdapter,
+    ChatOptions chatOptions,
     IToolExecutor toolExecutor,
-    ChatOptions chatOptions) : IAgentRunner
+    ILogger<AgentRunner> logger
+) : IAgentRunner
 {
     public async IAsyncEnumerable<StreamEvent> StreamAsync(
         IList<LlmMessage> messages,
@@ -25,9 +28,9 @@ public sealed class AgentRunner(
             var textContent = new StringBuilder();
             var turnUsage = TokenUsage.Zero;
 
-            await foreach (var evt in llmAdapter.StreamAsync(conversation, chatOptions, cancellationToken))
+            await foreach (var streamEvent in llmAdapter.StreamAsync(conversation, chatOptions, cancellationToken))
             {
-                switch (evt)
+                switch (streamEvent)
                 {
                     case ThinkingChunk thinking:
                         yield return thinking;
@@ -84,8 +87,10 @@ public sealed class AgentRunner(
                     {
                         return await toolExecutor.ExecuteAsync(toolUseBlock, cancellationToken);
                     }
-                    catch (NotImplementedException)
+                    catch (Exception)
                     {
+                        logger.LogError("Tool '{ToolName}' is not yet implemented.", toolUseBlock.Name);
+
                         return new ToolExecutionResult(toolUseBlock.Id, $"Tool '{toolUseBlock.Name}' is not yet implemented.", IsError: true);
                     }
                 }));
@@ -101,6 +106,12 @@ public sealed class AgentRunner(
             conversation.Add(new LlmMessage("user", resultBlocks));
         }
 
-        yield return new DoneEvent(RunResult.Empty);
+        logger.LogWarning("AgentRunner hit MaxTurns limit ({MaxTurns}) without completing.", chatOptions.MaxTurns);
+
+        yield return new DoneEvent(new RunResult(
+            Output: string.Empty,
+            NewMessages: conversation.Skip(messages.Count).ToList(),
+            Usage: totalUsage,
+            Turns: turns));
     }
 }

@@ -14,5 +14,7 @@ public class ConversationConfiguration : IEntityTypeConfiguration<Conversation>
         builder.HasKey(c => c.ConversationId);
 
         builder.Property(c => c.Title).HasMaxLength(200);
+
+        builder.Property(c => c.SummarizedUpToCount).HasDefaultValue(0);
     }
 }

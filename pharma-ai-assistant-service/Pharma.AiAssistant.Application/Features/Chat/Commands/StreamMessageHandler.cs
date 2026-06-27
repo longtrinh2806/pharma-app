@@ -18,7 +18,7 @@ public sealed class StreamMessageHandler(
 ) : IStreamMessageHandler
 {
     private const int WindowSize = 20;
-    private const int SummarizeThreshold = 30;
+    private const int SummarizeThreshold = 20;
 
     public async IAsyncEnumerable<StreamEvent> StreamAsync(
         Guid conversationId,
@@ -85,17 +85,16 @@ public sealed class StreamMessageHandler(
                         Role = "assistant",
                         Model = chatOptions.Model
                     }, CancellationToken.None);
-
-                    if (recentMessages.Count == 1 && conversation.Title is null)
-                    {
-                        await GenerateTitleAsync(conversation, message, cancellationToken);
-                    }
-
                     break;
                 }
             }
 
             yield return streamEvent;
+        }
+
+        if (recentMessages.Count == 1 && conversation.Title is null)
+        {
+            await GenerateTitleAsync(conversation, message, CancellationToken.None);
         }
     }
 
@@ -103,36 +102,44 @@ public sealed class StreamMessageHandler(
 
     private async Task TrySummarizeAsync(Conversation conversation, Guid conversationId, CancellationToken cancellationToken)
     {
-        if (!string.IsNullOrEmpty(conversation.Summary))
-        {
-            return;
-        }
+        var messageCount = await messageRepository.CountAsync(m => m.ConversationId == conversationId, cancellationToken);
+
+        if (messageCount < conversation.SummarizedUpToCount + WindowSize + SummarizeThreshold) return;
 
         var allMessages = await messageRepository.FindAsync(
             predicate: m => m.ConversationId == conversationId,
             orderBy: q => q.OrderBy(m => m.CreatedAt),
             cancellationToken: cancellationToken);
 
-        if (allMessages.Count <= SummarizeThreshold) return;
+        var newMessages = allMessages
+            .Skip(conversation.SummarizedUpToCount)
+            .Take(allMessages.Count - conversation.SummarizedUpToCount - WindowSize)
+            .ToList();
 
-        var toSummarize = allMessages.SkipLast(WindowSize).ToList();
+        conversation.Summary = await GenerateSummaryAsync(newMessages, conversation.Summary, cancellationToken);
+        conversation.SummarizedUpToCount = allMessages.Count - WindowSize;
 
-        conversation.Summary = await GenerateSummaryAsync(toSummarize, cancellationToken);
         await conversationRepository.UpdateAsync(conversation, cancellationToken);
     }
 
-    private async Task<string> GenerateSummaryAsync(List<Message> messages, CancellationToken cancellationToken)
+    private async Task<string> GenerateSummaryAsync(List<Message> messages, string? existingSummary, CancellationToken cancellationToken)
     {
         var transcript = string.Join("\n", messages.Select(m => $"{m.Role}: {m.Content}"));
-        var prompt = $"Summarize the following conversation concisely, preserving key medical/pharmaceutical facts:\n\n{transcript}";
-        var summaryOptions = chatOptions with { SystemPrompt = null, MaxTokens = 300 };
+
+        var prompt = existingSummary is null
+            ? $"Summarize the following conversation concisely, preserving key medical/pharmaceutical facts:\n\n{transcript}"
+            : $"You have an existing summary of a conversation:\n{existingSummary}\n\nUpdate the summary by incorporating these new messages. Preserve all key medical/pharmaceutical facts:\n\n{transcript}";
+
+        var summaryOptions = chatOptions with { SystemPrompt = null, MaxTokens = 400 };
 
         var response = await llmAdapter.ChatAsync(
             [LlmMessage.UserText(prompt)],
             summaryOptions,
             cancellationToken);
 
-        return response.Content.OfType<TextBlock>().FirstOrDefault()?.Text.Trim() ?? string.Empty;
+        return response.Content.OfType<TextBlock>().FirstOrDefault()?.Text.Trim()
+               ?? existingSummary
+               ?? string.Empty;
     }
 
     private async Task GenerateTitleAsync(Conversation conversation, string firstMessage, CancellationToken cancellationToken)
