@@ -1,0 +1,45 @@
+import axios, {type AxiosError, type InternalAxiosRequestConfig} from 'axios';
+import {API_ENDPOINTS} from '@/shared/api/endpoints';
+import {API_CONFIG} from '@/shared/api/config';
+import {authStorageService} from '@/shared/services/authStorage.service';
+import {AUTH_ROUTES} from '@/shared/constants';
+
+interface RetryableConfig extends InternalAxiosRequestConfig {
+    _retry?: boolean;
+}
+
+export const handleAuthError = async (error: AxiosError): Promise<never> => {
+    const originalRequest = error.config as RetryableConfig;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+        originalRequest._retry = true;
+
+        try {
+            const response = await axios.post(
+                `${API_CONFIG.baseURL}${API_ENDPOINTS.AUTH.REFRESH}`,
+                {},
+                { withCredentials: true }
+            );
+
+            const {accessToken} = response.data.value;
+            const user = authStorageService.getUserInfo();
+
+            if (user) {
+                authStorageService.setAuthData(accessToken, user);
+            } else {
+                authStorageService.updateAccessToken(accessToken);
+            }
+
+            if (originalRequest.headers) {
+                originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+            }
+            return axios(originalRequest);
+        } catch {
+            authStorageService.clearAuthData();
+            window.location.href = AUTH_ROUTES.LOGIN;
+            throw new Error('Session expired');
+        }
+    }
+
+    throw error;
+};

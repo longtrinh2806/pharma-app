@@ -1,14 +1,12 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { Login, Register, ValidateEmailOtp, Home, PersonalInformation } from '../pages';
-import NotFoundPage from '../pages/NotFoundPage';
-import DocumentUploadPage from '../pages/Documents/DocumentUploadPage';
-import DocumentManagePage from '../pages/Documents/DocumentManagePage';
-import PersonalInfoPage from '../pages/UserInformation/PersonalInfoPage';
-import LoginHistoryPage from '../pages/UserInformation/LoginHistoryPage';
-import TwoFactorSetupPage from '../pages/UserInformation/TwoFactorSetupPage';
-import ProtectedRoute from '../components/ProtectedRoute';
-import ProtectedLayout from '../components/ProtectedLayout';
-import { useAuth } from '@/hooks';
+import { LoginPage, RegisterPage, ValidateEmailOtp } from '@/features/auth';
+import { ChatPage } from '@/features/conversation';
+import { DocumentManagePage, DocumentUploadPage } from '@/features/documents';
+import { PersonalInformation, PersonalInfoPage, LoginHistoryPage, TwoFactorSetupPage } from '@/features/user';
+import NotFoundPage from '@/pages/NotFoundPage';
+import ProtectedRoute from '@/shared/components/layout/ProtectedRoute';
+import ProtectedLayout from '@/shared/components/layout/ProtectedLayout';
+import { useAuth } from '@/shared/hooks';
 
 export default function AppRoutes() {
     const { isAuthenticated } = useAuth();
@@ -18,11 +16,11 @@ export default function AppRoutes() {
             {/* Public Routes */}
             <Route
                 path="/login"
-                element={isAuthenticated ? <Navigate to="/chat" replace /> : <Login />}
+                element={isAuthenticated ? <Navigate to="/chat" replace /> : <LoginPage />}
             />
             <Route
                 path="/register"
-                element={isAuthenticated ? <Navigate to="/chat" replace /> : <Register />}
+                element={isAuthenticated ? <Navigate to="/chat" replace /> : <RegisterPage />}
             />
             <Route
                 path="/validate-email-otp"
@@ -31,8 +29,8 @@ export default function AppRoutes() {
 
             {/* Protected Routes — AppLayout shared, mounts once */}
             <Route element={<ProtectedLayout />}>
-                <Route path="/chat" element={<Home />} />
-                <Route path="/chat/:conversationId" element={<Home />} />
+                <Route path="/chat" element={<ChatPage />} />
+                <Route path="/chat/:conversationId" element={<ChatPage />} />
                 <Route path="/documents" element={<DocumentManagePage />} />
                 <Route path="/documents/upload" element={<DocumentUploadPage />} />
             </Route>

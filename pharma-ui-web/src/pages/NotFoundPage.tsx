@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useAuth, useTranslation } from '@/hooks';
+import { useAuth, useTranslation } from '@/shared/hooks';
 
 export default function NotFoundPage() {
     const navigate = useNavigate();

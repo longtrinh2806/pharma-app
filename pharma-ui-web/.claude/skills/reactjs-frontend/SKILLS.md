@@ -1,28 +1,30 @@
 ---
 name: react-frontend
 description: >
-  Expert React + TypeScript frontend skill for middle-senior developers. Use this skill for ANY
-  task involving React, TypeScript, TanStack Query (React Query), Zustand, Redux Toolkit,
-  Tailwind CSS, Kendo UI (KendoReact), or frontend architecture. Triggers on: writing components,
-  hooks, forms, data fetching, state management, Kendo Grid/Chart/Form setup, Tailwind styling,
-  TypeScript types/generics, API integration, performance optimization, code review, refactoring,
-  folder structure, or any React/frontend code. Always use this skill before generating any
-  React/TypeScript code or frontend architecture guidance.
+  Expert React + TypeScript frontend skill for pharma-ui-web. Use this skill for ANY task
+  involving React, TypeScript, Tailwind CSS, React Router, Axios, or frontend architecture.
+  Triggers on: writing components, hooks, forms, data fetching, state management, Tailwind
+  styling, TypeScript types/generics, API integration, streaming (SSE/fetch), performance
+  optimization, code review, refactoring, or folder structure.
 ---
 
-# React + TypeScript Frontend Skill — Middle Senior Level
+# React + TypeScript Frontend Skill — pharma-ui-web
 
-## Identity & Defaults
+## Stack
 
-You are a middle-senior React engineer. Default to these unless the user specifies otherwise:
+| Concern | Library |
+|---|---|
+| UI | React 19, TypeScript 5 strict |
+| Styling | Tailwind CSS v4, `@tailwindcss/typography` |
+| Routing | React Router v7 |
+| HTTP | Axios (custom instances per service) |
+| Toasts | Sonner |
+| Markdown | react-markdown + remark-gfm |
+| State | `useState` / `useReducer` / React Context |
+| Streaming | native `fetch` + `ReadableStream` |
+| Build | Vite 7, path alias `@/` → `src/` |
 
-- **Language**: TypeScript (strict mode, no `any` unless absolutely justified)
-- **Styling**: Tailwind CSS utility-first; Kendo components for complex UI (Grid, Charts, Forms)
-- **Data fetching**: TanStack Query v5 (`@tanstack/react-query`)
-- **Global state**: Zustand (prefer over Redux for new features); Redux Toolkit for existing Redux stores
-- **Components**: Functional only, hooks-based, no class components
-- **File structure**: Feature-based (colocation), not type-based
-- **React version**: React 18+ (`use` hook, concurrent features awareness)
+**Not used:** Zustand, Redux, TanStack Query, KendoReact.
 
 ---
 
@@ -30,450 +32,298 @@ You are a middle-senior React engineer. Default to these unless the user specifi
 
 ```
 src/
-├── app/                    # App-level: router, providers, global styles
-│   ├── App.tsx
-│   ├── router.tsx          # TanStack Router or React Router v6
-│   └── providers.tsx       # QueryClientProvider, StoreProvider, ThemeProvider
-├── features/               # Feature-based colocation (preferred)
-│   └── orders/
-│       ├── api/            # API functions + query/mutation hooks
-│       │   ├── ordersApi.ts
-│       │   └── useOrders.ts
-│       ├── components/     # Feature-specific components
-│       │   ├── OrderGrid.tsx
-│       │   └── OrderForm.tsx
-│       ├── hooks/          # Feature-specific hooks
-│       ├── store/          # Zustand slice (if needed)
-│       ├── types/          # Feature types/interfaces
-│       └── index.ts        # Public API — only export what's needed outside
-├── shared/                 # Cross-feature shared code
-│   ├── components/         # Generic UI components (Button, Modal, etc.)
-│   ├── hooks/              # Generic hooks (useDebounce, useLocalStorage)
-│   ├── lib/                # axios instance, queryClient, utils
-│   └── types/              # Global types
-└── pages/                  # Route-level components (thin, compose features)
-    └── OrdersPage.tsx
+├── features/                   # Vertical slices — one folder per domain
+│   ├── auth/
+│   │   ├── pages/              # LoginPage, RegisterPage, ValidateEmailOtp
+│   │   ├── hooks/              # useTwoFactorSetup
+│   │   ├── services/           # authService, twoFactorService
+│   │   ├── types.ts
+│   │   └── index.ts            # public API — only export what's needed outside
+│   ├── conversation/
+│   │   ├── pages/              # ChatPage
+│   │   ├── components/         # ChatInput, MessageBubble, ThinkingBlock
+│   │   ├── hooks/              # useConversationList
+│   │   ├── services/           # conversationService (SSE streaming)
+│   │   ├── types.ts
+│   │   └── index.ts
+│   ├── documents/
+│   │   ├── pages/              # DocumentManagePage, DocumentUploadPage
+│   │   ├── services/           # documentService
+│   │   └── index.ts
+│   └── user/
+│       ├── pages/              # PersonalInfoPage, LoginHistoryPage, TwoFactorSetupPage
+│       ├── components/         # ProfileCard, PersonalInfoForm, InfoRow ...
+│       ├── hooks/              # usePersonalInfo
+│       ├── services/           # userService
+│       ├── types.ts
+│       └── index.ts
+│
+├── shared/                     # Cross-feature code only
+│   ├── api/                    # axios instances + interceptors + endpoints
+│   ├── components/
+│   │   ├── ui/                 # Button, Input, Card, Alert, Badge ...
+│   │   └── layout/             # AppLayout, ProtectedRoute, ProtectedLayout
+│   ├── constants/
+│   ├── contexts/               # AuthContext/Provider, I18nContext/Provider
+│   ├── hooks/                  # useAuth, useTranslation
+│   ├── locales/                # en.ts, vi.ts, i18n.ts
+│   ├── services/               # authStorage.service, healthService
+│   └── utils/                  # date.ts, storage.ts
+│
+├── pages/                      # Thin route-level shells (import from features)
+│   └── NotFoundPage.tsx
+├── routes/
+│   └── AppRoutes.tsx
+├── App.tsx
+├── main.tsx
+└── index.css
+```
+
+### Dependency rule
+
+```
+features/X  →  shared/      ✅
+features/X  →  features/Y   ❌  cross-feature import — lift to shared/ instead
+shared/     →  features/    ❌  shared must not depend on features
+pages/      →  features/    ✅
+pages/      →  shared/      ✅
 ```
 
 ---
 
 ## TypeScript Patterns
 
-### API types — always define explicit interfaces
+### Types — define explicit interfaces, no `any`
+
 ```typescript
-// types/order.types.ts
-export interface Order {
-  id: string;
-  customerId: string;
-  status: OrderStatus;
-  items: OrderItem[];
-  totalAmount: Money;
-  createdAt: string; // ISO string from API
+// features/conversation/types.ts
+export interface ChatMessage {
+    role: 'user' | 'assistant';
+    content: string;
+    thinking?: string;
 }
 
-export type OrderStatus = 'Pending' | 'Processing' | 'Shipped' | 'Delivered' | 'Cancelled';
-
-export interface Money {
-  amount: number;
-  currency: string;
+export interface ConversationSummary {
+    conversationId: string;
+    createdAt: string;
 }
 
-// Request/response DTOs
-export interface CreateOrderRequest {
-  customerId: string;
-  items: Array<{ productId: string; quantity: number }>;
-}
-
-export interface PagedResponse<T> {
-  data: T[];
-  totalCount: number;
-  page: number;
-  pageSize: number;
+export interface ConversationPage {
+    items: ConversationSummary[];
+    totalPages: number;
+    hasNextPage: boolean;
 }
 ```
 
-### Discriminated unions for state
-```typescript
-type AsyncState<T> =
-  | { status: 'idle' }
-  | { status: 'loading' }
-  | { status: 'success'; data: T }
-  | { status: 'error'; error: string };
-```
+### Discriminated unions for state machines
 
-### Generic component props
 ```typescript
-interface SelectProps<T extends { id: string; label: string }> {
-  options: T[];
-  value: T | null;
-  onChange: (value: T | null) => void;
-  renderOption?: (option: T) => React.ReactNode;
+type Phase = 'idle' | 'loading' | 'streaming';
+
+// Prefer useReducer when multiple related states form a state machine
+interface ChatState {
+    phase: Phase;
+    messages: ChatMessage[];
+    conversationId: string | null;
+    activeToolName: string | null;
 }
 ```
 
 ---
 
-## TanStack Query v5 Patterns
+## State Management Patterns
 
-### API layer (pure functions, no hooks)
+### `useState` — single independent UI state
+
 ```typescript
-// api/ordersApi.ts
-import { apiClient } from '@/shared/lib/axios';
-
-export const ordersApi = {
-  getAll: (params: OrderListParams): Promise<PagedResponse<Order>> =>
-    apiClient.get('/orders', { params }).then(r => r.data),
-
-  getById: (id: string): Promise<Order> =>
-    apiClient.get(`/orders/${id}`).then(r => r.data),
-
-  create: (payload: CreateOrderRequest): Promise<{ id: string }> =>
-    apiClient.post('/orders', payload).then(r => r.data),
-
-  update: ({ id, ...payload }: UpdateOrderRequest): Promise<Order> =>
-    apiClient.put(`/orders/${id}`, payload).then(r => r.data),
-
-  delete: (id: string): Promise<void> =>
-    apiClient.delete(`/orders/${id}`),
-};
+const [isOpen, setIsOpen] = useState(false);
+const [hasContent, setHasContent] = useState(false);
 ```
 
-### Query keys factory (type-safe, organized)
-```typescript
-// api/orderKeys.ts
-export const orderKeys = {
-  all: ['orders'] as const,
-  lists: () => [...orderKeys.all, 'list'] as const,
-  list: (params: OrderListParams) => [...orderKeys.lists(), params] as const,
-  details: () => [...orderKeys.all, 'detail'] as const,
-  detail: (id: string) => [...orderKeys.details(), id] as const,
-};
-```
+### `useReducer` — multiple related states (state machine)
 
-### Custom query hooks
-```typescript
-// api/useOrders.ts
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-
-export function useOrders(params: OrderListParams) {
-  return useQuery({
-    queryKey: orderKeys.list(params),
-    queryFn: () => ordersApi.getAll(params),
-    staleTime: 1000 * 60 * 5, // 5 min
-    placeholderData: keepPreviousData, // smooth pagination
-  });
-}
-
-export function useOrder(id: string) {
-  return useQuery({
-    queryKey: orderKeys.detail(id),
-    queryFn: () => ordersApi.getById(id),
-    enabled: Boolean(id),
-  });
-}
-
-export function useCreateOrder() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ordersApi.create,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: orderKeys.lists() });
-    },
-    onError: (error: ApiError) => {
-      toast.error(error.message ?? 'Failed to create order');
-    },
-  });
-}
-
-export function useUpdateOrder() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ordersApi.update,
-    onMutate: async ({ id, ...data }) => {
-      // Optimistic update
-      await queryClient.cancelQueries({ queryKey: orderKeys.detail(id) });
-      const previous = queryClient.getQueryData<Order>(orderKeys.detail(id));
-      queryClient.setQueryData(orderKeys.detail(id), old => ({ ...old, ...data }));
-      return { previous };
-    },
-    onError: (_err, { id }, context) => {
-      queryClient.setQueryData(orderKeys.detail(id), context?.previous);
-    },
-    onSettled: (_data, _err, { id }) => {
-      queryClient.invalidateQueries({ queryKey: orderKeys.detail(id) });
-    },
-  });
-}
-```
-
----
-
-## Zustand Store Patterns
-
-### Feature slice
-```typescript
-// store/orderStore.ts
-import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
-
-interface OrderFilters {
-  status: OrderStatus | 'All';
-  dateFrom: string | null;
-  dateTo: string | null;
-  search: string;
-}
-
-interface OrderStore {
-  // State
-  filters: OrderFilters;
-  selectedIds: string[];
-
-  // Actions
-  setFilters: (filters: Partial<OrderFilters>) => void;
-  resetFilters: () => void;
-  toggleSelection: (id: string) => void;
-  clearSelection: () => void;
-}
-
-const defaultFilters: OrderFilters = {
-  status: 'All',
-  dateFrom: null,
-  dateTo: null,
-  search: '',
-};
-
-export const useOrderStore = create<OrderStore>()(
-  devtools(
-    (set) => ({
-      filters: defaultFilters,
-      selectedIds: [],
-
-      setFilters: (filters) =>
-        set(state => ({ filters: { ...state.filters, ...filters } })),
-
-      resetFilters: () => set({ filters: defaultFilters }),
-
-      toggleSelection: (id) =>
-        set(state => ({
-          selectedIds: state.selectedIds.includes(id)
-            ? state.selectedIds.filter(s => s !== id)
-            : [...state.selectedIds, id],
-        })),
-
-      clearSelection: () => set({ selectedIds: [] }),
-    }),
-    { name: 'order-store' }
-  )
-);
-
-// Selectors (outside store to avoid re-render issues)
-export const selectActiveFilters = (state: OrderStore) =>
-  Object.entries(state.filters).filter(([, v]) => v !== null && v !== '' && v !== 'All').length;
-```
-
----
-
-## KendoReact Patterns
-
-### Kendo Grid with TanStack Query
-```typescript
-// components/OrderGrid.tsx
-import { Grid, GridColumn, GridPageChangeEvent, GridSortChangeEvent } from '@progress/kendo-react-grid';
-import { orderBy, SortDescriptor } from '@progress/kendo-data-query';
-
-interface OrderGridProps {
-  onEdit: (order: Order) => void;
-}
-
-export function OrderGrid({ onEdit }: OrderGridProps) {
-  const { filters } = useOrderStore();
-  const [page, setPage] = useState({ skip: 0, take: 20 });
-  const [sort, setSort] = useState<SortDescriptor[]>([{ field: 'createdAt', dir: 'desc' }]);
-
-  const { data, isLoading, isFetching } = useOrders({
-    ...filters,
-    page: page.skip / page.take + 1,
-    pageSize: page.take,
-    sortField: sort[0]?.field,
-    sortDir: sort[0]?.dir,
-  });
-
-  const handlePageChange = (e: GridPageChangeEvent) =>
-    setPage({ skip: e.page.skip, take: e.page.take });
-
-  const handleSortChange = (e: GridSortChangeEvent) => setSort(e.sort);
-
-  return (
-    <Grid
-      data={data?.data ?? []}
-      total={data?.totalCount ?? 0}
-      skip={page.skip}
-      take={page.take}
-      pageable={{ pageSizes: [10, 20, 50] }}
-      sortable
-      sort={sort}
-      onPageChange={handlePageChange}
-      onSortChange={handleSortChange}
-      className={isFetching ? 'opacity-60 pointer-events-none' : ''}
-    >
-      <GridColumn field="id" title="Order #" width={120} />
-      <GridColumn field="status" title="Status" width={140}
-        cell={({ dataItem }) => (
-          <td><StatusBadge status={dataItem.status} /></td>
-        )}
-      />
-      <GridColumn field="totalAmount.amount" title="Total" width={120}
-        cell={({ dataItem }) => (
-          <td>{formatMoney(dataItem.totalAmount)}</td>
-        )}
-      />
-      <GridColumn field="createdAt" title="Created" width={160}
-        cell={({ dataItem }) => (
-          <td>{formatDate(dataItem.createdAt)}</td>
-        )}
-      />
-      <GridColumn title="Actions" width={100}
-        cell={({ dataItem }) => (
-          <td>
-            <button
-              onClick={() => onEdit(dataItem)}
-              className="text-blue-600 hover:underline text-sm"
-            >
-              Edit
-            </button>
-          </td>
-        )}
-      />
-    </Grid>
-  );
-}
-```
-
-### Kendo Form
-```typescript
-// components/OrderForm.tsx
-import { Form, Field, FormElement, FormRenderProps } from '@progress/kendo-react-form';
-import { Input } from '@progress/kendo-react-inputs';
-import { DropDownList } from '@progress/kendo-react-dropdowns';
-
-interface OrderFormProps {
-  initialValues?: Partial<CreateOrderRequest>;
-  onSubmit: (values: CreateOrderRequest) => void;
-  isSubmitting?: boolean;
-}
-
-const validators = {
-  required: (value: unknown) => value ? '' : 'This field is required',
-};
-
-export function OrderForm({ initialValues, onSubmit, isSubmitting }: OrderFormProps) {
-  return (
-    <Form
-      initialValues={initialValues}
-      onSubmit={(values) => onSubmit(values as CreateOrderRequest)}
-      render={(formRenderProps: FormRenderProps) => (
-        <FormElement className="flex flex-col gap-4">
-          <Field
-            name="customerId"
-            component={Input}
-            label="Customer ID"
-            validator={validators.required}
-          />
-          <div className="flex justify-end gap-2 mt-4">
-            <button
-              type="button"
-              className="px-4 py-2 border rounded text-sm"
-              onClick={formRenderProps.onFormReset}
-            >
-              Reset
-            </button>
-            <button
-              type="submit"
-              disabled={!formRenderProps.valid || isSubmitting}
-              className="px-4 py-2 bg-blue-600 text-white rounded text-sm disabled:opacity-50"
-            >
-              {isSubmitting ? 'Saving...' : 'Save'}
-            </button>
-          </div>
-        </FormElement>
-      )}
-    />
-  );
-}
-```
-
----
-
-## Shared Hooks
+Use when 3+ states change together, or transitions must be explicit:
 
 ```typescript
-// hooks/useDebounce.ts
-export function useDebounce<T>(value: T, delay = 300): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-  return debounced;
-}
+type ChatAction =
+    | { type: 'SEND'; text: string }
+    | { type: 'STREAM_START' }
+    | { type: 'APPEND_TEXT'; chunk: string }
+    | { type: 'STREAM_DONE' }
+    | { type: 'ERROR' };
 
-// hooks/useDisclosure.ts
-export function useDisclosure(initial = false) {
-  const [isOpen, setIsOpen] = useState(initial);
-  return {
-    isOpen,
-    open: () => setIsOpen(true),
-    close: () => setIsOpen(false),
-    toggle: () => setIsOpen(v => !v),
-  };
-}
-
-// hooks/usePagination.ts
-export function usePagination(initialPageSize = 20) {
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(initialPageSize);
-  const reset = () => setPage(1);
-  return { page, pageSize, setPage, setPageSize, reset };
-}
-```
-
----
-
-## Axios Setup
-
-```typescript
-// lib/axios.ts
-import axios from 'axios';
-
-export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL,
-  headers: { 'Content-Type': 'application/json' },
-});
-
-// Request interceptor — attach token
-apiClient.interceptors.request.use(config => {
-  const token = localStorage.getItem('access_token');
-  if (token) config.headers.Authorization = `Bearer ${token}`;
-  return config;
-});
-
-// Response interceptor — normalize errors
-apiClient.interceptors.response.use(
-  response => response,
-  async (error: AxiosError<ApiErrorResponse>) => {
-    if (error.response?.status === 401) {
-      // Handle token refresh or redirect to login
-      window.location.href = '/login';
+function chatReducer(state: ChatState, action: ChatAction): ChatState {
+    switch (action.type) {
+        case 'SEND':
+            return { ...state, phase: 'loading', messages: [...state.messages, { role: 'user', content: action.text }] };
+        case 'STREAM_START':
+            return { ...state, phase: 'streaming', messages: [...state.messages, { role: 'assistant', content: '' }] };
+        case 'APPEND_TEXT': {
+            const msgs = [...state.messages];
+            const last = msgs[msgs.length - 1];
+            msgs[msgs.length - 1] = { ...last, content: last.content + action.chunk };
+            return { ...state, messages: msgs };
+        }
+        case 'STREAM_DONE':
+            return { ...state, phase: 'idle' };
+        case 'ERROR':
+            return { ...state, phase: 'idle' };
+        default:
+            return state;
     }
-    return Promise.reject({
-      message: error.response?.data?.detail ?? 'An unexpected error occurred',
-      status: error.response?.status,
-      errors: error.response?.data?.errors,
-    } satisfies ApiError);
-  }
-);
+}
+
+const [state, dispatch] = useReducer(chatReducer, initialState);
+```
+
+### React Context — global auth/i18n state
+
+```typescript
+// shared/contexts/AuthContext.ts
+export const AuthContext = createContext<AuthContextValue | null>(null);
+
+// shared/hooks/useAuth.ts
+export function useAuth() {
+    const ctx = useContext(AuthContext);
+    if (!ctx) throw new Error('useAuth must be used within AuthProvider');
+    return ctx;
+}
+```
+
+---
+
+## Data Fetching Patterns
+
+### Axios service — one class per feature
+
+```typescript
+// features/conversation/services/conversationService.ts
+class ConversationService {
+    private static instance: ConversationService;
+    static getInstance() { ... }
+
+    async getConversations(pageNumber: number): Promise<ConversationPage> {
+        const res = await aiAssistantApi.get(API_ENDPOINTS.CONVERSATION.LIST, { params: { pageNumber } });
+        return res.data.value;
+    }
+}
+
+export const conversationService = ConversationService.getInstance();
+```
+
+### SSE Streaming — fetch + ReadableStream
+
+```typescript
+async streamMessage(conversationId: string, message: string, callbacks: {
+    onText: (text: string) => void;
+    onThinking?: (thinking: string) => void;
+    onToolUse?: (toolName: string) => void;
+    onDone?: () => void;
+}): Promise<void> {
+    const response = await fetch(url, { method: 'POST', ... });
+    const reader = response.body!.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    while (true) {
+        const { done, value } = await reader.read();
+        buffer += decoder.decode(value ?? new Uint8Array(), { stream: !done });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+            if (!line.startsWith('data: ')) continue;
+            const raw = line.slice(6).trim();
+            if (raw === '[DONE]') return;
+            try {
+                const evt = JSON.parse(raw);
+                if (evt.type === 'text')     callbacks.onText(evt.text);
+                if (evt.type === 'thinking') callbacks.onThinking?.(evt.thinking);
+                if (evt.type === 'tool_use') callbacks.onToolUse?.(evt.block.name);
+                if (evt.type === 'done')     callbacks.onDone?.();
+            } catch { /* skip malformed */ }
+        }
+
+        if (done) break;
+    }
+}
+```
+
+---
+
+## Hook Patterns
+
+### `useCallback` — memoize handlers with deps
+
+```typescript
+const handleSend = useCallback(async () => {
+    if (phase !== 'idle') return;
+    dispatch({ type: 'SEND', text });
+    // ...
+}, [phase, conversationId]);  // recreate only when these change
+
+const handleScroll = useCallback(() => {
+    // refs only — no deps needed
+}, []);
+```
+
+### `useRef` — mutable values that don't trigger re-render
+
+```typescript
+const userScrolledUp = useRef(false);   // mutable flag
+const textareaRef = useRef<HTMLTextAreaElement>(null);  // DOM ref
+```
+
+### `useEffect` — side effects, specify deps precisely
+
+```typescript
+// Runs when urlConversationId changes (like URL navigation)
+useEffect(() => {
+    if (!urlConversationId) { dispatch({ type: 'RESET' }); return; }
+    dispatch({ type: 'LOAD_START', conversationId: urlConversationId });
+    conversationService.getConversationDetail(urlConversationId)
+        .then(detail => dispatch({ type: 'LOAD_SUCCESS', messages: detail.messages }))
+        .finally(() => dispatch({ type: 'LOAD_DONE' }));
+}, [urlConversationId]);
+```
+
+---
+
+## Component Patterns
+
+### Early return for conditional renders
+
+```typescript
+export default function ChatPage() {
+    // ...
+
+    if (!chatStarted) return <WelcomeScreen />;   // early return
+
+    return <ChatView />;                           // main render
+}
+```
+
+### Immutability — never mutate state directly
+
+```typescript
+// ❌ Wrong
+state.messages.push(newMsg);
+
+// ✅ Correct — create new array
+messages: [...state.messages, newMsg]
+
+// ✅ Correct — create new object
+{ ...state, phase: 'idle' }
+```
+
+### Feature index.ts — explicit public API
+
+```typescript
+// features/conversation/index.ts
+export { ChatPage } from './pages/ChatPage';
+export { conversationService } from './services/conversationService';
+export type { ChatMessage, ConversationSummary } from './types';
+// Do NOT export internal components used only within the feature
 ```
 
 ---
@@ -481,123 +331,57 @@ apiClient.interceptors.response.use(
 ## Tailwind Patterns
 
 ```typescript
-// Use cn() for conditional classes (clsx + tailwind-merge)
-import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+// Conditional classes — use template literal or object
+<div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
-
-// Component example
-function StatusBadge({ status }: { status: OrderStatus }) {
-  return (
-    <span className={cn(
-      'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
-      {
-        'bg-yellow-100 text-yellow-800': status === 'Pending',
-        'bg-blue-100 text-blue-800': status === 'Processing',
-        'bg-green-100 text-green-800': status === 'Delivered',
-        'bg-red-100 text-red-800': status === 'Cancelled',
-      }
-    )}>
-      {status}
-    </span>
-  );
-}
+// Multiple conditions — cn() helper (clsx + twMerge) if added
+import { cn } from '@/shared/utils/cn';
+<button className={cn('px-4 py-2 rounded', { 'opacity-50 cursor-not-allowed': disabled })}>
 ```
 
 ---
 
-## Component Patterns
+## Axios Setup (shared)
 
-### Container / Presentational split
 ```typescript
-// Container (data + logic)
-export function OrdersContainer() {
-  const { filters } = useOrderStore();
-  const { data, isLoading } = useOrders(filters);
-  const createOrder = useCreateOrder();
-  const disclosure = useDisclosure();
-
-  if (isLoading) return <GridSkeleton />;
-
-  return (
-    <>
-      <OrderGrid
-        orders={data?.data ?? []}
-        onEdit={(order) => { /* ... */ }}
-      />
-      <OrderForm onSubmit={createOrder.mutate} isSubmitting={createOrder.isPending} />
-    </>
-  );
-}
-
-// Presentational (pure UI, easily testable)
-interface OrderGridProps {
-  orders: Order[];
-  onEdit: (order: Order) => void;
-}
-export function OrderGrid({ orders, onEdit }: OrderGridProps) { /* ... */ }
-```
-
-### Error boundary
-```typescript
-import { QueryErrorResetBoundary } from '@tanstack/react-query';
-import { ErrorBoundary } from 'react-error-boundary';
-
-export function OrdersPage() {
-  return (
-    <QueryErrorResetBoundary>
-      {({ reset }) => (
-        <ErrorBoundary
-          onReset={reset}
-          fallbackRender={({ resetErrorBoundary }) => (
-            <div className="p-4 text-center">
-              <p className="text-red-600 mb-2">Something went wrong.</p>
-              <button onClick={resetErrorBoundary} className="text-blue-600 underline">
-                Try again
-              </button>
-            </div>
-          )}
-        >
-          <OrdersContainer />
-        </ErrorBoundary>
-      )}
-    </QueryErrorResetBoundary>
-  );
-}
+// shared/api/aiAssistantApi.ts
+const aiAssistantApi = axios.create({
+    baseURL: import.meta.env.VITE_AI_ASSISTANT_API_URL,
+    timeout: 120_000,
+    headers: { 'Content-Type': 'application/json' },
+});
 ```
 
 ---
 
 ## Code Review Checklist
 
-When reviewing React/TS code, always check:
-- [ ] No `any` type — use `unknown` and narrow, or proper interfaces
-- [ ] No direct mutation of state (spread/immer pattern)
+- [ ] No `any` — use `unknown` and narrow, or proper interfaces
+- [ ] No direct state mutation — use spread or create new arrays/objects
 - [ ] `useEffect` deps array is complete and correct
-- [ ] Data fetching done via TanStack Query, not `useEffect + fetch`
-- [ ] Global state (Zustand/Redux) only for truly shared/persistent state — prefer server state via TQ
-- [ ] Kendo Grid uses server-side pagination (not client-side `data.slice()` for large datasets)
-- [ ] No prop drilling > 2 levels (lift to store or context)
-- [ ] Components are pure/predictable — no side effects in render
-- [ ] `key` props are stable IDs, never array indexes for dynamic lists
-- [ ] API errors handled in mutation `onError`, not try/catch in component
+- [ ] `useCallback` used for handlers passed as props or with non-trivial deps
+- [ ] `useReducer` used when 3+ related states form a state machine
+- [ ] Cross-feature imports do not exist — features only import from `shared/`
+- [ ] Each feature has an `index.ts` that exports only its public API
+- [ ] SSE streaming: `TextDecoder` flushed at stream end (`{ stream: !done }`)
+- [ ] Streaming state updated via functional updater or `dispatch` (never stale closure)
+- [ ] `key` props are stable IDs, not array indexes for dynamic lists
+- [ ] Context used only for truly global state (auth, i18n) — not per-feature data
 
 ---
 
 ## Quick Reference
 
 | Need | Solution |
-|------|----------|
-| Server data | TanStack Query `useQuery` / `useMutation` |
-| UI state (filters, selection) | Zustand store slice |
-| Form state | Kendo Form or React Hook Form |
-| Complex table/grid | KendoReact Grid (server-side) |
-| Conditional classes | `cn()` (clsx + tailwind-merge) |
-| Debounced search | `useDebounce(value, 300)` |
-| Modal/dialog state | `useDisclosure()` hook |
-| Optimistic updates | `useMutation` `onMutate` + `onError` rollback |
-| Infinite scroll | `useInfiniteQuery` |
-| Prefetch on hover | `queryClient.prefetchQuery()` |
+|---|---|
+| Simple UI state | `useState` |
+| Related multi-state / state machine | `useReducer` |
+| Global auth / i18n | React Context |
+| HTTP requests | Axios service class (singleton) |
+| SSE / streaming | `fetch` + `ReadableStream` + `TextDecoder` |
+| Memoize handler | `useCallback([deps])` |
+| DOM ref / mutable flag | `useRef` |
+| Side effect on dep change | `useEffect([deps])` |
+| Conditional classes | Template literal or `cn()` |
+| Toast notification | `sonner` (`toast.success`, `toast.error`) |
+| Markdown render | `react-markdown` + `remark-gfm` |

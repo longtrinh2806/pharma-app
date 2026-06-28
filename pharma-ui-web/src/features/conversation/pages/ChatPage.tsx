@@ -1,0 +1,355 @@
+import { useState, useReducer, useRef, useEffect, useCallback } from 'react';
+import { useParams } from 'react-router-dom';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { useTranslation, useAuth } from '@/shared/hooks';
+import { conversationService } from '@/features/conversation/services/conversationService';
+import type { ChatMessage } from '@/features/conversation/types';
+
+const SUGGESTIONS = [
+    { key: 'drugInteraction', icon: '💊', en: 'Drug interactions', vi: 'Tương tác thuốc' },
+    { key: 'sideEffects', icon: '⚕️', en: 'Side effects lookup', vi: 'Tra cứu tác dụng phụ' },
+    { key: 'dosage', icon: '📋', en: 'Dosage guidelines', vi: 'Hướng dẫn liều dùng' },
+    { key: 'mechanism', icon: '🔬', en: 'Mechanism of action', vi: 'Cơ chế tác dụng' },
+];
+
+function getGreeting(tr: { goodMorning: string; goodAfternoon: string; goodEvening: string }) {
+    const hour = new Date().getHours();
+    if (hour < 12) return tr.goodMorning;
+    if (hour < 18) return tr.goodAfternoon;
+    return tr.goodEvening;
+}
+
+// --- Chat state machine ---
+
+type Phase = 'idle' | 'loading' | 'streaming';
+
+interface ChatState {
+    phase: Phase;
+    messages: ChatMessage[];
+    conversationId: string | null;
+    chatStarted: boolean;
+    activeToolName: string | null;
+}
+
+type ChatAction =
+    | { type: 'RESET' }
+    | { type: 'LOAD_START'; conversationId: string }
+    | { type: 'LOAD_SUCCESS'; messages: ChatMessage[] }
+    | { type: 'LOAD_DONE' }
+    | { type: 'SEND'; text: string }
+    | { type: 'SET_CONVERSATION_ID'; id: string }
+    | { type: 'STREAM_START' }
+    | { type: 'APPEND_TEXT'; chunk: string }
+    | { type: 'APPEND_THINKING'; chunk: string }
+    | { type: 'TOOL_USE'; toolName: string }
+    | { type: 'TOOL_DONE' }
+    | { type: 'STREAM_DONE' }
+    | { type: 'ERROR' };
+
+const initialState: ChatState = {
+    phase: 'idle',
+    messages: [],
+    conversationId: null,
+    chatStarted: false,
+    activeToolName: null,
+};
+
+function chatReducer(state: ChatState, action: ChatAction): ChatState {
+    switch (action.type) {
+        case 'RESET':
+            return initialState;
+
+        case 'LOAD_START':
+            return { ...state, phase: 'loading', conversationId: action.conversationId, chatStarted: true };
+
+        case 'LOAD_SUCCESS':
+            return { ...state, messages: action.messages };
+
+        case 'LOAD_DONE':
+            return { ...state, phase: 'idle' };
+
+        case 'SEND':
+            return {
+                ...state,
+                phase: 'loading',
+                chatStarted: true,
+                messages: [...state.messages, { role: 'user', content: action.text }],
+            };
+
+        case 'SET_CONVERSATION_ID':
+            return { ...state, conversationId: action.id };
+
+        case 'STREAM_START':
+            return {
+                ...state,
+                phase: 'streaming',
+                messages: [...state.messages, { role: 'assistant', content: '' }],
+            };
+
+        case 'APPEND_TEXT': {
+            const msgs = [...state.messages];
+            const last = msgs[msgs.length - 1];
+            msgs[msgs.length - 1] = { ...last, content: last.content + action.chunk };
+            return { ...state, messages: msgs };
+        }
+
+        case 'APPEND_THINKING': {
+            const msgs = [...state.messages];
+            const last = msgs[msgs.length - 1];
+            msgs[msgs.length - 1] = { ...last, thinking: (last.thinking ?? '') + action.chunk };
+            return { ...state, messages: msgs };
+        }
+
+        case 'TOOL_USE':
+            return { ...state, activeToolName: action.toolName };
+
+        case 'TOOL_DONE':
+            return { ...state, activeToolName: null };
+
+        case 'STREAM_DONE':
+            return { ...state, phase: 'idle' };
+
+        case 'ERROR': {
+            const msgs = [...state.messages];
+            const last = msgs[msgs.length - 1];
+            const errorMsg = 'Something went wrong. Please try again.';
+            if (last?.role === 'assistant' && !last.content) {
+                msgs[msgs.length - 1] = { role: 'assistant', content: errorMsg };
+            } else {
+                msgs.push({ role: 'assistant', content: errorMsg });
+            }
+            return { ...state, phase: 'idle', activeToolName: null, messages: msgs };
+        }
+
+        default:
+            return state;
+    }
+}
+
+export default function ChatPage() {
+    const { t, locale } = useTranslation();
+    const { userProfile, user } = useAuth();
+    const { conversationId: urlConversationId } = useParams<{ conversationId?: string }>();
+    const tr = t();
+
+    const [state, dispatch] = useReducer(chatReducer, initialState);
+    const [hasContent, setHasContent] = useState(false);
+
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const messagesEndRef = useRef<HTMLDivElement>(null);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const userScrolledUp = useRef(false);
+
+    const { phase, messages, conversationId, chatStarted, activeToolName } = state;
+    const isLoading = phase === 'loading';
+    const isStreaming = phase === 'streaming';
+    const firstName = userProfile?.firstName || user?.email?.split('@')[0] || '';
+
+    useEffect(() => {
+        if (!urlConversationId) {
+            dispatch({ type: 'RESET' });
+            return;
+        }
+
+        dispatch({ type: 'LOAD_START', conversationId: urlConversationId });
+
+        conversationService.getConversationDetail(urlConversationId)
+            .then(detail => dispatch({
+                type: 'LOAD_SUCCESS',
+                messages: detail.messages.map(m => ({ role: m.role, content: m.content })),
+            }))
+            .catch(() => {})
+            .finally(() => dispatch({ type: 'LOAD_DONE' }));
+    }, [urlConversationId]);
+
+    useEffect(() => {
+        if (!userScrolledUp.current) {
+            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+        }
+    }, [messages, phase]);
+
+    const handleScrollContainer = useCallback(() => {
+        const el = scrollContainerRef.current;
+        if (!el) return;
+        userScrolledUp.current = el.scrollHeight - el.scrollTop - el.clientHeight > 100;
+    }, []);
+
+    const handleSend = useCallback(async () => {
+        const text = textareaRef.current?.value.trim() ?? '';
+        if (!text || phase !== 'idle') return;
+
+        userScrolledUp.current = false;
+        textareaRef.current!.value = '';
+        textareaRef.current!.style.height = 'auto';
+        setHasContent(false);
+
+        dispatch({ type: 'SEND', text });
+
+        try {
+            let convId = conversationId;
+            if (!convId) {
+                convId = await conversationService.createConversation();
+                dispatch({ type: 'SET_CONVERSATION_ID', id: convId });
+            }
+
+            dispatch({ type: 'STREAM_START' });
+
+            await conversationService.streamMessage(convId, text, {
+                onText: chunk => dispatch({ type: 'APPEND_TEXT', chunk }),
+                onThinking: chunk => dispatch({ type: 'APPEND_THINKING', chunk }),
+                onToolUse: toolName => dispatch({ type: 'TOOL_USE', toolName }),
+                onDone: () => dispatch({ type: 'TOOL_DONE' }),
+            });
+
+            dispatch({ type: 'STREAM_DONE' });
+        } catch {
+            dispatch({ type: 'ERROR' });
+        }
+    }, [phase, conversationId]);
+
+    const inputBox = (
+        <div className="bg-white border border-slate-200 rounded-3xl shadow-sm focus-within:border-slate-300 focus-within:shadow-md transition-all">
+            <textarea
+                ref={textareaRef}
+                rows={1}
+                onInput={e => {
+                    const el = e.currentTarget;
+                    setHasContent(el.value.trim().length > 0);
+                    el.style.height = 'auto';
+                    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+                }}
+                onKeyDown={e => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                    }
+                }}
+                placeholder={tr.chat.messagePlaceholder}
+                className="w-full resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed px-5 pt-4 pb-2"
+                style={{ minHeight: '28px', maxHeight: '200px' }}
+            />
+            <div className="flex items-center justify-end px-3 pb-3">
+                <button
+                    disabled={!hasContent || phase !== 'idle'}
+                    onClick={handleSend}
+                    className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
+                    title={tr.chat.send}
+                >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    );
+
+    /* ── Welcome state ── */
+    if (!chatStarted) {
+        return (
+            <div className="flex-1 min-h-0 bg-white flex flex-col overflow-auto">
+                <div className="flex-1 flex flex-col items-center justify-center px-6 py-8">
+                    <h1 className="text-3xl font-semibold text-slate-800 mb-8 text-center">
+                        {getGreeting(tr.chat)}{firstName ? `, ${firstName}` : ''}
+                    </h1>
+
+                    <div className="w-full max-w-2xl">{inputBox}</div>
+
+                    <div className="flex flex-wrap gap-2 justify-center max-w-xl mt-4">
+                        {SUGGESTIONS.map(s => (
+                            <button
+                                key={s.key}
+                                onClick={() => {
+                                    if (textareaRef.current) {
+                                        textareaRef.current.value = locale === 'vi' ? s.vi : s.en;
+                                        setHasContent(true);
+                                        textareaRef.current.focus();
+                                    }
+                                }}
+                                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                            >
+                                <span>{s.icon}</span>
+                                <span>{locale === 'vi' ? s.vi : s.en}</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    /* ── Chat state ── */
+    return (
+        <div className="flex-1 min-h-0 bg-white flex flex-col">
+            <div ref={scrollContainerRef} onScroll={handleScrollContainer} className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-6">
+                <div className="max-w-3xl mx-auto space-y-6">
+                    {messages.map((msg, i) => {
+                        const isThisMessageStreaming = isStreaming && i === messages.length - 1;
+                        return (
+                        <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                            {msg.role === 'assistant' && (
+                                <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                                    <span className="text-white text-xs font-bold">AI</span>
+                                </div>
+                            )}
+                            <div className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                                msg.role === 'user'
+                                    ? 'bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap break-words'
+                                    : 'bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none'
+                            }`}>
+                                {msg.role === 'user' ? msg.content : (
+                                    <>
+                                        {msg.thinking && (
+                                            <details className="mb-3 not-prose group">
+                                                <summary className="cursor-pointer select-none list-none flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 transition-colors w-fit">
+                                                    <svg className={`w-3.5 h-3.5 ${isThisMessageStreaming ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                        <path strokeLinecap="round" d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
+                                                    </svg>
+                                                    <span className="font-medium">
+                                                        {isThisMessageStreaming && activeToolName ? `Searching ${activeToolName}...` : 'Thinking'}
+                                                    </span>
+                                                    <svg className="w-2.5 h-2.5 ml-0.5 transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
+                                                    </svg>
+                                                </summary>
+                                                <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate overflow-x-hidden break-words
+                                                    prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-headings:text-slate-600">
+                                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                                        {msg.thinking}
+                                                    </ReactMarkdown>
+                                                </div>
+                                            </details>
+                                        )}
+                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                            {msg.content}
+                                        </ReactMarkdown>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                        );
+                    })}
+
+                    {isLoading && (
+                        <div className="flex justify-start">
+                            <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                                <span className="text-white text-xs font-bold">AI</span>
+                            </div>
+                            <div className="bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1 items-center">
+                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0ms]" />
+                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:150ms]" />
+                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                            </div>
+                        </div>
+                    )}
+
+                    <div ref={messagesEndRef} />
+                </div>
+            </div>
+
+            <div className="px-4 pb-4 pt-2 max-w-2xl w-full mx-auto">
+                {inputBox}
+            </div>
+        </div>
+    );
+}

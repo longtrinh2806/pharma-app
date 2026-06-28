@@ -3,8 +3,8 @@ import {createRoot} from 'react-dom/client'
 import {Toaster} from 'sonner'
 import './index.css'
 import App from './App.tsx'
-import {AuthProvider} from './contexts/AuthProvider';
-import {I18nProvider} from './contexts/I18nProvider';
+import {AuthProvider} from '@/shared/contexts/AuthProvider';
+import {I18nProvider} from '@/shared/contexts/I18nProvider';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>

@@ -1,0 +1,252 @@
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { Button, Input } from '@/shared/components/ui';
+import { documentService, type DrugClass } from '@/features/documents/services/documentService';
+import { useTranslation } from '@/shared/hooks';
+
+export default function DocumentUploadPage() {
+    const navigate = useNavigate();
+    const { t } = useTranslation();
+
+    const [drugName, setDrugName] = useState('');
+
+    const [drugClasses, setDrugClasses] = useState<DrugClass[]>([]);
+    const [isLoadingClasses, setIsLoadingClasses] = useState(true);
+    const [selectedClass, setSelectedClass] = useState<DrugClass | null>(null);
+    const [classSearch, setClassSearch] = useState('');
+    const [showClassDropdown, setShowClassDropdown] = useState(false);
+    const classDropdownRef = useRef<HTMLDivElement>(null);
+
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
+    const [fileError, setFileError] = useState('');
+    const [isDragging, setIsDragging] = useState(false);
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState('');
+
+    const tr = t();
+
+    useEffect(() => {
+        documentService.getDrugClasses()
+            .then(res => { if (res.isSuccess) setDrugClasses(res.value); })
+            .catch(() => {})
+            .finally(() => setIsLoadingClasses(false));
+    }, []);
+
+    useEffect(() => {
+        const handleClickOutside = (e: MouseEvent) => {
+            if (classDropdownRef.current && !classDropdownRef.current.contains(e.target as Node)) {
+                setShowClassDropdown(false);
+            }
+        };
+        if (showClassDropdown) document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [showClassDropdown]);
+
+    const filteredClasses = drugClasses.filter(dc =>
+        dc.name.toLowerCase().includes(classSearch.toLowerCase())
+    );
+
+    const handleFileSelect = (file: File | null) => {
+        setFileError('');
+        if (!file) return;
+        if (!file.name.toLowerCase().endsWith('.pdf')) {
+            setFileError(tr.documentUpload.pdfOnly);
+            return;
+        }
+        setSelectedFile(file);
+    };
+
+    const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        setIsDragging(false);
+        handleFileSelect(e.dataTransfer.files[0] ?? null);
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSubmitError('');
+
+        if (!selectedFile) {
+            setFileError(tr.errors.required);
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            const response = await documentService.uploadDocument(
+                selectedFile,
+                selectedClass?.drugClassId,
+                drugName.trim() || undefined,
+            );
+            if (response.isSuccess) {
+                toast.success(tr.documentUpload.success);
+                navigate('/documents');
+            } else {
+                const apiMessage = (response.errors as unknown as Record<string, string>)?.message;
+                setSubmitError(apiMessage ? tr.documentUpload.errorDuplicate : tr.documentUpload.error);
+            }
+        } catch (err: unknown) {
+            const data = (err as { response?: { data?: { errors?: Record<string, string> } } })?.response?.data;
+            const apiMessage = data?.errors?.message;
+            setSubmitError(apiMessage ? tr.documentUpload.errorDuplicate : tr.documentUpload.error);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    return (
+        <div className="py-6 px-4 sm:py-8 sm:px-8 max-w-2xl mx-auto w-full">
+                <div className="mb-6">
+                    <h1 className="text-2xl font-bold text-slate-800">{tr.documentUpload.title}</h1>
+                    <p className="text-slate-500 mt-1 text-sm">{tr.documentUpload.subtitle}</p>
+                </div>
+
+                <form onSubmit={handleSubmit} noValidate>
+                        <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col gap-6">
+
+                            {/* Drug Name */}
+                            <Input
+                                label={tr.documentUpload.drugName}
+                                placeholder={tr.documentUpload.drugNamePlaceholder}
+                                value={drugName}
+                                onChange={e => setDrugName(e.target.value)}
+                            />
+
+                            {/* Drug Class */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                                    {tr.documentUpload.drugClass}
+                                </label>
+                                <div className="relative" ref={classDropdownRef}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowClassDropdown(v => !v)}
+                                        className="w-full px-4 py-3 border border-gray-200 rounded-lg text-base bg-white text-left flex items-center justify-between hover:border-blue-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors"
+                                    >
+                                        <span className={selectedClass ? 'text-gray-900' : 'text-gray-400'}>
+                                            {isLoadingClasses
+                                                ? tr.documentUpload.loadingClasses
+                                                : selectedClass?.name ?? tr.documentUpload.drugClassPlaceholder}
+                                        </span>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            {selectedClass && (
+                                                <span
+                                                    onClick={e => { e.stopPropagation(); setSelectedClass(null); }}
+                                                    className="text-xs text-slate-400 hover:text-slate-600 px-1"
+                                                >
+                                                    {tr.documentUpload.clearSelection}
+                                                </span>
+                                            )}
+                                            <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                                            </svg>
+                                        </div>
+                                    </button>
+
+                                    {showClassDropdown && (
+                                        <div className="absolute top-full left-0 right-0 z-20 bg-white border border-slate-200 rounded-lg shadow-lg mt-1">
+                                            <div className="p-2 border-b border-slate-100">
+                                                <input
+                                                    type="text"
+                                                    autoFocus
+                                                    placeholder={tr.documentUpload.drugClassSearch}
+                                                    value={classSearch}
+                                                    onChange={e => setClassSearch(e.target.value)}
+                                                    className="w-full px-3 py-1.5 text-sm border border-slate-200 rounded-md outline-none focus:border-blue-400"
+                                                />
+                                            </div>
+                                            <div className="flex items-center px-3 py-1.5 border-b border-slate-50">
+                                                <span className="text-xs text-slate-400">
+                                                    {tr.documentUpload.classCount(filteredClasses.length)}
+                                                </span>
+                                            </div>
+                                            <div className="max-h-52 overflow-y-auto">
+                                                {filteredClasses.length === 0 ? (
+                                                    <p className="px-3 py-4 text-sm text-slate-400 text-center">{tr.documentUpload.noClasses}</p>
+                                                ) : (
+                                                    filteredClasses.map(dc => (
+                                                        <button
+                                                            key={dc.drugClassId}
+                                                            type="button"
+                                                            onClick={() => { setSelectedClass(dc); setShowClassDropdown(false); setClassSearch(''); }}
+                                                            className={`w-full text-left px-3 py-2 text-sm transition-colors ${
+                                                                selectedClass?.drugClassId === dc.drugClassId
+                                                                    ? 'bg-blue-50 text-blue-700 font-medium'
+                                                                    : 'text-slate-700 hover:bg-slate-50'
+                                                            }`}
+                                                        >
+                                                            {dc.name}
+                                                        </button>
+                                                    ))
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            {/* File Upload */}
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                                    {tr.documentUpload.file}
+                                </label>
+                                <label
+                                    className={`block border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+                                        isDragging
+                                            ? 'border-blue-400 bg-blue-50'
+                                            : fileError
+                                            ? 'border-red-400 bg-red-50'
+                                            : selectedFile
+                                            ? 'border-green-400 bg-green-50'
+                                            : 'border-slate-300 hover:border-blue-400 hover:bg-slate-50'
+                                    }`}
+                                    onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
+                                    onDragLeave={() => setIsDragging(false)}
+                                    onDrop={handleDrop}
+                                >
+                                    <input
+                                        type="file"
+                                        accept=".pdf"
+                                        className="hidden"
+                                        onChange={e => handleFileSelect(e.target.files?.[0] ?? null)}
+                                    />
+                                    {selectedFile ? (
+                                        <div className="flex flex-col items-center gap-1">
+                                            <svg className="w-8 h-8 text-green-500 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            <p className="font-medium text-slate-700 text-sm">{selectedFile.name}</p>
+                                            <p className="text-xs text-slate-400">{(selectedFile.size / 1024).toFixed(1)} KB</p>
+                                        </div>
+                                    ) : (
+                                        <div className="flex flex-col items-center gap-1">
+                                            <svg className="w-8 h-8 text-slate-400 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                            </svg>
+                                            <p className="text-sm text-slate-600">{tr.documentUpload.dragDrop}</p>
+                                            <p className="text-xs text-slate-400">{tr.documentUpload.pdfOnly}</p>
+                                        </div>
+                                    )}
+                                </label>
+                                {fileError && <p className="text-red-500 text-sm mt-1.5">{fileError}</p>}
+                            </div>
+
+                            {submitError && (
+                                <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+                                    <svg className="w-4 h-4 text-red-500 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <p className="text-sm text-red-700">{submitError}</p>
+                                </div>
+                            )}
+
+                            <Button type="submit" fullWidth isLoading={isSubmitting} disabled={isSubmitting}>
+                                {tr.documentUpload.submit}
+                            </Button>
+                        </div>
+                    </form>
+            </div>
+    );
+}
