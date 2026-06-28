@@ -43,13 +43,13 @@ public class QdrantVectorStoreService(QdrantClient qdrantClient) : IVectorStoreS
 
     private static Value ToValue(object obj) => obj switch
     {
-        string s  => new Value { StringValue = s },
-        int i     => new Value { IntegerValue = i },
-        long l    => new Value { IntegerValue = l },
-        float f   => new Value { DoubleValue = f },
-        double d  => new Value { DoubleValue = d },
-        bool b    => new Value { BoolValue = b },
-        _         => new Value { StringValue = obj?.ToString() ?? string.Empty }
+        string s => new Value { StringValue = s },
+        int i => new Value { IntegerValue = i },
+        long l => new Value { IntegerValue = l },
+        float f => new Value { DoubleValue = f },
+        double d => new Value { DoubleValue = d },
+        bool b => new Value { BoolValue = b },
+        _ => new Value { StringValue = obj.ToString() ?? string.Empty }
     };
 
     #endregion   
