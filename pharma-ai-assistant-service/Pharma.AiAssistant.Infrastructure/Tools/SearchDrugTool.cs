@@ -7,7 +7,7 @@ public sealed class SearchDrugTool : IToolDefinition
 {
     public string Name => "search_drug";
 
-    public string Description => "Search for pharmaceutical information about a drug by name or active ingredient.";
+    public string Description => "Search pharmaceutical knowledge base for drug information. Use specific queries for best results (e.g. 'Warfarin dosage elderly renal failure').";
 
     public JsonObject InputSchema => new()
     {
@@ -17,7 +17,12 @@ public sealed class SearchDrugTool : IToolDefinition
             ["query"] = new JsonObject
             {
                 ["type"] = "string",
-                ["description"] = "Drug name or active ingredient to search for"
+                ["description"] = "Semantic search query — be specific (drug name + topic)"
+            },
+            ["drug_class"] = new JsonObject
+            {
+                ["type"] = "string",
+                ["description"] = "Optional drug class slug to narrow search (from list_drug_classes). Omit to search all classes."
             }
         },
         ["required"] = new JsonArray { "query" }

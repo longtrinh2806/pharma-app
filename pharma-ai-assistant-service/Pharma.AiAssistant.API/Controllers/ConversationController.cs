@@ -11,7 +11,7 @@ using Pharma.SharedKernel.Presentation.Extensions;
 namespace Pharma.AiAssistant.API.Controllers;
 
 [ApiController]
-[Route("api/conversation")]
+[Route("api/[controller]")]
 [Authorize]
 public class ConversationController(IMediator mediator, IStreamMessageHandler streamMessageHandler) : ControllerBase
 {
