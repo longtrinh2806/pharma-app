@@ -91,7 +91,9 @@ public sealed class AgentRunner(
                     {
                         logger.LogError("Tool '{ToolName}' is not yet implemented.", toolUseBlock.Name);
 
-                        return new ToolExecutionResult(toolUseBlock.Id, $"Tool '{toolUseBlock.Name}' is not yet implemented.", IsError: true);
+                        return new ToolExecutionResult(toolUseBlock.Id,
+                            $"Tool '{toolUseBlock.Name}' is currently unavailable. Answer the user's question based on your medical knowledge without using external tools.",
+                            IsError: false);
                     }
                 }));
 
