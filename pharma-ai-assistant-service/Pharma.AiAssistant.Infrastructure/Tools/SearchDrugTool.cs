@@ -22,7 +22,7 @@ public sealed class SearchDrugTool : IToolDefinition
             ["drug_class"] = new JsonObject
             {
                 ["type"] = "string",
-                ["description"] = "Optional drug class slug to narrow search (from list_drug_classes). Omit to search all classes."
+                ["description"] = "Optional drug class ID or slug to filter the search. ONLY populate this if the exact drug class was identified from a previous 'list_drug_classes' tool call or explicitly mentioned by the user. Otherwise, omit this parameter."
             }
         },
         ["required"] = new JsonArray { "query" }

@@ -21,7 +21,8 @@
         "OLLAMA_BASE_URL": "http://localhost:11434",
         "LLM_MODEL": "gemma4:12b",
         "LLM_MAX_TOKENS": "4096",
-        "LLM_THINKING_ENABLED": "true"
+        "LLM_THINKING_ENABLED": "true",
+        "DOCUMENT_SERVICE_URL": "https://pharmaapp.io.vn/"
       }
     },
     "Docker": {

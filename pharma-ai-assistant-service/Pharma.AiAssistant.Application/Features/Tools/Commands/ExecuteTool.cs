@@ -9,12 +9,12 @@ namespace Pharma.AiAssistant.Application.Features.Tools.Commands;
 
 public static class ExecuteTool
 {
-    public record Query(string ToolName, JsonObject Input) : IRequest<OperationResult<ToolExecutionResult>>;
+    public record Command(string ToolName, JsonObject Input) : IRequest<OperationResult<ToolExecutionResult>>;
 
     internal sealed class Handler(IToolExecutor toolExecutor)
-        : IRequestHandler<Query, OperationResult<ToolExecutionResult>>
+        : IRequestHandler<Command, OperationResult<ToolExecutionResult>>
     {
-        public async Task<OperationResult<ToolExecutionResult>> Handle(Query request, CancellationToken cancellationToken)
+        public async Task<OperationResult<ToolExecutionResult>> Handle(Command request, CancellationToken cancellationToken)
         {
             var block = new ToolUseBlock(Guid.NewGuid().ToString(), request.ToolName, request.Input);
 

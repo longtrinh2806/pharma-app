@@ -18,7 +18,7 @@ public class ToolController(IMediator mediator) : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await mediator.Send(
-            new ExecuteTool.Query(request.ToolName, request.Input),
+            new ExecuteTool.Command(request.ToolName, request.Input),
             cancellationToken
         );
 
