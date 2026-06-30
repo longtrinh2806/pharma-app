@@ -2,11 +2,16 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Models;
 
 namespace Pharma.AiAssistant.Infrastructure.Tools;
 
-public sealed class ListDrugClassesTool(HttpClient httpClient, IHttpContextAccessor httpContextAccessor) : IToolDefinition
+public sealed class ListDrugClassesTool(
+    HttpClient httpClient,
+    ILogger<ListDrugClassesTool> logger,
+    IHttpContextAccessor httpContextAccessor
+) : IToolDefinition
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -37,6 +42,8 @@ public sealed class ListDrugClassesTool(HttpClient httpClient, IHttpContextAcces
         }
         
         var json = await drugClassesResponse.Content.ReadAsStringAsync(cancellationToken);
+        
+        logger.LogError("Drug classes response: {Response}", json);
 
         var envelope = JsonSerializer.Deserialize<DrugClassListResponse>(json, JsonOptions);
         var drugClasses = envelope?.Value;
