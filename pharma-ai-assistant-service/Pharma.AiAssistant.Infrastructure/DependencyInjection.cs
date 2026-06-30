@@ -180,7 +180,7 @@ public static class DependencyInjection
 
         #endregion
 
-        var ollamaBaseUrl = Environment.GetEnvironmentVariable("OLLAMA_BASE_URL") ?? "http://pharma-document-api:8080/";
+        var ollamaBaseUrl = Environment.GetEnvironmentVariable("OLLAMA_BASE_URL") ?? "http://localhost:11434";
         services.AddHttpClient<ILlmAdapter, OllamaLlmAdapter>(client =>
         {
             client.BaseAddress = new Uri(ollamaBaseUrl);
@@ -189,7 +189,7 @@ public static class DependencyInjection
 
         #region Tools Configuration
 
-        var documentServiceUrl = Environment.GetEnvironmentVariable("DOCUMENT_SERVICE_URL")!;
+        var documentServiceUrl = Environment.GetEnvironmentVariable("DOCUMENT_SERVICE_URL") ?? "http://pharma-document-api:8080/";
 
         services.AddHttpClient<ListDrugClassesTool>(client =>
         {
