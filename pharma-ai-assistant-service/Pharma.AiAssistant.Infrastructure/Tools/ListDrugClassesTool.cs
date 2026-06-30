@@ -34,7 +34,7 @@ public sealed class ListDrugClassesTool(
             httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(token);
         }
 
-        var drugClassesResponse = await httpClient.GetAsync("api/document/documentclass", cancellationToken);
+        var drugClassesResponse = await httpClient.GetAsync("api/documentclass", cancellationToken);
 
         if (!drugClassesResponse.IsSuccessStatusCode)
         {
