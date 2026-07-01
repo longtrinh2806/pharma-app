@@ -56,16 +56,9 @@ public static class RefreshToken
                 return cacheValidationResult.Error!;
             }
 
-            // Step 5: Invalidate old refresh token
-            var invalidationResult = await InvalidateOldRefreshToken(userId, oldJti, cancellationToken);
-            if (!invalidationResult.IsSuccess)
-            {
-                return invalidationResult.Error!;
-            }
-
             var expirationTimeSpan = TimeSpan.FromDays(jwtTokenConfiguration.RefreshTokenExpirationDays);
 
-            // Step 6: Generate new tokens
+            // Step 5: Generate new tokens
             var newJti = Guid.NewGuid().ToString("N");
             var newAccessToken = jwtTokenService.GenerateAccessToken(userId, email);
             var newRefreshToken = jwtTokenService.GenerateRefreshToken(
@@ -75,12 +68,16 @@ public static class RefreshToken
                 expiration: expirationTimeSpan
             );
 
-            // Step 7: Store new refresh token in cache
+            // Step 6: Store new refresh token in cache before invalidating the old one,
+            // so a failure here leaves the old (still valid) refresh token usable for retry.
             var storeResult = await StoreNewRefreshToken(userId, newJti, newRefreshToken, expirationTimeSpan, cancellationToken);
             if (!storeResult.IsSuccess)
             {
                 return storeResult.Error!;
             }
+
+            // Step 7: Invalidate old refresh token (best-effort; new token is already valid)
+            await InvalidateOldRefreshToken(userId, oldJti, cancellationToken);
 
             logger.LogInformation(
                 "Successfully refreshed tokens for user {UserId} with remaining TTL {RemainingMinutes:F2} minutes",
@@ -141,8 +138,7 @@ public static class RefreshToken
             }
         }
 
-        private async Task<(bool IsSuccess, OperationResult<LoginResponse>? Error)> InvalidateOldRefreshToken(
-            Ulid userId,
+        private async Task InvalidateOldRefreshToken(Ulid userId,
             string jti,
             CancellationToken cancellationToken)
         {
@@ -152,12 +148,10 @@ public static class RefreshToken
             {
                 await cachingService.RemoveAsync(refreshTokenCacheKey, cancellationToken);
                 logger.LogInformation("Invalidated old refresh token for user {UserId}", userId);
-                return (true, null);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Failed to remove old refresh token for user {UserId}", userId);
-                return (false, OperationResult.BadRequest("Failed to process refresh token"));
             }
         }
 
