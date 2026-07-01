@@ -8,6 +8,27 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
     _retry?: boolean;
 }
 
+let refreshPromise: Promise<string> | null = null;
+
+const refreshAccessToken = async (): Promise<string> => {
+    const response = await axios.post(
+        `${API_CONFIG.baseURL}${API_ENDPOINTS.AUTH.REFRESH}`,
+        {},
+        { withCredentials: true }
+    );
+
+    const {accessToken} = response.data.value;
+    const user = authStorageService.getUserInfo();
+
+    if (user) {
+        authStorageService.setAuthData(accessToken, user);
+    } else {
+        authStorageService.updateAccessToken(accessToken);
+    }
+
+    return accessToken;
+};
+
 export const handleAuthError = async (error: AxiosError): Promise<never> => {
     const originalRequest = error.config as RetryableConfig;
 
@@ -15,20 +36,12 @@ export const handleAuthError = async (error: AxiosError): Promise<never> => {
         originalRequest._retry = true;
 
         try {
-            const response = await axios.post(
-                `${API_CONFIG.baseURL}${API_ENDPOINTS.AUTH.REFRESH}`,
-                {},
-                { withCredentials: true }
-            );
-
-            const {accessToken} = response.data.value;
-            const user = authStorageService.getUserInfo();
-
-            if (user) {
-                authStorageService.setAuthData(accessToken, user);
-            } else {
-                authStorageService.updateAccessToken(accessToken);
+            if (!refreshPromise) {
+                refreshPromise = refreshAccessToken().finally(() => {
+                    refreshPromise = null;
+                });
             }
+            const accessToken = await refreshPromise;
 
             if (originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${accessToken}`;
