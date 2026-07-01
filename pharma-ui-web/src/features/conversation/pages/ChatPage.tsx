@@ -295,12 +295,12 @@ export default function ChatPage() {
                             <div className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                                 msg.role === 'user'
                                     ? 'max-w-[85%] sm:max-w-[75%] bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap break-words'
-                                    : 'bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none'
+                                    : 'min-w-0 bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none'
                             }`}>
                                 {msg.role === 'user' ? msg.content : (
                                     <>
                                         {msg.thinking && (
-                                            <details className="mb-3 not-prose group">
+                                            <details className="mb-3 not-prose group overflow-hidden">
                                                 <summary className="cursor-pointer select-none list-none flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 transition-colors w-fit">
                                                     <svg className={`w-3.5 h-3.5 ${isThisMessageStreaming ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                                         <path strokeLinecap="round" d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
