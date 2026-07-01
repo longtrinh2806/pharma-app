@@ -248,8 +248,8 @@ export default function ChatPage() {
     if (!chatStarted) {
         return (
             <div className="flex-1 min-h-0 bg-white flex flex-col overflow-auto">
-                <div className="flex-1 flex flex-col items-center justify-center px-6 py-8">
-                    <h1 className="text-3xl font-semibold text-slate-800 mb-8 text-center">
+                <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-6 sm:py-8">
+                    <h1 className="text-2xl sm:text-3xl font-semibold text-slate-800 mb-6 sm:mb-8 text-center">
                         {getGreeting(tr.chat)}{firstName ? `, ${firstName}` : ''}
                     </h1>
 
@@ -281,7 +281,7 @@ export default function ChatPage() {
     /* ── Chat state ── */
     return (
         <div className="flex-1 min-h-0 bg-white flex flex-col">
-            <div ref={scrollContainerRef} onScroll={handleScrollContainer} className="flex-1 overflow-y-auto overflow-x-hidden px-4 py-6">
+            <div ref={scrollContainerRef} onScroll={handleScrollContainer} className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 sm:py-6">
                 <div className="max-w-3xl mx-auto space-y-6">
                     {messages.map((msg, i) => {
                         const isThisMessageStreaming = isStreaming && i === messages.length - 1;
@@ -292,9 +292,9 @@ export default function ChatPage() {
                                     <span className="text-white text-xs font-bold">AI</span>
                                 </div>
                             )}
-                            <div className={`max-w-[75%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                            <div className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                                 msg.role === 'user'
-                                    ? 'bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap break-words'
+                                    ? 'max-w-[85%] sm:max-w-[75%] bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap break-words'
                                     : 'bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none'
                             }`}>
                                 {msg.role === 'user' ? msg.content : (
@@ -312,7 +312,7 @@ export default function ChatPage() {
                                                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
                                                     </svg>
                                                 </summary>
-                                                <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate overflow-x-hidden break-words
+                                                <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate max-w-none overflow-hidden break-words
                                                     prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-headings:text-slate-600">
                                                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                                                         {msg.thinking}
@@ -347,7 +347,7 @@ export default function ChatPage() {
                 </div>
             </div>
 
-            <div className="px-4 pb-4 pt-2 max-w-2xl w-full mx-auto">
+            <div className="px-3 sm:px-4 pb-4 pt-2 max-w-2xl w-full mx-auto">
                 {inputBox}
             </div>
         </div>
