@@ -17,7 +17,7 @@
 
     <!-- NuGet package (default: CI / published builds) -->
     <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
-        <PackageReference Include="Pharma.SharedKernel.Application" Version="1.0.3" />
+        <PackageReference Include="Pharma.SharedKernel.Application" Version="1.0.6" />
     </ItemGroup>
 
     <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->
@@ -30,7 +30,7 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Features\Documents\DomainEventHandlers\" />
+      <Folder Include="Configurations\" />
     </ItemGroup>
 
 </Project>

@@ -169,9 +169,15 @@ public static class DependencyInjection
         #region OpenAI Configuration
 
         services.AddSingleton(_ => new EmbeddingClient(
-            model: "text-embedding-3-small",
-            apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY")!
+            model: Environment.GetEnvironmentVariable("OPENAI_EMBEDDING_MODEL") ?? "text-embedding-3-small",
+            apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? string.Empty
         ));
+
+        var embeddingVectorSize = int.TryParse(Environment.GetEnvironmentVariable("OPENAI_EMBEDDING_VECTOR_SIZE"), out var parsedVectorSize)
+            ? parsedVectorSize
+            : 1536;
+
+        services.AddSingleton(new EmbeddingOptions(embeddingVectorSize));
 
         #endregion
 
@@ -180,7 +186,7 @@ public static class DependencyInjection
         services.AddSingleton(_ => new QdrantClient(
             host: Environment.GetEnvironmentVariable("QDRANT_HOST") ?? "localhost",
             port: int.Parse(Environment.GetEnvironmentVariable("QDRANT_PORT") ?? "6334"),
-            apiKey: Environment.GetEnvironmentVariable("QDRANT_API_KEY")
+            apiKey: Environment.GetEnvironmentVariable("QDRANT_API_KEY") ?? string.Empty
         ));
 
         #endregion
@@ -188,7 +194,6 @@ public static class DependencyInjection
         services.AddScoped<IFileStorageService, MinioFileStorageService>();
         services.AddScoped<IPdfTextExtractor, PdfTextExtractor>();
         services.AddScoped<ITextChunkingService, TextChunkingService>();
-        services.AddScoped<IEmbeddingService, EmbeddingService>();
         services.AddScoped<IVectorStoreService, QdrantVectorStoreService>();
 
         services.AddSharedInfrastructure();

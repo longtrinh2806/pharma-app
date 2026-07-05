@@ -20,8 +20,6 @@ public partial class DocumentUploadedConsumer(
     IGenericRepository<DrugDocument> documentRepository
 ) : IConsumer<DocumentUploadedMessage>
 {
-    private const int EmbeddingVectorSize = 1536;
-
     public async Task Consume(ConsumeContext<DocumentUploadedMessage> context)
     {
         var message = context.Message;
@@ -100,7 +98,7 @@ public partial class DocumentUploadedConsumer(
         DrugDocument document,
         CancellationToken cancellationToken)
     {
-        await vectorStoreService.EnsureCollectionExistsAsync(collectionName, EmbeddingVectorSize, cancellationToken);
+        await vectorStoreService.EnsureCollectionExistsAsync(collectionName, cancellationToken);
 
         var embeddings = await embeddingService.GenerateEmbeddingsAsync(chunks, cancellationToken);
 

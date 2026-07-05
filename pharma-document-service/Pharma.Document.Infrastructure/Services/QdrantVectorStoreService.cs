@@ -1,19 +1,23 @@
 using Pharma.Document.Application.Services;
+using Pharma.Document.Infrastructure.Configurations;
 using Qdrant.Client;
 using Qdrant.Client.Grpc;
 
 namespace Pharma.Document.Infrastructure.Services;
 
-public class QdrantVectorStoreService(QdrantClient qdrantClient) : IVectorStoreService
+public class QdrantVectorStoreService(
+    QdrantClient qdrantClient,
+    EmbeddingOptions embeddingOptions
+) : IVectorStoreService
 {
-    public async Task EnsureCollectionExistsAsync(string collectionName, int vectorSize, CancellationToken cancellationToken = default)
+    public async Task EnsureCollectionExistsAsync(string collectionName, CancellationToken cancellationToken = default)
     {
         var exists = await qdrantClient.CollectionExistsAsync(collectionName, cancellationToken);
         if (!exists)
         {
             await qdrantClient.CreateCollectionAsync(
                 collectionName,
-                new VectorParams { Size = (ulong)vectorSize, Distance = Distance.Cosine },
+                new VectorParams { Size = (ulong)embeddingOptions.VectorSize, Distance = Distance.Cosine },
                 cancellationToken: cancellationToken
             );
         }

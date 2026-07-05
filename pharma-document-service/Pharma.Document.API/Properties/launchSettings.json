@@ -25,6 +25,8 @@
         "MINIO_ACCESS_KEY": "longtk5",
         "MINIO_SECRET_KEY": "12345678",
         "MINIO_DOCUMENTS_BUCKET": "pharma-documents",
+        "OPENAI_EMBEDDING_MODEL": "text-embedding-3-small",
+        "OPENAI_EMBEDDING_VECTOR_SIZE": "1536",
         "OPENAI_API_KEY": "",
         "QDRANT_HOST": "192.168.68.200",
         "QDRANT_PORT": "6334",
