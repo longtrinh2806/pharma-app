@@ -87,9 +87,9 @@ public sealed class AgentRunner(
                     {
                         return await toolExecutor.ExecuteAsync(toolUseBlock, cancellationToken);
                     }
-                    catch (Exception)
+                    catch (Exception ex)
                     {
-                        logger.LogError("Tool '{ToolName}' is not yet implemented.", toolUseBlock.Name);
+                        logger.LogError(ex, "Tool '{ToolName}' execution failed.", toolUseBlock.Name);
 
                         return new ToolExecutionResult(toolUseBlock.Id,
                             $"Tool '{toolUseBlock.Name}' is currently unavailable. Answer the user's question based on your medical knowledge without using external tools.",

@@ -15,6 +15,7 @@ using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure;
 using Pharma.SharedKernel.Infrastructure.Configurations;
 using Pharma.SharedKernel.Infrastructure.Persistence.Interceptors;
+using Qdrant.Client;
 using Serilog;
 
 namespace Pharma.AiAssistant.Infrastructure;
@@ -137,9 +138,6 @@ public static class DependencyInjection
 
         #endregion
 
-        services.AddSharedInfrastructure();
-        services.AddHttpContextAccessor();
-
         #region LLM Configuration
 
         var model = Environment.GetEnvironmentVariable("LLM_MODEL") ?? "gemma4:e4b";
@@ -178,8 +176,6 @@ public static class DependencyInjection
 
         services.AddSingleton(new ChatOptions(model, maxTokens, systemPrompt, maxTurns, thinkingEnabled));
 
-        #endregion
-
         var ollamaBaseUrl = Environment.GetEnvironmentVariable("OLLAMA_BASE_URL") ?? "http://localhost:11434";
         services.AddHttpClient<ILlmAdapter, OllamaLlmAdapter>(client =>
         {
@@ -187,15 +183,23 @@ public static class DependencyInjection
             client.Timeout = TimeSpan.FromSeconds(120);
         });
 
+        #endregion
+
+        #region Qdrant Configuration
+
+        services.AddSingleton(_ => new QdrantClient(
+            host: Environment.GetEnvironmentVariable("QDRANT_HOST") ?? "localhost",
+            port: int.TryParse(Environment.GetEnvironmentVariable("QDRANT_PORT"), out var qdrantPort) ? qdrantPort : 6334,
+            apiKey: Environment.GetEnvironmentVariable("QDRANT_API_KEY")
+        ));
+
+        services.AddSingleton<IVectorSearchService, QdrantVectorSearchService>();
+
+        #endregion
+
         #region Tools Configuration
 
-        var documentServiceUrl = Environment.GetEnvironmentVariable("DOCUMENT_SERVICE_URL") ?? "http://pharma-document-api:8080/";
-
-        services.AddHttpClient<ListDrugClassesTool>(client =>
-        {
-            client.BaseAddress = new Uri(documentServiceUrl);
-        });
-
+        services.AddSingleton<ListDrugClassesTool>();
         services.AddSingleton(sp =>
         {
             var toolRegistry = new ToolRegistry();
@@ -210,5 +214,8 @@ public static class DependencyInjection
 
         services.AddScoped<IAgentRunner, AgentRunner>();
         services.AddScoped<IStreamMessageHandler, StreamMessageHandler>();
+
+        services.AddSharedInfrastructure();
+        services.AddHttpContextAccessor();
     }
 }

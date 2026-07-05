@@ -22,7 +22,9 @@
         "LLM_MODEL": "gemma4:12b",
         "LLM_MAX_TOKENS": "4096",
         "LLM_THINKING_ENABLED": "true",
-        "DOCUMENT_SERVICE_URL": "https://pharmaapp.io.vn/"
+        "QDRANT_HOST": "localhost",
+        "QDRANT_PORT": "6334",
+        "QDRANT_API_KEY": "AndrewDangHocAI12345"
       }
     },
     "Docker": {

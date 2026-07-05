@@ -1,20 +1,15 @@
-using System.Net.Http.Headers;
-using System.Text.Json;
 using System.Text.Json.Nodes;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Models;
+using Pharma.AiAssistant.Application.Services;
 
 namespace Pharma.AiAssistant.Infrastructure.Tools;
 
 public sealed class ListDrugClassesTool(
-    HttpClient httpClient,
-    ILogger<ListDrugClassesTool> logger,
-    IHttpContextAccessor httpContextAccessor
+    IVectorSearchService vectorSearchService,
+    ILogger<ListDrugClassesTool> logger
 ) : IToolDefinition
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
-
     public string Name => "list_drug_classes";
 
     public string Description => "List all available drug classes in the knowledge base. Call this first when you don't know which drug class to search in.";
@@ -27,38 +22,28 @@ public sealed class ListDrugClassesTool(
 
     public async Task<ToolExecutionResult> ExecuteAsync(string toolUseId, JsonObject input, CancellationToken cancellationToken)
     {
-        var token = httpContextAccessor.HttpContext?.Request.Headers.Authorization.ToString();
-
-        if (!string.IsNullOrEmpty(token))
+        try
         {
-            httpClient.DefaultRequestHeaders.Authorization = AuthenticationHeaderValue.Parse(token);
+            logger.LogInformation("Executing tool: {ToolName} (ID: {ToolUseId})", Name, toolUseId);
+
+            var collections = await vectorSearchService.ListCollectionsAsync(cancellationToken);
+
+            if (collections.Count == 0)
+            {
+                return new ToolExecutionResult(toolUseId, "No drug classes found.", IsError: false);
+            }
+
+            var output = string.Join("\n", collections.Select(c => $"- {c.Replace("drug-class-", "")}"));
+
+            logger.LogInformation("Tool execution completed: {ToolName} (ID: {ToolUseId})", Name, toolUseId);
+
+            return new ToolExecutionResult(toolUseId, output, IsError: false);
         }
-
-        var drugClassesResponse = await httpClient.GetAsync("api/documentclass", cancellationToken);
-
-        if (!drugClassesResponse.IsSuccessStatusCode)
+        catch (Exception ex)
         {
-            return new ToolExecutionResult(toolUseId, $"Failed to retrieve drug classes: {drugClassesResponse.ReasonPhrase}", IsError: true);
+            logger.LogError(ex, "Error occurred while executing tool: {ToolName} (ID: {ToolUseId})", Name, toolUseId);
+
+            return new ToolExecutionResult(toolUseId, "An error occurred while fetching drug classes.", IsError: true);
         }
-        
-        var json = await drugClassesResponse.Content.ReadAsStringAsync(cancellationToken);
-        
-        logger.LogError("Drug classes response: {Response}", json);
-
-        var envelope = JsonSerializer.Deserialize<DrugClassListResponse>(json, JsonOptions);
-        var drugClasses = envelope?.Value;
-
-        if (drugClasses is null || drugClasses.Count == 0)
-        {
-            return new ToolExecutionResult(toolUseId, "No drug classes found.", IsError: true);
-        }
-        
-        var output = string.Join("\n", drugClasses.Select(c => $"- {c.DrugClassId}: {c.Name}"));
-
-        return new ToolExecutionResult(toolUseId, output, IsError: false);
     }
 }
-
-internal sealed record DrugClassListResponse(List<DrugClassDto> Value);
-
-internal sealed record DrugClassDto(Guid DrugClassId, string Name, string Description);
