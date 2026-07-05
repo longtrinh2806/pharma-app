@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using OpenAI.Embeddings;
 using Pharma.AiAssistant.Application.Features.Chat.Commands;
 using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
 using Pharma.AiAssistant.Application.Models;
@@ -199,16 +200,28 @@ public static class DependencyInjection
 
         #region Tools Configuration
 
+        services.AddSingleton<SearchDrugTool>();
         services.AddSingleton<ListDrugClassesTool>();
         services.AddSingleton(sp =>
         {
             var toolRegistry = new ToolRegistry();
-            toolRegistry.Register(new SearchDrugTool());
+
+            toolRegistry.Register(sp.GetRequiredService<SearchDrugTool>());
             toolRegistry.Register(sp.GetRequiredService<ListDrugClassesTool>());
+
             return toolRegistry;
         });
 
         services.AddSingleton<IToolExecutor, ToolExecutor>();
+
+        #endregion
+
+        #region OpenAI Configuration
+
+        services.AddSingleton(_ => new EmbeddingClient(
+            model: Environment.GetEnvironmentVariable("OPENAI_EMBEDDING_MODEL") ?? "text-embedding-3-small",
+            apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? string.Empty
+        ));
 
         #endregion
 

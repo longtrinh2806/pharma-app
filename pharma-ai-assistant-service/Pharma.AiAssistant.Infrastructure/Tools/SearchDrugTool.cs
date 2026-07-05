@@ -1,9 +1,16 @@
 using System.Text.Json.Nodes;
+using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Models;
+using Pharma.AiAssistant.Application.Services;
+using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.AiAssistant.Infrastructure.Tools;
 
-public sealed class SearchDrugTool : IToolDefinition
+public sealed class SearchDrugTool(
+    ILogger<SearchDrugTool> logger,
+    IEmbeddingService embeddingService,
+    IVectorSearchService vectorSearchService
+) : IToolDefinition
 {
     public string Name => "search_drug";
 
@@ -28,6 +35,46 @@ public sealed class SearchDrugTool : IToolDefinition
         ["required"] = new JsonArray { "query" }
     };
 
-    public Task<ToolExecutionResult> ExecuteAsync(string toolUseId, JsonObject input, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException("Vector search — implement in Phase 4");
+    public async Task<ToolExecutionResult> ExecuteAsync(string toolUseId, JsonObject input, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            logger.LogInformation("Executing tool: {ToolName} (ID: {ToolUseId})", Name, toolUseId);
+
+            var query = input["query"]?.GetValue<string>();
+            var drugClass = input["drug_class"]?.GetValue<string>();
+
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return new ToolExecutionResult(toolUseId, "Query parameter is required.", IsError: true);
+            }
+
+            var vector = await embeddingService.GenerateEmbeddingAsync(query, cancellationToken);
+
+            var results = await vectorSearchService.SearchAsync(
+                vector: vector,
+                collection: drugClass,
+                topK: 5,
+                cancellationToken: cancellationToken
+            );
+
+            if (results.Count == 0)
+            {
+                return new ToolExecutionResult(toolUseId, "No relevant drug information found.", IsError: false);
+            }
+
+            var context = string.Join("\n\n", results.Select(r =>
+                $"[{r.DrugName} — {r.FileName}] (score: {r.Score:F2})\n{r.ChunkText}"));
+
+            logger.LogInformation("Tool execution completed: {ToolName} (ID: {ToolUseId})", Name, toolUseId);
+
+            return new ToolExecutionResult(toolUseId, context, IsError: false);
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Error occurred while executing tool: {ToolName} (ID: {ToolUseId})", Name, toolUseId);
+
+            return new ToolExecutionResult(toolUseId, "An error occurred while searching for drug information.", IsError: true);
+        }
+    }
 }

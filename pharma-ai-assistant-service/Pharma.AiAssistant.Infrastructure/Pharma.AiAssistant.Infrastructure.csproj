@@ -25,7 +25,7 @@
 
     <!-- NuGet package (default: CI / published builds) -->
     <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
-        <PackageReference Include="Pharma.SharedKernel.Infrastructure" Version="1.0.5" />
+        <PackageReference Include="Pharma.SharedKernel.Infrastructure" Version="1.0.7" />
     </ItemGroup>
 
     <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->

@@ -22,7 +22,7 @@ public class QdrantVectorSearchService(
     {
         logger.LogInformation("Searching in collection: {Collection} with topK: {TopK}", collection, topK);
 
-        var collections = collection is not null
+        var collections = !string.IsNullOrWhiteSpace(collection)
             ? [$"drug-class-{collection}"]
             : await ListCollectionsAsync(cancellationToken);
 

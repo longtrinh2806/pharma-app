@@ -24,7 +24,9 @@
         "LLM_THINKING_ENABLED": "true",
         "QDRANT_HOST": "localhost",
         "QDRANT_PORT": "6334",
-        "QDRANT_API_KEY": "AndrewDangHocAI12345"
+        "QDRANT_API_KEY": "AndrewDangHocAI12345",
+        "OPENAI_EMBEDDING_MODEL": "text-embedding-3-small",
+        "OPENAI_API_KEY": ""
       }
     },
     "Docker": {
