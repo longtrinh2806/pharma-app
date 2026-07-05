@@ -20,6 +20,7 @@ public static class DependencyInjection
         services.AddScoped<AuditableEntityInterceptor>();
         services.AddScoped<ICachingService, RedisCachingService>();
         services.AddScoped<IEncryptionService, EncryptionService>();
+        services.AddScoped<IEmbeddingService, EmbeddingService>();
 
         services.AddHttpContextAccessor();
 
