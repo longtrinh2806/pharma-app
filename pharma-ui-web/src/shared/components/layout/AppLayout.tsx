@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { LanguageSwitcher } from '@/shared/components/ui';
 import { useAuth, useTranslation } from '@/shared/hooks';
-import { useConversationList } from '@/features/conversation/hooks/useConversationList';
+import { ConversationListProvider, useConversationListContext } from '@/features/conversation/context/ConversationListContext';
 import type { ConversationSummary } from '@/features/conversation/types';
 
 const PANEL_ICON = (
@@ -39,6 +39,14 @@ function groupConversations(conversations: ConversationSummary[], labels: { toda
 }
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
+    return (
+        <ConversationListProvider>
+            <AppLayoutInner>{children}</AppLayoutInner>
+        </ConversationListProvider>
+    );
+}
+
+function AppLayoutInner({ children }: { children: React.ReactNode }) {
     const navigate = useNavigate();
     const location = useLocation();
     const { user, logout, userProfile } = useAuth();
@@ -46,7 +54,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         ? location.pathname.split('/chat/')[1]
         : null;
     const { t } = useTranslation();
-    const { conversations, loading, hasMore, loadMore } = useConversationList();
+    const { conversations, loading, hasMore, loadMore } = useConversationListContext();
 
     const [showProfileDropdown, setShowProfileDropdown] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);

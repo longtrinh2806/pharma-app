@@ -1,9 +1,10 @@
 import { useState, useReducer, useRef, useEffect, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation, useAuth } from '@/shared/hooks';
 import { conversationService } from '@/features/conversation/services/conversationService';
+import { useConversationListContext } from '@/features/conversation/context/ConversationListContext';
 import type { ChatMessage } from '@/features/conversation/types';
 
 const SUGGESTIONS = [
@@ -131,6 +132,8 @@ export default function ChatPage() {
     const { t, locale } = useTranslation();
     const { userProfile, user } = useAuth();
     const { conversationId: urlConversationId } = useParams<{ conversationId?: string }>();
+    const navigate = useNavigate();
+    const { refresh: refreshConversationList } = useConversationListContext();
     const tr = t();
 
     const [state, dispatch] = useReducer(chatReducer, initialState);
@@ -140,6 +143,7 @@ export default function ChatPage() {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const userScrolledUp = useRef(false);
+    const justCreatedConversationIdRef = useRef<string | null>(null);
 
     const { phase, messages, conversationId, chatStarted, activeToolName } = state;
     const isLoading = phase === 'loading';
@@ -149,6 +153,11 @@ export default function ChatPage() {
     useEffect(() => {
         if (!urlConversationId) {
             dispatch({ type: 'RESET' });
+            return;
+        }
+
+        if (justCreatedConversationIdRef.current === urlConversationId) {
+            justCreatedConversationIdRef.current = null;
             return;
         }
 
@@ -188,9 +197,12 @@ export default function ChatPage() {
 
         try {
             let convId = conversationId;
+            const isNewConversation = !convId;
             if (!convId) {
                 convId = await conversationService.createConversation();
                 dispatch({ type: 'SET_CONVERSATION_ID', id: convId });
+                justCreatedConversationIdRef.current = convId;
+                navigate(`/chat/${convId}`, { replace: true });
             }
 
             dispatch({ type: 'STREAM_START' });
@@ -203,10 +215,11 @@ export default function ChatPage() {
             });
 
             dispatch({ type: 'STREAM_DONE' });
+            if (isNewConversation) refreshConversationList();
         } catch {
             dispatch({ type: 'ERROR' });
         }
-    }, [phase, conversationId]);
+    }, [phase, conversationId, navigate, refreshConversationList]);
 
     const inputBox = (
         <div className="bg-white border border-slate-200 rounded-3xl shadow-sm focus-within:border-slate-300 focus-within:shadow-md transition-all">
@@ -295,7 +308,7 @@ export default function ChatPage() {
                             <div className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                                 msg.role === 'user'
                                     ? 'max-w-[85%] sm:max-w-[75%] bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap break-words'
-                                    : 'min-w-0 bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none'
+                                    : 'min-w-0 bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none wrap-anywhere'
                             }`}>
                                 {msg.role === 'user' ? msg.content : (
                                     <>
@@ -312,8 +325,9 @@ export default function ChatPage() {
                                                         <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
                                                     </svg>
                                                 </summary>
-                                                <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate max-w-none overflow-hidden break-words
-                                                    prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-headings:text-slate-600">
+                                                <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate max-w-none overflow-hidden wrap-anywhere
+                                                    prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-headings:text-slate-600
+                                                    prose-pre:whitespace-pre-wrap prose-pre:break-words">
                                                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
                                                         {msg.thinking}
                                                     </ReactMarkdown>

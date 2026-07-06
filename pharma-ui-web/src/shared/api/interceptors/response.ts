@@ -10,23 +10,31 @@ interface RetryableConfig extends InternalAxiosRequestConfig {
 
 let refreshPromise: Promise<string> | null = null;
 
-const refreshAccessToken = async (): Promise<string> => {
-    const response = await axios.post(
-        `${API_CONFIG.baseURL}${API_ENDPOINTS.AUTH.REFRESH}`,
-        {},
-        { withCredentials: true }
-    );
+export const refreshAccessToken = async (): Promise<string> => {
+    if (!refreshPromise) {
+        refreshPromise = (async () => {
+            const response = await axios.post(
+                `${API_CONFIG.baseURL}${API_ENDPOINTS.AUTH.REFRESH}`,
+                {},
+                { withCredentials: true }
+            );
 
-    const {accessToken} = response.data.value;
-    const user = authStorageService.getUserInfo();
+            const {accessToken} = response.data.value;
+            const user = authStorageService.getUserInfo();
 
-    if (user) {
-        authStorageService.setAuthData(accessToken, user);
-    } else {
-        authStorageService.updateAccessToken(accessToken);
+            if (user) {
+                authStorageService.setAuthData(accessToken, user);
+            } else {
+                authStorageService.updateAccessToken(accessToken);
+            }
+
+            return accessToken;
+        })().finally(() => {
+            refreshPromise = null;
+        });
     }
 
-    return accessToken;
+    return refreshPromise;
 };
 
 export const handleAuthError = async (error: AxiosError): Promise<never> => {
@@ -36,12 +44,7 @@ export const handleAuthError = async (error: AxiosError): Promise<never> => {
         originalRequest._retry = true;
 
         try {
-            if (!refreshPromise) {
-                refreshPromise = refreshAccessToken().finally(() => {
-                    refreshPromise = null;
-                });
-            }
-            const accessToken = await refreshPromise;
+            const accessToken = await refreshAccessToken();
 
             if (originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${accessToken}`;
