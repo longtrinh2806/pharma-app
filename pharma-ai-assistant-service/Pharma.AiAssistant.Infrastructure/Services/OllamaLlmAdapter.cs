@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
@@ -11,7 +12,7 @@ using Pharma.AiAssistant.Infrastructure.Tools;
 
 namespace Pharma.AiAssistant.Infrastructure.Services;
 
-public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolRegistry) : ILlmAdapter
+public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolRegistry, ILogger<OllamaLlmAdapter> logger) : ILlmAdapter
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -21,7 +22,7 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
         CancellationToken cancellationToken = default)
     {
         var tools = BuildTools();
-        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: false, tools);
+        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: false, tools, BuildOptions());
 
         var response = await httpClient.PostAsJsonAsync("/api/chat", request, cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -52,7 +53,7 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var tools = BuildTools();
-        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: true, Tools: tools);
+        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: true, Tools: tools, Options: BuildOptions());
 
         using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/api/chat");
         httpRequest.Content = JsonContent.Create(request);
@@ -97,6 +98,11 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
             {
                 totalInputTokens = chunk.PromptEvalCount ?? 0;
                 totalOutputTokens = chunk.EvalCount ?? 0;
+
+                logger.LogInformation(
+                    "Ollama stream done. Reason: {DoneReason}, InputTokens: {InputTokens}, OutputTokens: {OutputTokens}",
+                    chunk.DoneReason, totalInputTokens, totalOutputTokens);
+
                 break;
             }
 
@@ -111,6 +117,8 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
 
     #region Private Helpers
 
+    private static OllamaOptions BuildOptions() => new(NumCtx: 16384);
+
     private List<OllamaTool>? BuildTools()
     {
         var tools = toolRegistry.GetAll();
@@ -122,7 +130,7 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
         )).ToList();
     }
 
-    private static List<OllamaMessage> BuildMessages(IList<LlmMessage> messages, ChatOptions options)
+    private static List<OllamaMessage> BuildMessages(IList<LlmMessage> conversation, ChatOptions options)
     {
         var result = new List<OllamaMessage>();
 
@@ -135,10 +143,36 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
             result.Add(new OllamaMessage("system", Content: systemContent, ToolCalls: null));
         }
 
-        foreach (var m in messages)
+        foreach (var message in conversation)
         {
-            var text = m.Content.OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
-            result.Add(new OllamaMessage(m.Role, Content: text, ToolCalls: null));
+            // Tool results must be fed back as role "tool" so the model sees them —
+            // otherwise it re-calls the same tool every turn until MaxTurns (loop).
+            var toolResults = message.Content.OfType<ToolResultBlock>().ToList();
+            if (toolResults.Count > 0)
+            {
+                foreach (var toolResult in toolResults)
+                {
+                    result.Add(new OllamaMessage("tool", Content: toolResult.Content, ToolCalls: null));
+                }
+
+                continue;
+            }
+
+            var text = message.Content.OfType<TextBlock>().FirstOrDefault()?.Text ?? "";
+
+            // Preserve the assistant's tool calls so the tool results have context to attach to.
+            var toolUses = message.Content.OfType<ToolUseBlock>().ToList();
+            if (toolUses.Count > 0)
+            {
+                var calls = toolUses
+                    .Select(t => new OllamaToolCall(new OllamaToolCallFunction(t.Name, t.Input)))
+                    .ToList();
+
+                result.Add(new OllamaMessage(message.Role, Content: text, ToolCalls: calls));
+                continue;
+            }
+
+            result.Add(new OllamaMessage(message.Role, Content: text, ToolCalls: null));
         }
 
         return result;
@@ -148,7 +182,11 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
         string Model,
         List<OllamaMessage> Messages,
         bool Stream,
-        List<OllamaTool>? Tools);
+        List<OllamaTool>? Tools,
+        OllamaOptions? Options = null);
+
+    private record OllamaOptions(
+        [property: JsonPropertyName("num_ctx")] int NumCtx);
 
     private record OllamaMessage(
         string Role,
@@ -168,7 +206,8 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
         OllamaMessage? Message,
         bool Done,
         [property: JsonPropertyName("prompt_eval_count")] int? PromptEvalCount,
-        [property: JsonPropertyName("eval_count")] int? EvalCount
+        [property: JsonPropertyName("eval_count")] int? EvalCount,
+        [property: JsonPropertyName("done_reason")] string? DoneReason
     );
 
     #endregion
