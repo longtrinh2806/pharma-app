@@ -8,7 +8,8 @@ import {useProfileQuery} from '@/features/user/hooks/useProfileQuery';
 import {conversationService} from '@/features/conversation/services/conversationService';
 import {useConversationDetailQuery} from '@/features/conversation/hooks/useConversationDetailQuery';
 import {conversationKeys} from '@/features/conversation/queryKeys';
-import type {ChatMessage} from '@/features/conversation/types';
+import {ReasoningTimeline} from '@/features/conversation/components/ReasoningTimeline';
+import type {ChatMessage, Source} from '@/features/conversation/types';
 
 const SUGGESTIONS = [
     {key: 'drugInteraction', icon: '💊', en: 'Drug interactions', vi: 'Tương tác thuốc'},
@@ -33,7 +34,6 @@ interface ChatState {
     messages: ChatMessage[];
     conversationId: string | null;
     chatStarted: boolean;
-    activeToolName: string | null;
     needsServerLoad: boolean;
 }
 
@@ -49,6 +49,7 @@ type ChatAction =
     | { type: 'APPEND_THINKING'; chunk: string }
     | { type: 'TOOL_USE'; toolName: string }
     | { type: 'TOOL_DONE' }
+    | { type: 'SOURCES'; sources: Source[] }
     | { type: 'STREAM_DONE' }
     | { type: 'ERROR' };
 
@@ -57,7 +58,6 @@ const initialState: ChatState = {
     messages: [],
     conversationId: null,
     chatStarted: false,
-    activeToolName: null,
     needsServerLoad: false,
 };
 
@@ -96,7 +96,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
             return {
                 ...state,
                 phase: 'streaming',
-                messages: [...state.messages, {role: 'assistant', content: ''}],
+                messages: [...state.messages, {role: 'assistant', content: '', steps: []}],
             };
 
         case 'APPEND_TEXT': {
@@ -109,15 +109,51 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         case 'APPEND_THINKING': {
             const msgs = [...state.messages];
             const last = msgs[msgs.length - 1];
-            msgs[msgs.length - 1] = {...last, thinking: (last.thinking ?? '') + action.chunk};
+            const steps = last.steps ?? [];
+            const lastStep = steps[steps.length - 1];
+            const newSteps = lastStep?.kind === 'thinking'
+                ? [...steps.slice(0, -1), {...lastStep, text: lastStep.text + action.chunk}]
+                : [...steps, {kind: 'thinking' as const, text: action.chunk}];
+            msgs[msgs.length - 1] = {...last, steps: newSteps};
             return {...state, messages: msgs};
         }
 
-        case 'TOOL_USE':
-            return {...state, activeToolName: action.toolName};
+        case 'TOOL_USE': {
+            const msgs = [...state.messages];
+            const last = msgs[msgs.length - 1];
+            const steps = [...(last.steps ?? []), {
+                kind: 'tool' as const,
+                toolName: action.toolName,
+                status: 'running' as const
+            }];
+            msgs[msgs.length - 1] = {...last, steps};
+            return {...state, messages: msgs};
+        }
 
-        case 'TOOL_DONE':
-            return {...state, activeToolName: null};
+        case 'TOOL_DONE': {
+            const msgs = [...state.messages];
+            const last = msgs[msgs.length - 1];
+            const steps = (last.steps ?? []).map(s =>
+                s.kind === 'tool' && s.status === 'running' ? {...s, status: 'done' as const} : s
+            );
+            msgs[msgs.length - 1] = {...last, steps: [...steps, {kind: 'done' as const}]};
+            return {...state, messages: msgs};
+        }
+
+        case 'SOURCES': {
+            const msgs = [...state.messages];
+            const last = msgs[msgs.length - 1];
+            const steps = [...(last.steps ?? [])];
+            for (let i = steps.length - 1; i >= 0; i--) {
+                const step = steps[i];
+                if (step.kind === 'tool' && !step.sources) {
+                    steps[i] = {...step, sources: action.sources};
+                    break;
+                }
+            }
+            msgs[msgs.length - 1] = {...last, steps};
+            return {...state, messages: msgs};
+        }
 
         case 'STREAM_DONE':
             return {...state, phase: 'idle'};
@@ -131,7 +167,7 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
             } else {
                 msgs.push({role: 'assistant', content: errorMsg});
             }
-            return {...state, phase: 'idle', activeToolName: null, messages: msgs};
+            return {...state, phase: 'idle', messages: msgs};
         }
 
         default:
@@ -157,7 +193,7 @@ export default function ChatPage() {
     const userScrolledUp = useRef(false);
     const justCreatedConversationIdRef = useRef<string | null>(null);
 
-    const {phase, messages, conversationId, chatStarted, activeToolName, needsServerLoad} = state;
+    const {phase, messages, conversationId, chatStarted, needsServerLoad} = state;
     const isLoading = phase === 'loading';
     const isStreaming = phase === 'streaming';
     const firstName = userProfile?.firstName || user?.email?.split('@')[0] || '';
@@ -194,17 +230,29 @@ export default function ChatPage() {
         }
     }, [conversationDetail, isDetailError, needsServerLoad]);
 
-    useEffect(() => {
-        if (!userScrolledUp.current) {
-            messagesEndRef.current?.scrollIntoView({behavior: 'smooth'});
-        }
-    }, [messages, phase]);
+    const isAutoScrollingRef = useRef(false);
 
     const handleScrollContainer = useCallback(() => {
+        if (isAutoScrollingRef.current) return;
         const el = scrollContainerRef.current;
         if (!el) return;
         userScrolledUp.current = el.scrollHeight - el.scrollTop - el.clientHeight > 100;
     }, []);
+
+    useEffect(() => {
+        const el = scrollContainerRef.current;
+        if (!el || userScrolledUp.current) return;
+
+        isAutoScrollingRef.current = true;
+        if (phase === 'streaming') {
+            el.scrollTop = el.scrollHeight;
+        } else {
+            messagesEndRef.current?.scrollIntoView({behavior: 'smooth'});
+        }
+        requestAnimationFrame(() => {
+            isAutoScrollingRef.current = false;
+        });
+    }, [messages, phase]);
 
     const handleSend = useCallback(async () => {
         const text = textareaRef.current?.value.trim() ?? '';
@@ -233,6 +281,7 @@ export default function ChatPage() {
                 onText: chunk => dispatch({type: 'APPEND_TEXT', chunk}),
                 onThinking: chunk => dispatch({type: 'APPEND_THINKING', chunk}),
                 onToolUse: toolName => dispatch({type: 'TOOL_USE', toolName}),
+                onSources: sources => dispatch({type: 'SOURCES', sources}),
                 onDone: () => dispatch({type: 'TOOL_DONE'}),
             });
 
@@ -246,7 +295,7 @@ export default function ChatPage() {
 
     const inputBox = (
         <div
-            className="bg-white border border-slate-200 rounded-3xl shadow-sm focus-within:border-slate-300 focus-within:shadow-md transition-all">
+            className="bg-bg-000 border border-bg-400 rounded-3xl shadow-sm focus-within:border-text-400 focus-within:shadow-md transition-all">
             <textarea
                 ref={textareaRef}
                 rows={1}
@@ -263,7 +312,7 @@ export default function ChatPage() {
                     }
                 }}
                 placeholder={tr.chat.messagePlaceholder}
-                className="w-full resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed px-5 pt-4 pb-2"
+                className="w-full resize-none bg-transparent text-sm text-text-000 placeholder-text-400 outline-none leading-relaxed px-5 pt-4 pb-2"
                 style={{minHeight: '28px', maxHeight: '200px'}}
             />
             <div className="flex items-center justify-end px-3 pb-3">
@@ -284,9 +333,9 @@ export default function ChatPage() {
     /* ── Welcome state ── */
     if (!chatStarted) {
         return (
-            <div className="flex-1 min-h-0 bg-white flex flex-col overflow-auto">
+            <div className="flex-1 min-h-0 bg-bg-100 flex flex-col overflow-auto">
                 <div className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-6 sm:py-8">
-                    <h1 className="text-2xl sm:text-3xl font-semibold text-slate-800 mb-6 sm:mb-8 text-center">
+                    <h1 className="text-2xl sm:text-3xl font-semibold text-text-000 mb-6 sm:mb-8 text-center">
                         {getGreeting(tr.chat)}{firstName ? `, ${firstName}` : ''}
                     </h1>
 
@@ -303,7 +352,7 @@ export default function ChatPage() {
                                         textareaRef.current.focus();
                                     }
                                 }}
-                                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-bg-400 text-sm text-text-200 hover:bg-bg-200 hover:border-text-400 transition-colors"
                             >
                                 <span>{s.icon}</span>
                                 <span>{locale === 'vi' ? s.vi : s.en}</span>
@@ -317,7 +366,7 @@ export default function ChatPage() {
 
     /* ── Chat state ── */
     return (
-        <div className="flex-1 min-h-0 bg-white flex flex-col">
+        <div className="flex-1 min-h-0 bg-bg-100 flex flex-col">
             <div ref={scrollContainerRef} onScroll={handleScrollContainer}
                  className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 sm:py-6">
                 <div className="max-w-3xl mx-auto space-y-6">
@@ -331,43 +380,16 @@ export default function ChatPage() {
                                         <span className="text-white text-xs font-bold">AI</span>
                                     </div>
                                 )}
-                                <div className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                                <div className={`text-sm leading-relaxed ${
                                     msg.role === 'user'
-                                        ? 'max-w-[85%] sm:max-w-[75%] bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap wrap-break-word'
-                                        : 'min-w-0 bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none wrap-anywhere'
+                                        ? 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-sm px-4 py-3 bg-bg-300 text-text-000 whitespace-pre-wrap wrap-break-word'
+                                        : 'min-w-0 w-full text-text-000 prose prose-sm prose-slate max-w-none wrap-anywhere'
                                 }`}>
                                     {msg.role === 'user' ? msg.content : (
                                         <>
-                                            {msg.thinking && (
-                                                <details className="mb-3 not-prose group overflow-hidden">
-                                                    <summary
-                                                        className="cursor-pointer select-none list-none flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 transition-colors w-fit">
-                                                        <svg
-                                                            className={`w-3.5 h-3.5 ${isThisMessageStreaming ? 'animate-spin' : ''}`}
-                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                            strokeWidth="2">
-                                                            <path strokeLinecap="round"
-                                                                  d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>
-                                                        </svg>
-                                                        <span className="font-medium">
-                                                        {isThisMessageStreaming && activeToolName ? `Searching ${activeToolName}...` : 'Thinking'}
-                                                    </span>
-                                                        <svg
-                                                            className="w-2.5 h-2.5 ml-0.5 transition-transform group-open:rotate-90"
-                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                            strokeWidth="2.5">
-                                                            <path strokeLinecap="round" strokeLinejoin="round"
-                                                                  d="M9 18l6-6-6-6"/>
-                                                        </svg>
-                                                    </summary>
-                                                    <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate max-w-none overflow-hidden wrap-anywhere
-                                                    prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-headings:text-slate-600
-                                                    prose-pre:whitespace-pre-wrap prose-pre:wrap-break-word">
-                                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                                            {msg.thinking}
-                                                        </ReactMarkdown>
-                                                    </div>
-                                                </details>
+                                            {msg.steps && msg.steps.length > 0 && (
+                                                <ReasoningTimeline steps={msg.steps}
+                                                                   isStreaming={isThisMessageStreaming}/>
                                             )}
                                             <ReactMarkdown remarkPlugins={[remarkGfm]}>
                                                 {msg.content}
@@ -386,13 +408,13 @@ export default function ChatPage() {
                                 <span className="text-white text-xs font-bold">AI</span>
                             </div>
                             <div
-                                className="bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1 items-center">
+                                className="px-1 py-3 flex gap-1 items-center">
                                 <span
-                                    className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0ms]"/>
+                                    className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:0ms]"/>
                                 <span
-                                    className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:150ms]"/>
+                                    className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:150ms]"/>
                                 <span
-                                    className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:300ms]"/>
+                                    className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:300ms]"/>
                             </div>
                         </div>
                     )}

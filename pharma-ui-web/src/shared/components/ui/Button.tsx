@@ -24,9 +24,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         shadow-sm hover:shadow-md
       `,
             secondary: `
-        bg-gray-100 text-gray-700
-        hover:bg-gray-200
-        active:bg-gray-300
+        bg-bg-300 text-text-200
+        hover:bg-bg-400
+        active:bg-bg-400
       `,
         };
 

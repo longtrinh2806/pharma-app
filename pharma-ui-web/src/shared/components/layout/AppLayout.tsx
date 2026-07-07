@@ -135,7 +135,7 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
     });
 
     return (
-        <div className="h-screen bg-slate-50 flex overflow-hidden">
+        <div className="h-screen bg-bg-200 flex overflow-hidden">
             {/* Mobile overlay */}
             {sidebarOpen && (
                 <div
@@ -146,13 +146,13 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
 
             {/* Sidebar */}
             <aside
-                className={`fixed inset-y-0 left-0 z-40 bg-white border-r border-slate-200 flex flex-col shrink-0 overflow-hidden transition-all duration-200 lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0 w-60' : '-translate-x-full w-60'} ${sidebarCollapsed ? 'lg:w-14' : 'lg:w-60'}`}>
+                className={`fixed inset-y-0 left-0 z-40 bg-bg-100 border-r border-bg-400 flex flex-col shrink-0 overflow-hidden transition-all duration-200 lg:static lg:translate-x-0 ${sidebarOpen ? 'translate-x-0 w-60' : '-translate-x-full w-60'} ${sidebarCollapsed ? 'lg:w-14' : 'lg:w-60'}`}>
 
                 {/* Sidebar header */}
-                <div className="h-14 flex items-center border-b border-slate-100 shrink-0 px-3">
+                <div className="h-14 flex items-center border-b border-bg-300 shrink-0 px-3">
                     {/* App name: always on mobile; on desktop only when not collapsed */}
                     <span
-                        className={`font-bold text-slate-800 text-base tracking-tight flex-1 pl-1 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
+                        className={`font-bold text-text-000 text-base tracking-tight flex-1 pl-1 ${sidebarCollapsed ? 'lg:hidden' : ''}`}>
                         Pharma App
                     </span>
 
@@ -160,7 +160,7 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                     {!sidebarCollapsed && (
                         <button
                             onClick={() => setSidebarCollapsed(true)}
-                            className="hidden lg:flex p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="hidden lg:flex p-1.5 text-text-400 hover:text-text-200 hover:bg-bg-300 rounded-lg transition-colors"
                         >
                             {PANEL_ICON}
                         </button>
@@ -170,7 +170,7 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                     {sidebarCollapsed && (
                         <button
                             onClick={() => setSidebarCollapsed(false)}
-                            className="hidden lg:flex mx-auto p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors"
+                            className="hidden lg:flex mx-auto p-1.5 text-text-400 hover:text-text-200 hover:bg-bg-300 rounded-lg transition-colors"
                         >
                             {PANEL_ICON}
                         </button>
@@ -178,16 +178,16 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                 </div>
 
                 {/* Actions section */}
-                <div className={`border-b border-slate-100 shrink-0 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
+                <div className={`border-b border-bg-300 shrink-0 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
                     <button
                         onClick={() => {
                             navigate('/chat');
                             setSidebarOpen(false);
                         }}
                         title={tr.chat.newChat}
-                        className={`flex items-center rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors ${sidebarCollapsed ? 'w-full justify-center p-2' : 'gap-2.5 w-full px-3 py-2'}`}
+                        className={`flex items-center rounded-lg text-sm font-medium text-text-200 hover:bg-bg-300 transition-colors ${sidebarCollapsed ? 'w-full justify-center p-2' : 'gap-2.5 w-full px-3 py-2'}`}
                     >
-                        <svg className="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 20 20" fill="none"
+                        <svg className="w-4 h-4 text-text-400 shrink-0" viewBox="0 0 20 20" fill="none"
                              stroke="currentColor" strokeWidth="2">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M10 4v12M4 10h12"/>
                         </svg>
@@ -201,12 +201,12 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                 ) : (
                     <div ref={listRef} className="flex-1 overflow-y-auto">
                         {conversations.length === 0 && !loading && (
-                            <p className="text-xs text-slate-400 text-center px-4 py-8">{tr.chat.noConversations}</p>
+                            <p className="text-xs text-text-400 text-center px-4 py-8">{tr.chat.noConversations}</p>
                         )}
 
                         {groups.map(group => (
                             <div key={group.label} className="pt-3">
-                                <p className="text-xs font-medium text-slate-400 px-4 pb-1">{group.label}</p>
+                                <p className="text-xs font-medium text-text-400 px-4 pb-1">{group.label}</p>
                                 {group.items.map(conv => (
                                     <button
                                         key={conv.conversationId}
@@ -214,7 +214,7 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                                             navigate(`/chat/${conv.conversationId}`);
                                             setSidebarOpen(false);
                                         }}
-                                        className={`w-full text-left px-4 py-2 text-sm truncate transition-colors ${conv.conversationId === activeConversationId ? 'bg-slate-100 text-slate-900 font-medium' : 'text-slate-700 hover:bg-slate-50'}`}
+                                        className={`w-full text-left px-4 py-2 text-sm truncate transition-colors ${conv.conversationId === activeConversationId ? 'bg-bg-300 text-text-000 font-medium' : 'text-text-200 hover:bg-bg-200'}`}
                                     >
                                         {conv.title || tr.chat.newConversation}
                                     </button>
@@ -223,7 +223,7 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                         ))}
 
                         {loading && (
-                            <p className="text-xs text-slate-400 text-center py-4">{tr.chat.loadingConversations}</p>
+                            <p className="text-xs text-text-400 text-center py-4">{tr.chat.loadingConversations}</p>
                         )}
 
                         <div ref={sentinelRef} className="h-4"/>
@@ -231,28 +231,28 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                 )}
 
                 {/* Bottom: Profile */}
-                <div className={`border-t border-slate-100 shrink-0 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
+                <div className={`border-t border-bg-300 shrink-0 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
                     <div ref={dropdownRef} className="relative">
                         <button
                             onClick={() => setShowProfileDropdown(v => !v)}
                             title={sidebarCollapsed ? displayName : undefined}
-                            className={`flex items-center rounded-lg w-full hover:bg-slate-50 transition-colors ${sidebarCollapsed ? 'justify-center p-1' : 'gap-2.5 px-2 py-1.5'}`}
+                            className={`flex items-center rounded-lg w-full hover:bg-bg-200 transition-colors ${sidebarCollapsed ? 'justify-center p-1' : 'gap-2.5 px-2 py-1.5'}`}
                         >
                             <div
                                 className="w-7 h-7 rounded-full bg-slate-900 flex items-center justify-center font-bold text-xs text-white shrink-0">
                                 {getInitial()}
                             </div>
                             {!sidebarCollapsed && (
-                                <span className="text-sm font-medium text-slate-700 truncate">{displayName}</span>
+                                <span className="text-sm font-medium text-text-200 truncate">{displayName}</span>
                             )}
                         </button>
 
                         {showProfileDropdown && (
                             <div
-                                className="absolute bottom-full left-0 mb-1 w-56 bg-white rounded-xl shadow-xl py-1.5 z-50 border border-slate-100">
-                                <div className="px-4 py-2.5 border-b border-slate-100 mb-1">
-                                    <p className="text-sm font-semibold text-slate-800 truncate">{displayName}</p>
-                                    <p className="text-xs text-slate-400 truncate">{userProfile?.email ?? user?.email}</p>
+                                className="absolute bottom-full left-0 mb-1 w-56 bg-bg-000 rounded-xl shadow-xl py-1.5 z-50 border border-bg-300">
+                                <div className="px-4 py-2.5 border-b border-bg-300 mb-1">
+                                    <p className="text-sm font-semibold text-text-000 truncate">{displayName}</p>
+                                    <p className="text-xs text-text-400 truncate">{userProfile?.email ?? user?.email}</p>
                                 </div>
 
                                 {DROPDOWN_ITEMS.map(({label, path, icon}) => (
@@ -262,9 +262,9 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                                             setShowProfileDropdown(false);
                                             navigate(path);
                                         }}
-                                        className="w-full text-left px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-3 transition-colors"
+                                        className="w-full text-left px-4 py-2.5 text-sm text-text-200 hover:bg-bg-200 flex items-center gap-3 transition-colors"
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-slate-400"
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-text-400"
                                              viewBox="0 0 20 20" fill="currentColor">
                                             {icon}
                                         </svg>
@@ -272,7 +272,7 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
                                     </button>
                                 ))}
 
-                                <div className="border-t border-slate-100 mt-1 pt-1">
+                                <div className="border-t border-bg-300 mt-1 pt-1">
                                     <button
                                         onClick={() => {
                                             setShowProfileDropdown(false);
@@ -300,9 +300,9 @@ function AppLayoutInner({children}: { children: React.ReactNode }) {
             <div className="flex-1 flex flex-col min-w-0">
                 {/* Header — mobile hamburger + language switcher */}
                 <header
-                    className="h-14 bg-white border-b border-slate-200 flex items-center px-4 sm:px-6 gap-4 shrink-0 lg:border-b-0">
+                    className="h-14 bg-bg-100 border-b border-bg-400 flex items-center px-4 sm:px-6 gap-4 shrink-0 lg:border-b-0">
                     <button
-                        className="lg:hidden p-2 -ml-1 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                        className="lg:hidden p-2 -ml-1 text-text-200 hover:bg-bg-300 rounded-lg transition-colors"
                         onClick={() => setSidebarOpen(v => !v)}
                         aria-label="Open menu"
                     >

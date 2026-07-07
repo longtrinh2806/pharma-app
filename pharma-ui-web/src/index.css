@@ -1,2 +1,16 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+@theme {
+    --color-bg-000: hsl(0 0% 100%);
+    --color-bg-100: hsl(60 14% 97%);
+    --color-bg-200: hsl(60 11% 95%);
+    --color-bg-300: hsl(45 12% 93%);
+    --color-bg-400: hsl(50 11% 89%);
+
+    --color-text-000: hsl(0 0% 7%);
+    --color-text-200: hsl(60 3% 21%);
+    --color-text-400: hsl(43 3% 47%);
+
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}

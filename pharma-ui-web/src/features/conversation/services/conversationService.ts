@@ -3,7 +3,7 @@ import {API_ENDPOINTS} from '@/shared/api/endpoints';
 import {authStorageService} from '@/shared/services/authStorage.service';
 import {refreshAccessToken} from '@/shared/api/interceptors/response';
 import {AUTH_ROUTES} from '@/shared/constants';
-import type {ConversationPage, ConversationDetail} from '@/features/conversation/types';
+import type {ConversationPage, ConversationDetail, Source} from '@/features/conversation/types';
 
 class ConversationService {
     private static instance: ConversationService;
@@ -65,6 +65,7 @@ class ConversationService {
             onText: (text: string) => void;
             onThinking?: (thinking: string) => void;
             onToolUse?: (toolName: string) => void;
+            onSources?: (sources: Source[]) => void;
             onDone?: () => void;
         },
     ): Promise<void> {
@@ -112,11 +113,13 @@ class ConversationService {
                     type: string;
                     text?: string;
                     thinking?: string;
-                    block?: { name: string }
+                    block?: { name: string };
+                    sources?: Source[];
                 };
                 if (evt.type === 'text' && evt.text) callbacks.onText(evt.text);
                 if (evt.type === 'thinking' && evt.thinking) callbacks.onThinking?.(evt.thinking);
                 if (evt.type === 'tool_use' && evt.block) callbacks.onToolUse?.(evt.block.name);
+                if (evt.type === 'sources' && evt.sources) callbacks.onSources?.(evt.sources);
                 if (evt.type === 'done') callbacks.onDone?.();
             } catch (err) {
                 console.warn('Malformed SSE chunk — skipped:', raw, err);

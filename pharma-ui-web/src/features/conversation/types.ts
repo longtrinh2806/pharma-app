@@ -22,8 +22,20 @@ export interface ConversationDetail {
     messages: ChatMessageResponse[];
 }
 
+export interface Source {
+    drugName: string;
+    fileName: string;
+    score: number;
+    chunkText: string;
+}
+
+export type ReasoningStep =
+    | { kind: 'thinking'; text: string }
+    | { kind: 'tool'; toolName: string; status: 'running' | 'done'; sources?: Source[] }
+    | { kind: 'done' };
+
 export interface ChatMessage {
     role: 'user' | 'assistant';
     content: string;
-    thinking?: string;
+    steps?: ReasoningStep[];
 }
