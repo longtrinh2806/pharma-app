@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useTranslation, useAuth } from '@/shared/hooks';
+import { useProfileQuery } from '@/features/user/hooks/useProfileQuery';
 import { conversationService } from '@/features/conversation/services/conversationService';
 import { useConversationListContext } from '@/features/conversation/context/ConversationListContext';
 import type { ChatMessage } from '@/features/conversation/types';
@@ -130,7 +131,8 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
 
 export default function ChatPage() {
     const { t, locale } = useTranslation();
-    const { userProfile, user } = useAuth();
+    const { user } = useAuth();
+    const { data: userProfile } = useProfileQuery();
     const { conversationId: urlConversationId } = useParams<{ conversationId?: string }>();
     const navigate = useNavigate();
     const { refresh: refreshConversationList } = useConversationListContext();

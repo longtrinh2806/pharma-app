@@ -1,10 +1,9 @@
-import { useState, useEffect, useCallback } from 'react';
-import { api, API_ENDPOINTS } from '@/shared/api';
+import { useState } from 'react';
 import { useTranslation } from '@/shared/hooks';
 import { formatDate } from '@/shared/utils/date';
-import type { AuditLogEntry, DeviceInfo, LoginHistoryResponse } from '@/features/user/types';
+import { useLoginHistoryQuery, LOGIN_HISTORY_PAGE_SIZE } from '@/features/user/hooks/useLoginHistoryQuery';
+import type { DeviceInfo } from '@/features/user/types';
 
-const PAGE_SIZE = 10;
 const TABLE_GRID_TEMPLATE = 'grid-cols-[minmax(0,2fr)_minmax(0,2fr)_120px_minmax(0,1fr)]';
 
 const DesktopIcon = () => (
@@ -61,35 +60,15 @@ function StatusBadge({ isSuccess, successLabel, failedLabel }: { isSuccess: bool
 
 export function LoginHistoryView() {
     const { t } = useTranslation();
-    const [auditLogEntries, setAuditLogEntries] = useState<AuditLogEntry[]>([]);
-    const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1, totalCount: 0 });
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const { data, isPending: isLoading, isError } = useLoginHistoryQuery(currentPage);
 
-    const fetchLoginHistory = useCallback(async (pageNumber: number) => {
-        setIsLoading(true);
-        setError(null);
-        try {
-            const response = await api.get<LoginHistoryResponse>(API_ENDPOINTS.LOGIN_HISTORY, {
-                params: { PageNumber: pageNumber, PageSize: PAGE_SIZE },
-            });
-            const { data, currentPageNumber, totalPages, totalCount } = response.data.value;
-            setAuditLogEntries(data);
-            setPagination({ currentPage: currentPageNumber, totalPages, totalCount });
-        } catch {
-            setError(t().loginHistory.loadFailed);
-        } finally {
-            setIsLoading(false);
-        }
-    }, [t]);
-
-    useEffect(() => {
-        fetchLoginHistory(1);
-    }, [fetchLoginHistory]);
-
-    const { currentPage, totalPages, totalCount } = pagination;
-    const firstItemNumber = totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-    const lastItemNumber = Math.min(currentPage * PAGE_SIZE, totalCount);
+    const auditLogEntries = data?.data ?? [];
+    const totalPages = data?.totalPages ?? 1;
+    const totalCount = data?.totalCount ?? 0;
+    const error = isError ? t().loginHistory.loadFailed : null;
+    const firstItemNumber = totalCount === 0 ? 0 : (currentPage - 1) * LOGIN_HISTORY_PAGE_SIZE + 1;
+    const lastItemNumber = Math.min(currentPage * LOGIN_HISTORY_PAGE_SIZE, totalCount);
     const tr = t().loginHistory;
     const tableColumns = [tr.device, tr.location, tr.status, tr.date];
 
@@ -159,7 +138,7 @@ export function LoginHistoryView() {
                     {totalPages > 1 && (
                         <div className="mt-6 flex items-center justify-center gap-2">
                             <button
-                                onClick={() => fetchLoginHistory(currentPage - 1)}
+                                onClick={() => setCurrentPage(currentPage - 1)}
                                 disabled={currentPage === 1}
                                 className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                             >
@@ -169,7 +148,7 @@ export function LoginHistoryView() {
                                 {tr.page(currentPage, totalPages)}
                             </span>
                             <button
-                                onClick={() => fetchLoginHistory(currentPage + 1)}
+                                onClick={() => setCurrentPage(currentPage + 1)}
                                 disabled={currentPage === totalPages}
                                 className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                             >

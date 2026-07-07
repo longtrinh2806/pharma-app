@@ -1,29 +1,12 @@
-import { useState, useEffect } from 'react';
-import { userService, type UserProfile } from '@/features/user/services/userService';
+import { useState } from 'react';
+import { useProfileQuery } from '@/features/user/hooks/useProfileQuery';
+import { useUpdateProfileMutation } from '@/features/user/hooks/useUpdateProfileMutation';
 
 export function usePersonalInfo() {
-    const [profile, setProfile] = useState<UserProfile | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const { data: profile, isPending: isLoading } = useProfileQuery();
+    const updateProfileMutation = useUpdateProfileMutation();
     const [isEditing, setIsEditing] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
     const [editData, setEditData] = useState({ firstName: '', lastName: '' });
-
-    const fetchProfile = async () => {
-        try {
-            const response = await userService.getProfile();
-            if (response.isSuccess) {
-                setProfile(response.value);
-            }
-        } catch (error) {
-            console.error('Failed to fetch profile:', error);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchProfile();
-    }, []);
 
     const handleEdit = () => {
         setEditData({
@@ -38,18 +21,11 @@ export function usePersonalInfo() {
     };
 
     const handleSave = async () => {
-        if (!profile) return;
-        setIsSaving(true);
         try {
-            const response = await userService.updateProfile(editData);
-            if (response.isSuccess) {
-                await fetchProfile();
-                setIsEditing(false);
-            }
-        } catch (error) {
-            console.error('Failed to update profile:', error);
-        } finally {
-            setIsSaving(false);
+            await updateProfileMutation.mutateAsync(editData);
+            setIsEditing(false);
+        } catch {
+            return;
         }
     };
 
@@ -58,10 +34,10 @@ export function usePersonalInfo() {
         : profile?.email || 'User';
 
     return {
-        profile,
+        profile: profile ?? null,
         isLoading,
         isEditing,
-        isSaving,
+        isSaving: updateProfileMutation.isPending,
         editData,
         setEditData,
         displayName,

@@ -1,8 +1,9 @@
 import {useState, useCallback} from 'react';
 import type {ReactNode} from 'react';
+import {useQueryClient} from '@tanstack/react-query';
 import {authStorageService, type UserInfo} from '@/shared/services/authStorage.service';
 import {authService} from '@/features/auth/services/authService';
-import type {UserProfile} from '@/features/user/services/userService';
+import {userKeys} from '@/features/user/queryKeys';
 import {AuthContext} from './AuthContext';
 
 function loadInitialState(): { isAuthenticated: boolean; user: UserInfo | null } {
@@ -17,7 +18,7 @@ function loadInitialState(): { isAuthenticated: boolean; user: UserInfo | null }
 
 export function AuthProvider({children}: { children: ReactNode }) {
     const [authState, setAuthState] = useState(loadInitialState);
-    const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+    const queryClient = useQueryClient();
 
     const login = useCallback(
         (accessToken: string, user: UserInfo) => {
@@ -31,15 +32,13 @@ export function AuthProvider({children}: { children: ReactNode }) {
         authService.logout().catch(() => {});
         authStorageService.clearAuthData();
         setAuthState({isAuthenticated: false, user: null});
-        setUserProfile(null);
-    }, []);
+        queryClient.removeQueries({queryKey: userKeys.profile});
+    }, [queryClient]);
 
     return (
         <AuthContext.Provider value={{
             isAuthenticated: authState.isAuthenticated,
             user: authState.user,
-            userProfile,
-            setUserProfile,
             login,
             logout
         }}>

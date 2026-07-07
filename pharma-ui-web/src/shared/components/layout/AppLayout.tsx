@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { LanguageSwitcher } from '@/shared/components/ui';
 import { useAuth, useTranslation } from '@/shared/hooks';
+import { useProfileQuery } from '@/features/user/hooks/useProfileQuery';
 import { ConversationListProvider, useConversationListContext } from '@/features/conversation/context/ConversationListContext';
 import type { ConversationSummary } from '@/features/conversation/types';
 
@@ -49,7 +50,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 function AppLayoutInner({ children }: { children: React.ReactNode }) {
     const navigate = useNavigate();
     const location = useLocation();
-    const { user, logout, userProfile } = useAuth();
+    const { user, logout } = useAuth();
+    const { data: userProfile } = useProfileQuery();
     const activeConversationId = location.pathname.startsWith('/chat/')
         ? location.pathname.split('/chat/')[1]
         : null;
