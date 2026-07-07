@@ -4,8 +4,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from '@/shared/hooks';
 import { useState, useEffect } from 'react';
 import { getApiErrorMessage } from '@/shared/api';
-import { authService } from '@/features/auth/services/authService';
-import toast from 'react-hot-toast';
+import { useValidateOtpMutation } from '@/features/auth/hooks/useValidateOtpMutation';
+import { useResendOtpMutation } from '@/features/auth/hooks/useResendOtpMutation';
 
 const OTP_RESEND_COOLDOWN_SECONDS = 120;
 
@@ -18,9 +18,10 @@ export default function ValidateEmailOtp() {
 
     const [otpCode, setOtpCode] = useState('');
     const [error, setError] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
     const [resendCooldown, setResendCooldown] = useState(OTP_RESEND_COOLDOWN_SECONDS);
-    const [isResending, setIsResending] = useState(false);
+
+    const validateOtpMutation = useValidateOtpMutation();
+    const resendOtpMutation = useResendOtpMutation();
 
     useEffect(() => {
         if (!emailFromState) {
@@ -37,15 +38,12 @@ export default function ValidateEmailOtp() {
 
     const handleResendOtp = async () => {
         if (!emailFromState) return;
-        setIsResending(true);
         setError(null);
         try {
-            await authService.resendOtp({ email: emailFromState });
+            await resendOtpMutation.mutateAsync({ email: emailFromState });
             setResendCooldown(OTP_RESEND_COOLDOWN_SECONDS);
         } catch (resendError) {
             setError(getApiErrorMessage(resendError));
-        } finally {
-            setIsResending(false);
         }
     };
 
@@ -58,25 +56,13 @@ export default function ValidateEmailOtp() {
             return;
         }
 
-        setIsLoading(true);
-
         try {
-            const response = await authService.validateOtp({
+            await validateOtpMutation.mutateAsync({
                 email: emailFromState,
                 otp: otpCode,
             });
-
-            if (!response.isSuccess) {
-                setError(t().validateOtp.validationFailed);
-                return;
-            }
-
-            toast.success(t().validateOtp.success);
-            navigate('/login', { replace: true });
         } catch (submitError) {
             setError(getApiErrorMessage(submitError));
-        } finally {
-            setIsLoading(false);
         }
     };
 
@@ -125,10 +111,10 @@ export default function ValidateEmailOtp() {
                         <Button
                             type="submit"
                             fullWidth
-                            isLoading={isLoading}
+                            isLoading={validateOtpMutation.isPending}
                             className="py-2.5 text-base font-medium transition-all"
                         >
-                            {isLoading ? tr.verifying : tr.verifyButton}
+                            {validateOtpMutation.isPending ? tr.verifying : tr.verifyButton}
                         </Button>
                     </form>
 
@@ -143,10 +129,10 @@ export default function ValidateEmailOtp() {
                                 <button
                                     type="button"
                                     onClick={handleResendOtp}
-                                    disabled={isResending}
+                                    disabled={resendOtpMutation.isPending}
                                     className="font-semibold text-blue-600 hover:text-blue-500 transition-colors focus:outline-none focus:underline disabled:opacity-50"
                                 >
-                                    {isResending ? tr.resending : tr.resendNow}
+                                    {resendOtpMutation.isPending ? tr.resending : tr.resendNow}
                                 </button>
                             </p>
                         )}

@@ -1,12 +1,12 @@
 import axios, { type CreateAxiosDefaults } from 'axios';
 import { addAuthInterceptor } from './interceptors/request';
-import { handleAuthError } from './interceptors/response';
+import { handleAuthError, unwrapResponseData } from './interceptors/response';
 import { API_CONFIG } from './config';
 
 function createClient(config: CreateAxiosDefaults) {
     const client = axios.create(config);
     client.interceptors.request.use(addAuthInterceptor);
-    client.interceptors.response.use(undefined, handleAuthError);
+    client.interceptors.response.use(unwrapResponseData, (error) => handleAuthError(error, client));
     return client;
 }
 

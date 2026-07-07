@@ -2,29 +2,27 @@ import {api, API_ENDPOINTS} from '@/shared/api';
 import type {
     LoginRequest,
     RegisterRequest,
-    AuthResponse,
+    LoginResult,
     ValidateOtpRequest,
     VerifyTwoFactorRequest,
 } from '@/features/auth/types';
 
 export const authService = {
-    login: async (data: LoginRequest): Promise<AuthResponse> => {
-        const response = await api.post<AuthResponse>(API_ENDPOINTS.AUTH.LOGIN, data);
+    login: async (data: LoginRequest): Promise<LoginResult> => {
+        const response = await api.post<LoginResult>(API_ENDPOINTS.AUTH.LOGIN, data);
         return response.data;
     },
 
-    register: async (data: RegisterRequest): Promise<AuthResponse> => {
-        const response = await api.post<AuthResponse>(API_ENDPOINTS.AUTH.REGISTER, data);
-        return response.data;
+    register: async (data: RegisterRequest): Promise<void> => {
+        await api.post(API_ENDPOINTS.AUTH.REGISTER, data);
     },
 
-    validateOtp: async (data: ValidateOtpRequest): Promise<AuthResponse> => {
-        const response = await api.post<AuthResponse>(API_ENDPOINTS.AUTH.VALIDATE_OTP, data);
-        return response.data;
+    validateOtp: async (data: ValidateOtpRequest): Promise<void> => {
+        await api.post(API_ENDPOINTS.AUTH.VALIDATE_OTP, data);
     },
 
-    verifyTwoFactor: async (data: VerifyTwoFactorRequest): Promise<AuthResponse> => {
-        const response = await api.post<AuthResponse>(API_ENDPOINTS.AUTH.VERIFY_TWO_FACTOR, data);
+    verifyTwoFactor: async (data: VerifyTwoFactorRequest): Promise<LoginResult> => {
+        const response = await api.post<LoginResult>(API_ENDPOINTS.AUTH.VERIFY_TWO_FACTOR, data);
         return response.data;
     },
 
@@ -33,7 +31,7 @@ export const authService = {
     },
 
     refreshToken: () =>
-        api.post<AuthResponse>(API_ENDPOINTS.AUTH.REFRESH, {}),
+        api.post<LoginResult>(API_ENDPOINTS.AUTH.REFRESH, {}),
 
     logout: () =>
         api.post(API_ENDPOINTS.AUTH.LOGOUT, {}, { withCredentials: true }),

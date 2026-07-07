@@ -15,7 +15,7 @@ class ConversationService {
 
     async getConversations(pageNumber: number, pageSize = 20): Promise<ConversationPage> {
         const res = await aiAssistantApi.get(API_ENDPOINTS.CONVERSATION.LIST, {params: {pageNumber, pageSize}});
-        const data = res.data.value;
+        const data = res.data;
         return {
             items: data?.data ?? [],
             totalPages: data?.totalPages ?? 0,
@@ -25,14 +25,14 @@ class ConversationService {
 
     async createConversation(): Promise<string> {
         const res = await aiAssistantApi.post(API_ENDPOINTS.CONVERSATION.CREATE);
-        return res.data.value as string;
+        return res.data as string;
     }
 
     async getConversationDetail(conversationId: string): Promise<ConversationDetail> {
         const res = await aiAssistantApi.get(API_ENDPOINTS.CONVERSATION.DETAIL(conversationId), {
             params: {pageNumber: 1, pageSize: 50},
         });
-        const value = res.data.value;
+        const value = res.data;
         const raw: {
             messageId: string;
             sender: string;
@@ -55,7 +55,7 @@ class ConversationService {
             API_ENDPOINTS.CONVERSATION.SEND_MESSAGE(conversationId),
             {message}
         );
-        return res.data.value as string;
+        return res.data as string;
     }
 
     async streamMessage(

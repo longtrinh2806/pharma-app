@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Button, Input, Card, Alert, LanguageSwitcher } from '@/shared/components/ui';
 import { getApiErrorMessage, isApiError } from '@/shared/api';
-import { authService as apiAuthService } from '@/features/auth/services/authService';
+import { useLoginMutation } from '@/features/auth/hooks/useLoginMutation';
+import { useVerifyTwoFactorMutation } from '@/features/auth/hooks/useVerifyTwoFactorMutation';
 import { useAuth, useTranslation } from '@/shared/hooks';
-import toast from 'react-hot-toast';
 import type { LoginFormData, LoginFormErrors } from '@/features/auth/types';
 
 type Step = 'credentials' | 'twoFactor';
@@ -21,12 +22,15 @@ export default function LoginPage() {
     const [serverError, setServerError] = useState<string | null>(null);
     const [remainingAttempts, setRemainingAttempts] = useState<number | null>(null);
     const [isAccountLocked, setIsAccountLocked] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
 
     // Step 2: 2FA
     const [twoFactorToken, setTwoFactorToken] = useState('');
     const [twoFactorCode, setTwoFactorCode] = useState('');
     const [useBackupCode, setUseBackupCode] = useState(false);
+
+    const loginMutation = useLoginMutation();
+    const verifyTwoFactorMutation = useVerifyTwoFactorMutation();
+    const isLoading = loginMutation.isPending || verifyTwoFactorMutation.isPending;
 
     const tr = t();
 
@@ -66,23 +70,17 @@ export default function LoginPage() {
         setServerError(null);
         if (!validateForm()) return;
 
-        setIsLoading(true);
         try {
-            const response = await apiAuthService.login(formData);
+            const response = await loginMutation.mutateAsync(formData);
 
-            if (!response.isSuccess || !response.value) {
-                setServerError(tr.errors.loginFailed);
-                return;
-            }
-
-            if (response.value.requiresTwoFactor && response.value.twoFactorToken) {
-                setTwoFactorToken(response.value.twoFactorToken);
+            if (response.requiresTwoFactor && response.twoFactorToken) {
+                setTwoFactorToken(response.twoFactorToken);
                 setStep('twoFactor');
                 return;
             }
 
-            if (response.value.accessToken) {
-                login(response.value.accessToken, { email: formData.email, role: response.value.userRole ?? '' });
+            if (response.accessToken) {
+                login(response.accessToken, { email: formData.email, role: response.userRole ?? '' });
                 toast.success(tr.login.success);
                 navigate('/home');
             }
@@ -101,48 +99,36 @@ export default function LoginPage() {
             } else {
                 setServerError(getApiErrorMessage(error));
             }
-        } finally {
-            setIsLoading(false);
         }
     };
 
     // ─── Step 2 handlers ────────────────────────────────────────────────────
 
-    const submitTwoFactor = useCallback(async () => {
+    const submitTwoFactor = useCallback(async (code: string) => {
         setServerError(null);
-        setIsLoading(true);
 
         try {
-            const response = await apiAuthService.verifyTwoFactor({
+            const response = await verifyTwoFactorMutation.mutateAsync({
                 twoFactorToken,
-                code: twoFactorCode,
+                code,
             });
 
-            if (!response.isSuccess || !response.value?.accessToken) {
+            if (!response.accessToken) {
                 setServerError(tr.errors.loginFailed);
                 return;
             }
 
-            login(response.value.accessToken, { email: formData.email, role: response.value.userRole ?? '' });
+            login(response.accessToken, { email: formData.email, role: response.userRole ?? '' });
             toast.success(tr.login.success);
             navigate('/home');
         } catch {
             setServerError(tr.errors.loginFailed);
-        } finally {
-            setIsLoading(false);
         }
-    }, [twoFactorToken, twoFactorCode, formData.email, tr, login, navigate]);
-
-    // Auto-submit when 6 digits entered (TOTP only, not backup code)
-    useEffect(() => {
-        if (!useBackupCode && twoFactorCode.length === 6) {
-            submitTwoFactor();
-        }
-    }, [twoFactorCode, useBackupCode, submitTwoFactor]);
+    }, [twoFactorToken, formData.email, tr, login, navigate, verifyTwoFactorMutation]);
 
     const handleTwoFactorSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
-        submitTwoFactor();
+        submitTwoFactor(twoFactorCode);
     };
 
     const handleBackToLogin = () => {
@@ -266,7 +252,12 @@ export default function LoginPage() {
                                         inputMode="numeric"
                                         maxLength={6}
                                         value={twoFactorCode}
-                                        onChange={e => { setTwoFactorCode(e.target.value.replace(/\D/g, '')); setServerError(null); }}
+                                        onChange={e => {
+                                            const value = e.target.value.replace(/\D/g, '');
+                                            setTwoFactorCode(value);
+                                            setServerError(null);
+                                            if (value.length === 6) submitTwoFactor(value);
+                                        }}
                                         placeholder={tr.login.twoFactorCodePlaceholder}
                                         autoComplete="one-time-code"
                                         className="w-full text-center text-3xl font-mono tracking-[0.6em] py-3 px-4 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"

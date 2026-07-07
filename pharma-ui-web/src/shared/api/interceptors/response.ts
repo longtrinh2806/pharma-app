@@ -1,4 +1,4 @@
-import axios, {type AxiosError, type InternalAxiosRequestConfig} from 'axios';
+import axios, {type AxiosError, type AxiosInstance, type AxiosResponse, type InternalAxiosRequestConfig} from 'axios';
 import {API_ENDPOINTS} from '@/shared/api/endpoints';
 import {API_CONFIG} from '@/shared/api/config';
 import {authStorageService} from '@/shared/services/authStorage.service';
@@ -37,7 +37,12 @@ export const refreshAccessToken = async (): Promise<string> => {
     return refreshPromise;
 };
 
-export const handleAuthError = async (error: AxiosError): Promise<never> => {
+export const unwrapResponseData = (response: AxiosResponse) => {
+    response.data = response.data?.value;
+    return response;
+};
+
+export const handleAuthError = async (error: AxiosError, client: AxiosInstance): Promise<never> => {
     const originalRequest = error.config as RetryableConfig;
 
     if (error.response?.status === 401 && !originalRequest._retry) {
@@ -49,7 +54,7 @@ export const handleAuthError = async (error: AxiosError): Promise<never> => {
             if (originalRequest.headers) {
                 originalRequest.headers.Authorization = `Bearer ${accessToken}`;
             }
-            return axios(originalRequest);
+            return client(originalRequest);
         } catch {
             authStorageService.clearAuthData();
             window.location.href = AUTH_ROUTES.LOGIN;

@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Button, Input, Card, Alert, LanguageSwitcher } from '@/shared/components/ui';
 import { getApiErrorMessage } from '@/shared/api';
-import { authService } from '@/features/auth/services/authService';
+import { useRegisterMutation } from '@/features/auth/hooks/useRegisterMutation';
 import { useTranslation } from '@/shared/hooks';
 import type { RegisterFormData, RegisterFormErrors } from '@/features/auth/types';
 
 export default function RegisterPage() {
-    const navigate = useNavigate();
     const { t } = useTranslation();
+    const registerMutation = useRegisterMutation();
 
     const [formData, setFormData] = useState<RegisterFormData>({
         email: '',
@@ -17,7 +17,6 @@ export default function RegisterPage() {
     });
     const [formErrors, setFormErrors] = useState<RegisterFormErrors>({});
     const [serverError, setServerError] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(false);
 
     const translations = t();
 
@@ -80,21 +79,12 @@ export default function RegisterPage() {
 
         if (!validateForm()) return;
 
-        setIsLoading(true);
-
         try {
-            const response = await authService.register({
+            await registerMutation.mutateAsync({
                 email: formData.email,
                 password: formData.password,
                 confirmPassword: formData.confirmPassword,
             });
-
-            if (!response.isSuccess) {
-                setServerError(translations.errors.registerFailed);
-                return;
-            }
-
-            navigate('/validate-email-otp', { state: { email: formData.email } });
         } catch (error) {
             setServerError(getApiErrorMessage(error));
             setFormData(prev => ({
@@ -102,8 +92,6 @@ export default function RegisterPage() {
                 password: '',
                 confirmPassword: '',
             }));
-        } finally {
-            setIsLoading(false);
         }
     };
 
@@ -168,9 +156,9 @@ export default function RegisterPage() {
                     <Button
                         type="submit"
                         fullWidth
-                        isLoading={isLoading}
+                        isLoading={registerMutation.isPending}
                     >
-                        {isLoading ? translations.register.loading : translations.register.registerButton}
+                        {registerMutation.isPending ? translations.register.loading : translations.register.registerButton}
                     </Button>
                 </form>
 
