@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/shared/components/ui';
 import { useTranslation } from '@/shared/hooks';
-import { documentService, type DrugDocument } from '@/features/documents/services/documentService';
+import { useDrugDocumentsQuery } from '@/features/documents/hooks/useDrugDocumentsQuery';
+import type { DrugDocument } from '@/features/documents/services/documentService';
 
 type DocumentStatus = DrugDocument['status'];
 
@@ -18,30 +19,16 @@ export default function DocumentManagePage() {
     const { t } = useTranslation();
     const tr = t();
 
-    const [groups, setGroups] = useState<[string, DrugDocument[]][]>([]);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [expandedKeys, setExpandedKeys] = useState<Set<string>>(new Set());
+    const { data, isPending: isLoading, isError } = useDrugDocumentsQuery();
+    const groups = data ? Object.entries(data) : [];
+    const error = isError ? tr.documents.loadFailed : null;
 
-    useEffect(() => {
-        documentService.getDrugDocuments()
-            .then(res => {
-                if (res.isSuccess) {
-                    const entries = Object.entries(res.value);
-                    setGroups(entries);
-                    setExpandedKeys(new Set(entries.map(([key]) => key)));
-                } else {
-                    setError(tr.documents.loadFailed);
-                }
-            })
-            .catch(() => setError(tr.documents.loadFailed))
-            .finally(() => setIsLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    const [expandedKeys, setExpandedKeys] = useState<Set<string> | null>(null);
+    const currentExpandedKeys = expandedKeys ?? new Set(groups.map(([key]) => key));
 
     const toggle = (key: string) => {
         setExpandedKeys(prev => {
-            const next = new Set(prev);
+            const next = new Set(prev ?? []);
             if (next.has(key)) { next.delete(key); } else { next.add(key); }
             return next;
         });
@@ -95,7 +82,7 @@ export default function DocumentManagePage() {
                             <p className="text-center text-slate-400 text-sm py-16">{tr.documents.noDocuments}</p>
                         ) : (
                             groups.map(([classKey, docs]) => {
-                                const isExpanded = expandedKeys.has(classKey);
+                                const isExpanded = currentExpandedKeys.has(classKey);
                                 return (
                                     <div key={classKey} className="bg-white rounded-xl border border-slate-200 overflow-hidden">
                                         <button

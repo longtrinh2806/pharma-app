@@ -2,7 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button, Input } from '@/shared/components/ui';
-import { documentService, type DrugClass } from '@/features/documents/services/documentService';
+import { type DrugClass } from '@/features/documents/services/documentService';
+import { useDrugClassesQuery } from '@/features/documents/hooks/useDrugClassesQuery';
+import { useUploadDocumentMutation } from '@/features/documents/hooks/useUploadDocumentMutation';
 import { useTranslation } from '@/shared/hooks';
 
 export default function DocumentUploadPage() {
@@ -11,8 +13,8 @@ export default function DocumentUploadPage() {
 
     const [drugName, setDrugName] = useState('');
 
-    const [drugClasses, setDrugClasses] = useState<DrugClass[]>([]);
-    const [isLoadingClasses, setIsLoadingClasses] = useState(true);
+    const { data: drugClasses = [], isPending: isLoadingClasses } = useDrugClassesQuery();
+    const uploadDocumentMutation = useUploadDocumentMutation();
     const [selectedClass, setSelectedClass] = useState<DrugClass | null>(null);
     const [classSearch, setClassSearch] = useState('');
     const [showClassDropdown, setShowClassDropdown] = useState(false);
@@ -22,17 +24,9 @@ export default function DocumentUploadPage() {
     const [fileError, setFileError] = useState('');
     const [isDragging, setIsDragging] = useState(false);
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState('');
 
     const tr = t();
-
-    useEffect(() => {
-        documentService.getDrugClasses()
-            .then(res => { if (res.isSuccess) setDrugClasses(res.value); })
-            .catch(() => {})
-            .finally(() => setIsLoadingClasses(false));
-    }, []);
 
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
@@ -73,26 +67,18 @@ export default function DocumentUploadPage() {
             return;
         }
 
-        setIsSubmitting(true);
         try {
-            const response = await documentService.uploadDocument(
-                selectedFile,
-                selectedClass?.drugClassId,
-                drugName.trim() || undefined,
-            );
-            if (response.isSuccess) {
-                toast.success(tr.documentUpload.success);
-                navigate('/documents');
-            } else {
-                const apiMessage = (response.errors as unknown as Record<string, string>)?.message;
-                setSubmitError(apiMessage ? tr.documentUpload.errorDuplicate : tr.documentUpload.error);
-            }
+            await uploadDocumentMutation.mutateAsync({
+                file: selectedFile,
+                drugClassId: selectedClass?.drugClassId,
+                drugName: drugName.trim() || undefined,
+            });
+            toast.success(tr.documentUpload.success);
+            navigate('/documents');
         } catch (err: unknown) {
             const data = (err as { response?: { data?: { errors?: Record<string, string> } } })?.response?.data;
             const apiMessage = data?.errors?.message;
             setSubmitError(apiMessage ? tr.documentUpload.errorDuplicate : tr.documentUpload.error);
-        } finally {
-            setIsSubmitting(false);
         }
     };
 
@@ -242,7 +228,7 @@ export default function DocumentUploadPage() {
                                 </div>
                             )}
 
-                            <Button type="submit" fullWidth isLoading={isSubmitting} disabled={isSubmitting}>
+                            <Button type="submit" fullWidth isLoading={uploadDocumentMutation.isPending} disabled={uploadDocumentMutation.isPending}>
                                 {tr.documentUpload.submit}
                             </Button>
                         </div>
