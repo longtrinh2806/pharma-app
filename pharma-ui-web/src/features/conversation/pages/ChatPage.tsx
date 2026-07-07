@@ -1,18 +1,20 @@
-import { useState, useReducer, useRef, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import {useState, useReducer, useRef, useEffect, useCallback} from 'react';
+import {useParams, useNavigate} from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { useTranslation, useAuth } from '@/shared/hooks';
-import { useProfileQuery } from '@/features/user/hooks/useProfileQuery';
-import { conversationService } from '@/features/conversation/services/conversationService';
-import { useConversationListContext } from '@/features/conversation/context/ConversationListContext';
-import type { ChatMessage } from '@/features/conversation/types';
+import {useQueryClient} from '@tanstack/react-query';
+import {useTranslation, useAuth} from '@/shared/hooks';
+import {useProfileQuery} from '@/features/user/hooks/useProfileQuery';
+import {conversationService} from '@/features/conversation/services/conversationService';
+import {useConversationDetailQuery} from '@/features/conversation/hooks/useConversationDetailQuery';
+import {conversationKeys} from '@/features/conversation/queryKeys';
+import type {ChatMessage} from '@/features/conversation/types';
 
 const SUGGESTIONS = [
-    { key: 'drugInteraction', icon: '💊', en: 'Drug interactions', vi: 'Tương tác thuốc' },
-    { key: 'sideEffects', icon: '⚕️', en: 'Side effects lookup', vi: 'Tra cứu tác dụng phụ' },
-    { key: 'dosage', icon: '📋', en: 'Dosage guidelines', vi: 'Hướng dẫn liều dùng' },
-    { key: 'mechanism', icon: '🔬', en: 'Mechanism of action', vi: 'Cơ chế tác dụng' },
+    {key: 'drugInteraction', icon: '💊', en: 'Drug interactions', vi: 'Tương tác thuốc'},
+    {key: 'sideEffects', icon: '⚕️', en: 'Side effects lookup', vi: 'Tra cứu tác dụng phụ'},
+    {key: 'dosage', icon: '📋', en: 'Dosage guidelines', vi: 'Hướng dẫn liều dùng'},
+    {key: 'mechanism', icon: '🔬', en: 'Mechanism of action', vi: 'Cơ chế tác dụng'},
 ];
 
 function getGreeting(tr: { goodMorning: string; goodAfternoon: string; goodEvening: string }) {
@@ -32,6 +34,7 @@ interface ChatState {
     conversationId: string | null;
     chatStarted: boolean;
     activeToolName: string | null;
+    needsServerLoad: boolean;
 }
 
 type ChatAction =
@@ -55,6 +58,7 @@ const initialState: ChatState = {
     conversationId: null,
     chatStarted: false,
     activeToolName: null,
+    needsServerLoad: false,
 };
 
 function chatReducer(state: ChatState, action: ChatAction): ChatState {
@@ -63,65 +67,71 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
             return initialState;
 
         case 'LOAD_START':
-            return { ...state, phase: 'loading', conversationId: action.conversationId, chatStarted: true };
+            return {
+                ...state,
+                phase: 'loading',
+                conversationId: action.conversationId,
+                chatStarted: true,
+                needsServerLoad: true
+            };
 
         case 'LOAD_SUCCESS':
-            return { ...state, messages: action.messages };
+            return {...state, messages: action.messages, needsServerLoad: false};
 
         case 'LOAD_DONE':
-            return { ...state, phase: 'idle' };
+            return {...state, phase: 'idle'};
 
         case 'SEND':
             return {
                 ...state,
                 phase: 'loading',
                 chatStarted: true,
-                messages: [...state.messages, { role: 'user', content: action.text }],
+                messages: [...state.messages, {role: 'user', content: action.text}],
             };
 
         case 'SET_CONVERSATION_ID':
-            return { ...state, conversationId: action.id };
+            return {...state, conversationId: action.id};
 
         case 'STREAM_START':
             return {
                 ...state,
                 phase: 'streaming',
-                messages: [...state.messages, { role: 'assistant', content: '' }],
+                messages: [...state.messages, {role: 'assistant', content: ''}],
             };
 
         case 'APPEND_TEXT': {
             const msgs = [...state.messages];
             const last = msgs[msgs.length - 1];
-            msgs[msgs.length - 1] = { ...last, content: last.content + action.chunk };
-            return { ...state, messages: msgs };
+            msgs[msgs.length - 1] = {...last, content: last.content + action.chunk};
+            return {...state, messages: msgs};
         }
 
         case 'APPEND_THINKING': {
             const msgs = [...state.messages];
             const last = msgs[msgs.length - 1];
-            msgs[msgs.length - 1] = { ...last, thinking: (last.thinking ?? '') + action.chunk };
-            return { ...state, messages: msgs };
+            msgs[msgs.length - 1] = {...last, thinking: (last.thinking ?? '') + action.chunk};
+            return {...state, messages: msgs};
         }
 
         case 'TOOL_USE':
-            return { ...state, activeToolName: action.toolName };
+            return {...state, activeToolName: action.toolName};
 
         case 'TOOL_DONE':
-            return { ...state, activeToolName: null };
+            return {...state, activeToolName: null};
 
         case 'STREAM_DONE':
-            return { ...state, phase: 'idle' };
+            return {...state, phase: 'idle'};
 
         case 'ERROR': {
             const msgs = [...state.messages];
             const last = msgs[msgs.length - 1];
             const errorMsg = 'Something went wrong. Please try again.';
             if (last?.role === 'assistant' && !last.content) {
-                msgs[msgs.length - 1] = { role: 'assistant', content: errorMsg };
+                msgs[msgs.length - 1] = {role: 'assistant', content: errorMsg};
             } else {
-                msgs.push({ role: 'assistant', content: errorMsg });
+                msgs.push({role: 'assistant', content: errorMsg});
             }
-            return { ...state, phase: 'idle', activeToolName: null, messages: msgs };
+            return {...state, phase: 'idle', activeToolName: null, messages: msgs};
         }
 
         default:
@@ -130,12 +140,12 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
 }
 
 export default function ChatPage() {
-    const { t, locale } = useTranslation();
-    const { user } = useAuth();
-    const { data: userProfile } = useProfileQuery();
-    const { conversationId: urlConversationId } = useParams<{ conversationId?: string }>();
+    const {t, locale} = useTranslation();
+    const {user} = useAuth();
+    const {data: userProfile} = useProfileQuery();
+    const {conversationId: urlConversationId} = useParams<{ conversationId?: string }>();
     const navigate = useNavigate();
-    const { refresh: refreshConversationList } = useConversationListContext();
+    const queryClient = useQueryClient();
     const tr = t();
 
     const [state, dispatch] = useReducer(chatReducer, initialState);
@@ -147,14 +157,18 @@ export default function ChatPage() {
     const userScrolledUp = useRef(false);
     const justCreatedConversationIdRef = useRef<string | null>(null);
 
-    const { phase, messages, conversationId, chatStarted, activeToolName } = state;
+    const {phase, messages, conversationId, chatStarted, activeToolName, needsServerLoad} = state;
     const isLoading = phase === 'loading';
     const isStreaming = phase === 'streaming';
     const firstName = userProfile?.firstName || user?.email?.split('@')[0] || '';
 
+    const {data: conversationDetail, isError: isDetailError} = useConversationDetailQuery(
+        needsServerLoad ? urlConversationId : undefined
+    );
+
     useEffect(() => {
         if (!urlConversationId) {
-            dispatch({ type: 'RESET' });
+            dispatch({type: 'RESET'});
             return;
         }
 
@@ -163,20 +177,26 @@ export default function ChatPage() {
             return;
         }
 
-        dispatch({ type: 'LOAD_START', conversationId: urlConversationId });
-
-        conversationService.getConversationDetail(urlConversationId)
-            .then(detail => dispatch({
-                type: 'LOAD_SUCCESS',
-                messages: detail.messages.map(m => ({ role: m.role, content: m.content })),
-            }))
-            .catch(() => {})
-            .finally(() => dispatch({ type: 'LOAD_DONE' }));
+        dispatch({type: 'LOAD_START', conversationId: urlConversationId});
     }, [urlConversationId]);
 
     useEffect(() => {
+        if (!needsServerLoad) return;
+
+        if (conversationDetail) {
+            dispatch({
+                type: 'LOAD_SUCCESS',
+                messages: conversationDetail.messages.map(m => ({role: m.role, content: m.content})),
+            });
+            dispatch({type: 'LOAD_DONE'});
+        } else if (isDetailError) {
+            dispatch({type: 'LOAD_DONE'});
+        }
+    }, [conversationDetail, isDetailError, needsServerLoad]);
+
+    useEffect(() => {
         if (!userScrolledUp.current) {
-            messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+            messagesEndRef.current?.scrollIntoView({behavior: 'smooth'});
         }
     }, [messages, phase]);
 
@@ -195,36 +215,38 @@ export default function ChatPage() {
         textareaRef.current!.style.height = 'auto';
         setHasContent(false);
 
-        dispatch({ type: 'SEND', text });
+        dispatch({type: 'SEND', text});
 
         try {
             let convId = conversationId;
             const isNewConversation = !convId;
             if (!convId) {
                 convId = await conversationService.createConversation();
-                dispatch({ type: 'SET_CONVERSATION_ID', id: convId });
+                dispatch({type: 'SET_CONVERSATION_ID', id: convId});
                 justCreatedConversationIdRef.current = convId;
-                navigate(`/chat/${convId}`, { replace: true });
+                navigate(`/chat/${convId}`, {replace: true});
             }
 
-            dispatch({ type: 'STREAM_START' });
+            dispatch({type: 'STREAM_START'});
 
             await conversationService.streamMessage(convId, text, {
-                onText: chunk => dispatch({ type: 'APPEND_TEXT', chunk }),
-                onThinking: chunk => dispatch({ type: 'APPEND_THINKING', chunk }),
-                onToolUse: toolName => dispatch({ type: 'TOOL_USE', toolName }),
-                onDone: () => dispatch({ type: 'TOOL_DONE' }),
+                onText: chunk => dispatch({type: 'APPEND_TEXT', chunk}),
+                onThinking: chunk => dispatch({type: 'APPEND_THINKING', chunk}),
+                onToolUse: toolName => dispatch({type: 'TOOL_USE', toolName}),
+                onDone: () => dispatch({type: 'TOOL_DONE'}),
             });
 
-            dispatch({ type: 'STREAM_DONE' });
-            if (isNewConversation) refreshConversationList();
+            dispatch({type: 'STREAM_DONE'});
+            queryClient.invalidateQueries({queryKey: conversationKeys.detail(convId)});
+            if (isNewConversation) queryClient.invalidateQueries({queryKey: conversationKeys.list});
         } catch {
-            dispatch({ type: 'ERROR' });
+            dispatch({type: 'ERROR'});
         }
-    }, [phase, conversationId, navigate, refreshConversationList]);
+    }, [phase, conversationId, navigate, queryClient]);
 
     const inputBox = (
-        <div className="bg-white border border-slate-200 rounded-3xl shadow-sm focus-within:border-slate-300 focus-within:shadow-md transition-all">
+        <div
+            className="bg-white border border-slate-200 rounded-3xl shadow-sm focus-within:border-slate-300 focus-within:shadow-md transition-all">
             <textarea
                 ref={textareaRef}
                 rows={1}
@@ -242,7 +264,7 @@ export default function ChatPage() {
                 }}
                 placeholder={tr.chat.messagePlaceholder}
                 className="w-full resize-none bg-transparent text-sm text-slate-800 placeholder-slate-400 outline-none leading-relaxed px-5 pt-4 pb-2"
-                style={{ minHeight: '28px', maxHeight: '200px' }}
+                style={{minHeight: '28px', maxHeight: '200px'}}
             />
             <div className="flex items-center justify-end px-3 pb-3">
                 <button
@@ -252,7 +274,7 @@ export default function ChatPage() {
                     title={tr.chat.send}
                 >
                     <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
                     </svg>
                 </button>
             </div>
@@ -296,70 +318,86 @@ export default function ChatPage() {
     /* ── Chat state ── */
     return (
         <div className="flex-1 min-h-0 bg-white flex flex-col">
-            <div ref={scrollContainerRef} onScroll={handleScrollContainer} className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 sm:py-6">
+            <div ref={scrollContainerRef} onScroll={handleScrollContainer}
+                 className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 sm:py-6">
                 <div className="max-w-3xl mx-auto space-y-6">
                     {messages.map((msg, i) => {
                         const isThisMessageStreaming = isStreaming && i === messages.length - 1;
                         return (
-                        <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                            {msg.role === 'assistant' && (
-                                <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
-                                    <span className="text-white text-xs font-bold">AI</span>
-                                </div>
-                            )}
-                            <div className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                                msg.role === 'user'
-                                    ? 'max-w-[85%] sm:max-w-[75%] bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap break-words'
-                                    : 'min-w-0 bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none wrap-anywhere'
-                            }`}>
-                                {msg.role === 'user' ? msg.content : (
-                                    <>
-                                        {msg.thinking && (
-                                            <details className="mb-3 not-prose group overflow-hidden">
-                                                <summary className="cursor-pointer select-none list-none flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 transition-colors w-fit">
-                                                    <svg className={`w-3.5 h-3.5 ${isThisMessageStreaming ? 'animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                        <path strokeLinecap="round" d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12" />
-                                                    </svg>
-                                                    <span className="font-medium">
+                            <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                {msg.role === 'assistant' && (
+                                    <div
+                                        className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                                        <span className="text-white text-xs font-bold">AI</span>
+                                    </div>
+                                )}
+                                <div className={`rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                                    msg.role === 'user'
+                                        ? 'max-w-[85%] sm:max-w-[75%] bg-slate-800 text-white rounded-br-sm whitespace-pre-wrap wrap-break-word'
+                                        : 'min-w-0 bg-slate-50 text-slate-800 border border-slate-200 rounded-bl-sm prose prose-sm prose-slate max-w-none wrap-anywhere'
+                                }`}>
+                                    {msg.role === 'user' ? msg.content : (
+                                        <>
+                                            {msg.thinking && (
+                                                <details className="mb-3 not-prose group overflow-hidden">
+                                                    <summary
+                                                        className="cursor-pointer select-none list-none flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-600 transition-colors w-fit">
+                                                        <svg
+                                                            className={`w-3.5 h-3.5 ${isThisMessageStreaming ? 'animate-spin' : ''}`}
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            strokeWidth="2">
+                                                            <path strokeLinecap="round"
+                                                                  d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/>
+                                                        </svg>
+                                                        <span className="font-medium">
                                                         {isThisMessageStreaming && activeToolName ? `Searching ${activeToolName}...` : 'Thinking'}
                                                     </span>
-                                                    <svg className="w-2.5 h-2.5 ml-0.5 transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
-                                                    </svg>
-                                                </summary>
-                                                <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate max-w-none overflow-hidden wrap-anywhere
+                                                        <svg
+                                                            className="w-2.5 h-2.5 ml-0.5 transition-transform group-open:rotate-90"
+                                                            viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                                            strokeWidth="2.5">
+                                                            <path strokeLinecap="round" strokeLinejoin="round"
+                                                                  d="M9 18l6-6-6-6"/>
+                                                        </svg>
+                                                    </summary>
+                                                    <div className="mt-2 rounded-lg bg-slate-100 border border-slate-200 px-4 py-3 text-xs text-slate-500 prose prose-sm prose-slate max-w-none overflow-hidden wrap-anywhere
                                                     prose-p:my-1 prose-ul:my-1 prose-li:my-0 prose-headings:text-slate-600
-                                                    prose-pre:whitespace-pre-wrap prose-pre:break-words">
-                                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                                        {msg.thinking}
-                                                    </ReactMarkdown>
-                                                </div>
-                                            </details>
-                                        )}
-                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                            {msg.content}
-                                        </ReactMarkdown>
-                                    </>
-                                )}
+                                                    prose-pre:whitespace-pre-wrap prose-pre:wrap-break-word">
+                                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                                            {msg.thinking}
+                                                        </ReactMarkdown>
+                                                    </div>
+                                                </details>
+                                            )}
+                                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                                {msg.content}
+                                            </ReactMarkdown>
+                                        </>
+                                    )}
+                                </div>
                             </div>
-                        </div>
                         );
                     })}
 
                     {isLoading && (
                         <div className="flex justify-start">
-                            <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                            <div
+                                className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
                                 <span className="text-white text-xs font-bold">AI</span>
                             </div>
-                            <div className="bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1 items-center">
-                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0ms]" />
-                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:150ms]" />
-                                <span className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                            <div
+                                className="bg-slate-50 border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1 items-center">
+                                <span
+                                    className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:0ms]"/>
+                                <span
+                                    className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:150ms]"/>
+                                <span
+                                    className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:300ms]"/>
                             </div>
                         </div>
                     )}
 
-                    <div ref={messagesEndRef} />
+                    <div ref={messagesEndRef}/>
                 </div>
             </div>
 
