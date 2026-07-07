@@ -102,7 +102,13 @@ public sealed class AgentRunner(
             {
                 var resultBlock = new ToolResultBlock(result.ToolUseId, result.Output, result.IsError);
                 resultBlocks.Add(resultBlock);
+
                 yield return new ToolResultEvent(resultBlock);
+
+                if (result.Sources is { Count: > 0 })
+                {
+                    yield return new SourcesEvent(result.Sources);
+                }
             }
 
             conversation.Add(new LlmMessage("user", resultBlocks));

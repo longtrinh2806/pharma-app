@@ -14,6 +14,7 @@ namespace Pharma.AiAssistant.Domain.Ai;
 ///         case ThinkingChunk think: /* show reasoning */     break;
 ///         case ToolUseEvent tool:   /* log tool call */      break;
 ///         case ToolResultEvent res: /* log tool result */    break;
+///         case SourcesEvent src:    /* citation chips */      break;
 ///         case DoneEvent done:      /* save to DB */         break;
 ///     }
 /// }
@@ -24,6 +25,7 @@ namespace Pharma.AiAssistant.Domain.Ai;
 [JsonDerivedType(typeof(ThinkingChunk), "thinking")]
 [JsonDerivedType(typeof(ToolUseEvent), "tool_use")]
 [JsonDerivedType(typeof(ToolResultEvent), "tool_result")]
+[JsonDerivedType(typeof(SourcesEvent), "sources")]
 [JsonDerivedType(typeof(DoneEvent), "done")]
 public abstract record StreamEvent;
 
@@ -41,6 +43,15 @@ public sealed record ToolUseEvent(ToolUseBlock Block) : StreamEvent;
 
 /// <summary>Tool finished executing — result fed back to LLM.</summary>
 public sealed record ToolResultEvent(ToolResultBlock Block) : StreamEvent;
+
+/// <summary>
+/// Structured sources found by a tool call (e.g. search_drug), for citation display.
+/// Emitted alongside ToolResultEvent — the LLM only sees the string in ToolResultBlock.Content,
+/// this event carries the structured data for the frontend to render as citation chips.
+/// </summary>
+public sealed record SourcesEvent(IReadOnlyList<Source> Sources) : StreamEvent;
+
+public sealed record Source(string DrugName, string FileName, float Score, string ChunkText);
 
 /// <summary>
 /// Run completed. Carries the final aggregated result.

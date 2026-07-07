@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
+using Pharma.AiAssistant.Domain.Ai;
 using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.AiAssistant.Infrastructure.Tools;
@@ -66,9 +67,11 @@ public sealed class SearchDrugTool(
             var context = string.Join("\n\n", results.Select(r =>
                 $"[{r.DrugName} — {r.FileName}] (score: {r.Score:F2})\n{r.ChunkText}"));
 
+            var sources = results.Select(r => new Source(r.DrugName, r.FileName, r.Score, r.ChunkText)).ToList();
+
             logger.LogInformation("Tool execution completed: {ToolName} (ID: {ToolUseId})", Name, toolUseId);
 
-            return new ToolExecutionResult(toolUseId, context, IsError: false);
+            return new ToolExecutionResult(toolUseId, context, IsError: false, Sources: sources);
         }
         catch (Exception e)
         {
