@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
+using Pharma.AiAssistant.Application.Helpers;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
@@ -10,7 +11,7 @@ using Pharma.SharedKernel.Application.Interfaces;
 namespace Pharma.AiAssistant.Application.Features.Chat.Commands;
 
 public sealed class StreamMessageHandler(
-    ILlmAdapter llmAdapter,
+    ILlmAdapterResolver llmAdapterResolver,
     IAgentRunner agentRunner,
     ChatOptions chatOptions,
     IGenericRepository<Message> messageRepository,
@@ -68,7 +69,7 @@ public sealed class StreamMessageHandler(
 
         var fullText = new StringBuilder();
 
-        await foreach (var streamEvent in agentRunner.StreamAsync(llmMessages, cancellationToken))
+        await foreach (var streamEvent in agentRunner.StreamAsync(llmMessages, chatOptions, cancellationToken))
         {
             switch (streamEvent)
             {
@@ -138,14 +139,15 @@ public sealed class StreamMessageHandler(
             ? $"Summarize the following conversation concisely, preserving key medical/pharmaceutical facts:\n\n{transcript}"
             : $"You have an existing summary of a conversation:\n{existingSummary}\n\nUpdate the summary by incorporating these new messages. Preserve all key medical/pharmaceutical facts:\n\n{transcript}";
 
-        var summaryOptions = chatOptions with { SystemPrompt = null, MaxTokens = 400 };
+        var summaryOptions = chatOptions with { SystemPrompt = null, MaxTokens = 400, ThinkingEnabled = false, EnableTools = false };
+        var llmAdapter = llmAdapterResolver.Resolve(LlmProviders.ResolveFromModel(chatOptions.Model));
 
         var response = await llmAdapter.ChatAsync(
             [LlmMessage.UserText(prompt)],
             summaryOptions,
             cancellationToken);
 
-        return response.Content.OfType<TextBlock>().FirstOrDefault()?.Text.Trim()
+        return response.Content.OfType<TextBlock>().FirstOrDefault()?.Text?.Trim()
                ?? existingSummary
                ?? string.Empty;
     }
@@ -153,14 +155,15 @@ public sealed class StreamMessageHandler(
     private async Task GenerateTitleAsync(Conversation conversation, string firstMessage, CancellationToken cancellationToken)
     {
         var titlePrompt = $"Generate a short title (max 6 words) for a conversation that starts with: \"{firstMessage}\". Reply with only the title, no quotes, no explanation.";
-        var titleOptions = chatOptions with { SystemPrompt = null, MaxTokens = 50 };
+        var titleOptions = chatOptions with { SystemPrompt = null, MaxTokens = 50, ThinkingEnabled = false, EnableTools = false };
+        var llmAdapter = llmAdapterResolver.Resolve(LlmProviders.ResolveFromModel(chatOptions.Model));
 
         var titleResponse = await llmAdapter.ChatAsync(
             [LlmMessage.UserText(titlePrompt)],
             titleOptions,
             cancellationToken);
 
-        var title = titleResponse.Content.OfType<TextBlock>().FirstOrDefault()?.Text.Trim();
+        var title = titleResponse.Content.OfType<TextBlock>().FirstOrDefault()?.Text?.Trim();
 
         if (!string.IsNullOrWhiteSpace(title))
         {

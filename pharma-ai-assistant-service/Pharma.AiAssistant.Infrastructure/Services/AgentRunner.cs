@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text;
 using Microsoft.Extensions.Logging;
+using Pharma.AiAssistant.Application.Helpers;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
@@ -8,27 +9,28 @@ using Pharma.AiAssistant.Domain.Ai;
 namespace Pharma.AiAssistant.Infrastructure.Services;
 
 public sealed class AgentRunner(
-    ILlmAdapter llmAdapter,
-    ChatOptions chatOptions,
+    ILlmAdapterResolver llmAdapterResolver,
     IToolExecutor toolExecutor,
     ILogger<AgentRunner> logger
 ) : IAgentRunner
 {
     public async IAsyncEnumerable<StreamEvent> StreamAsync(
         IList<LlmMessage> messages,
+        ChatOptions options,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        var llmAdapter = llmAdapterResolver.Resolve(provider: LlmProviders.ResolveFromModel(options.Model));
         var conversation = new List<LlmMessage>(messages);
         var totalUsage = TokenUsage.Zero;
         var turns = 0;
 
-        while (turns++ < chatOptions.MaxTurns)
+        while (turns++ < options.MaxTurns)
         {
             var toolBlocks = new List<ToolUseBlock>();
             var textContent = new StringBuilder();
             var turnUsage = TokenUsage.Zero;
 
-            await foreach (var streamEvent in llmAdapter.StreamAsync(conversation, chatOptions, cancellationToken))
+            await foreach (var streamEvent in llmAdapter.StreamAsync(conversation, options, cancellationToken))
             {
                 switch (streamEvent)
                 {
@@ -114,7 +116,7 @@ public sealed class AgentRunner(
             conversation.Add(new LlmMessage("user", resultBlocks));
         }
 
-        logger.LogWarning("AgentRunner hit MaxTurns limit ({MaxTurns}) without completing.", chatOptions.MaxTurns);
+        logger.LogWarning("AgentRunner hit MaxTurns limit ({MaxTurns}) without completing.", options.MaxTurns);
 
         yield return new DoneEvent(new RunResult(
             Output: string.Empty,

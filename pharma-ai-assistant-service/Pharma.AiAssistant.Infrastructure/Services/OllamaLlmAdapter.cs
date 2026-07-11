@@ -12,7 +12,11 @@ using Pharma.AiAssistant.Infrastructure.Tools;
 
 namespace Pharma.AiAssistant.Infrastructure.Services;
 
-public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolRegistry, ILogger<OllamaLlmAdapter> logger) : ILlmAdapter
+public sealed class OllamaLlmAdapter(
+    HttpClient httpClient,
+    ToolRegistry toolRegistry,
+    ILogger<OllamaLlmAdapter> logger
+) : ILlmAdapter
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
@@ -21,8 +25,8 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
         ChatOptions options,
         CancellationToken cancellationToken = default)
     {
-        var tools = BuildTools();
-        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: false, tools, BuildOptions());
+        var tools = BuildTools(options);
+        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: false, tools, BuildOptions(options));
 
         var response = await httpClient.PostAsJsonAsync("/api/chat", request, cancellationToken);
         response.EnsureSuccessStatusCode();
@@ -52,8 +56,8 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
         ChatOptions options,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        var tools = BuildTools();
-        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: true, Tools: tools, Options: BuildOptions());
+        var tools = BuildTools(options);
+        var request = new OllamaChatRequest(options.Model, BuildMessages(messages, options), Stream: true, Tools: tools, Options: BuildOptions(options));
 
         using var httpRequest = new HttpRequestMessage(HttpMethod.Post, "/api/chat");
         httpRequest.Content = JsonContent.Create(request);
@@ -117,10 +121,12 @@ public sealed class OllamaLlmAdapter(HttpClient httpClient, ToolRegistry toolReg
 
     #region Private Helpers
 
-    private static OllamaOptions BuildOptions() => new(NumCtx: 16384);
+    private static OllamaOptions BuildOptions(ChatOptions options) => new(NumCtx: options.MaxTokens);
 
-    private List<OllamaTool>? BuildTools()
+    private List<OllamaTool>? BuildTools(ChatOptions options)
     {
+        if (!options.EnableTools) return null;
+
         var tools = toolRegistry.GetAll();
         if (tools.Count == 0) return null;
 

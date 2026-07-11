@@ -1,3 +1,4 @@
+#pragma warning disable OPENAI001 // OpenAI.Responses is still marked experimental by the SDK.
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -5,8 +6,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using OpenAI.Embeddings;
+using OpenAI.Responses;
 using Pharma.AiAssistant.Application.Features.Chat.Commands;
 using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
+using Pharma.AiAssistant.Application.Helpers;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Infrastructure.Services;
@@ -142,7 +145,7 @@ public static class DependencyInjection
         #region LLM Configuration
 
         var model = Environment.GetEnvironmentVariable("LLM_MODEL") ?? "gemma4:e4b";
-        var maxTokens = int.TryParse(Environment.GetEnvironmentVariable("LLM_MAX_TOKENS"), out var mt) ? mt : 4096;
+        var maxTokens = int.TryParse(Environment.GetEnvironmentVariable("LLM_MAX_TOKENS"), out var mt) ? mt : 16384;
         var maxTurns = int.TryParse(Environment.GetEnvironmentVariable("LLM_MAX_TURNS"), out var mtr) ? mtr : 10;
         var thinkingEnabled = Environment.GetEnvironmentVariable("LLM_THINKING_ENABLED") == "true";
         var systemPrompt = Environment.GetEnvironmentVariable("LLM_SYSTEM_PROMPT") ??
@@ -178,11 +181,18 @@ public static class DependencyInjection
         services.AddSingleton(new ChatOptions(model, maxTokens, systemPrompt, maxTurns, thinkingEnabled));
 
         var ollamaBaseUrl = Environment.GetEnvironmentVariable("OLLAMA_BASE_URL") ?? "http://localhost:11434";
-        services.AddHttpClient<ILlmAdapter, OllamaLlmAdapter>(client =>
+        services.AddHttpClient<OllamaLlmAdapter>(client =>
         {
             client.BaseAddress = new Uri(ollamaBaseUrl);
             client.Timeout = TimeSpan.FromSeconds(120);
         });
+        services.AddKeyedScoped<ILlmAdapter>(LlmProviders.Ollama, (sp, _) => sp.GetRequiredService<OllamaLlmAdapter>());
+
+        var openAiApiKey = Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? string.Empty;
+        services.AddSingleton(_ => new ResponsesClient(openAiApiKey));
+        services.AddKeyedScoped<ILlmAdapter, OpenAiLlmAdapter>(LlmProviders.OpenAi);
+
+        services.AddScoped<ILlmAdapterResolver, LlmAdapterResolver>();
 
         #endregion
 
