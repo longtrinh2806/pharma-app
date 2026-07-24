@@ -1,6 +1,6 @@
 using System.Text.Json.Nodes;
 
-namespace Pharma.AiAssistant.Domain.Ai;
+namespace Pharma.AiAssistant.Domain.Ai.Messages;
 
 public abstract record ContentBlock(string Type);
 

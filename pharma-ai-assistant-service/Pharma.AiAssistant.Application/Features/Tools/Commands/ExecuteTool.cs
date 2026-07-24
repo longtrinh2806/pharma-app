@@ -3,6 +3,7 @@ using MediatR;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
+using Pharma.AiAssistant.Domain.Ai.Messages;
 using Pharma.SharedKernel.Application.OperationResult;
 
 namespace Pharma.AiAssistant.Application.Features.Tools.Commands;

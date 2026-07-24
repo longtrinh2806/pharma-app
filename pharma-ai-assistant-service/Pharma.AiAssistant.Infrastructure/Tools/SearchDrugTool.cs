@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
+using Pharma.AiAssistant.Domain.Ai.Runtime;
 using Pharma.SharedKernel.Application.Interfaces;
 
 namespace Pharma.AiAssistant.Infrastructure.Tools;

@@ -1,4 +1,6 @@
-namespace Pharma.AiAssistant.Domain.Ai;
+using Pharma.AiAssistant.Domain.Ai.Messages;
+
+namespace Pharma.AiAssistant.Domain.Ai.Runtime;
 
 /// <summary>
 /// Aggregated result returned when an agent run completes.

@@ -4,7 +4,8 @@ using System.Text.Json.Nodes;
 using OpenAI.Responses;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
-using Pharma.AiAssistant.Domain.Ai;
+using Pharma.AiAssistant.Domain.Ai.Messages;
+using Pharma.AiAssistant.Domain.Ai.Runtime;
 using Pharma.AiAssistant.Infrastructure.Tools;
 
 namespace Pharma.AiAssistant.Infrastructure.Services;

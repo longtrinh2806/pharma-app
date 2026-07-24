@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
+using Pharma.AiAssistant.Domain.Ai.Messages;
 
-namespace Pharma.AiAssistant.Domain.Ai;
+namespace Pharma.AiAssistant.Domain.Ai.Runtime;
 
 /// <summary>
 /// Base type for all events emitted during an agent streaming run.

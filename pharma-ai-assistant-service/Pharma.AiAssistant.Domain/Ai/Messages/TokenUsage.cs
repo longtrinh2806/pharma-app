@@ -1,4 +1,4 @@
-namespace Pharma.AiAssistant.Domain.Ai;
+namespace Pharma.AiAssistant.Domain.Ai.Messages;
 
 public record TokenUsage(int InputTokens, int OutputTokens)
 {

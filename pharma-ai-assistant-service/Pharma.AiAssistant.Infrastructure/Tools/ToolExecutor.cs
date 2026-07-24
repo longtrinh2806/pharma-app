@@ -1,6 +1,7 @@
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Domain.Ai;
+using Pharma.AiAssistant.Domain.Ai.Messages;
 
 namespace Pharma.AiAssistant.Infrastructure.Tools;
 
