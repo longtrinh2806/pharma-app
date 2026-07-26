@@ -64,7 +64,7 @@ class ConversationService {
         callbacks: {
             onText: (text: string) => void;
             onThinking?: (thinking: string) => void;
-            onToolUse?: (toolName: string) => void;
+            onToolUse?: (toolName: string, input?: Record<string, unknown>) => void;
             onSources?: (sources: Source[]) => void;
             onDone?: () => void;
         },
@@ -113,12 +113,12 @@ class ConversationService {
                     type: string;
                     text?: string;
                     thinking?: string;
-                    block?: { name: string };
+                    block?: { name: string; input?: Record<string, unknown> };
                     sources?: Source[];
                 };
                 if (evt.type === 'text' && evt.text) callbacks.onText(evt.text);
                 if (evt.type === 'thinking' && evt.thinking) callbacks.onThinking?.(evt.thinking);
-                if (evt.type === 'tool_use' && evt.block) callbacks.onToolUse?.(evt.block.name);
+                if (evt.type === 'tool_use' && evt.block) callbacks.onToolUse?.(evt.block.name, evt.block.input);
                 if (evt.type === 'sources' && evt.sources) callbacks.onSources?.(evt.sources);
                 if (evt.type === 'done') callbacks.onDone?.();
             } catch (err) {

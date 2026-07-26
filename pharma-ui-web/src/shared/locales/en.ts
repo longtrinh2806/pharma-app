@@ -209,6 +209,18 @@ export const en = {
         older: 'Older',
         newConversation: 'New conversation',
         loadingConversations: 'Loading...',
+        reasoningThinking: 'Thinking',
+        reasoningDone: 'Done',
+        tools: {
+            search_drug: 'Drug lookup',
+            list_drug_classes: 'Drug classes',
+        } as Record<string, string>,
+        toolRunning: (label: string) => `${label}...`,
+        toolDone: (label: string) => label,
+        toolRunningQuery: (query: string) => `Searching: ${query}`,
+        toolDoneQuery: (query: string) => `Searched: ${query}`,
+        toolGroupRunning: (n: number) => `Searching ${n} drugs...`,
+        toolGroupDone: (n: number) => `Searched ${n} drugs`,
     },
     twoFactor: {
         title: 'Two-Factor Authentication',

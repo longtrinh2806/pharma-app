@@ -211,6 +211,18 @@ export const vi: Translation = {
         older: 'Cũ hơn',
         newConversation: 'Cuộc trò chuyện mới',
         loadingConversations: 'Đang tải...',
+        reasoningThinking: 'Đang suy nghĩ',
+        reasoningDone: 'Hoàn tất',
+        tools: {
+            search_drug: 'Tra cứu thuốc',
+            list_drug_classes: 'Danh sách nhóm thuốc',
+        } as Record<string, string>,
+        toolRunning: (label: string) => `Đang ${label}...`,
+        toolDone: (label: string) => `Đã ${label}`,
+        toolRunningQuery: (query: string) => `Đang tra cứu: ${query}`,
+        toolDoneQuery: (query: string) => `Đã tra cứu: ${query}`,
+        toolGroupRunning: (n: number) => `Đang tra cứu ${n} loại thuốc...`,
+        toolGroupDone: (n: number) => `Đã tra cứu ${n} loại thuốc`,
     },
     twoFactor: {
         title: 'Xác Thực Hai Yếu Tố',

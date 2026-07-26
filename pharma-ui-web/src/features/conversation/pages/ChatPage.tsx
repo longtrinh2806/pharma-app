@@ -47,7 +47,7 @@ type ChatAction =
     | { type: 'STREAM_START' }
     | { type: 'APPEND_TEXT'; chunk: string }
     | { type: 'APPEND_THINKING'; chunk: string }
-    | { type: 'TOOL_USE'; toolName: string }
+    | { type: 'TOOL_USE'; toolName: string; input?: Record<string, unknown> }
     | { type: 'TOOL_DONE' }
     | { type: 'SOURCES'; sources: Source[] }
     | { type: 'STREAM_DONE' }
@@ -121,10 +121,12 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
         case 'TOOL_USE': {
             const msgs = [...state.messages];
             const last = msgs[msgs.length - 1];
+            const query = typeof action.input?.query === 'string' ? action.input.query : undefined;
             const steps = [...(last.steps ?? []), {
                 kind: 'tool' as const,
                 toolName: action.toolName,
-                status: 'running' as const
+                status: 'running' as const,
+                query,
             }];
             msgs[msgs.length - 1] = {...last, steps};
             return {...state, messages: msgs};
@@ -144,10 +146,16 @@ function chatReducer(state: ChatState, action: ChatAction): ChatState {
             const msgs = [...state.messages];
             const last = msgs[msgs.length - 1];
             const steps = [...(last.steps ?? [])];
+            const seen = new Set(
+                steps
+                    .filter((s): s is Extract<typeof s, { kind: 'tool' }> => s.kind === 'tool' && !!s.sources)
+                    .flatMap(s => s.sources!.map(src => `${src.drugName}|${src.fileName}`))
+            );
+            const dedupedSources = action.sources.filter(src => !seen.has(`${src.drugName}|${src.fileName}`));
             for (let i = steps.length - 1; i >= 0; i--) {
                 const step = steps[i];
                 if (step.kind === 'tool' && !step.sources) {
-                    steps[i] = {...step, sources: action.sources};
+                    steps[i] = {...step, sources: dedupedSources};
                     break;
                 }
             }
@@ -280,7 +288,7 @@ export default function ChatPage() {
             await conversationService.streamMessage(convId, text, {
                 onText: chunk => dispatch({type: 'APPEND_TEXT', chunk}),
                 onThinking: chunk => dispatch({type: 'APPEND_THINKING', chunk}),
-                onToolUse: toolName => dispatch({type: 'TOOL_USE', toolName}),
+                onToolUse: (toolName, input) => dispatch({type: 'TOOL_USE', toolName, input}),
                 onSources: sources => dispatch({type: 'SOURCES', sources}),
                 onDone: () => dispatch({type: 'TOOL_DONE'}),
             });
