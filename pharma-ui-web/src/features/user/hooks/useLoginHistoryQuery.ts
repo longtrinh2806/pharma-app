@@ -12,7 +12,7 @@ export function useLoginHistoryQuery(page: number) {
             const response = await api.get<LoginHistoryResponse>(API_ENDPOINTS.LOGIN_HISTORY, {
                 params: { PageNumber: page, PageSize: LOGIN_HISTORY_PAGE_SIZE },
             });
-            return response.data.value;
+            return response.data;
         },
         placeholderData: keepPreviousData,
     });

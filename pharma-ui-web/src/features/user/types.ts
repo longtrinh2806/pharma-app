@@ -31,12 +31,9 @@ export interface AuditLogEntry {
 }
 
 export interface LoginHistoryResponse {
-    value: {
-        data: AuditLogEntry[];
-        currentPageNumber: number;
-        pageSize: number;
-        totalPages: number;
-        totalCount: number;
-    };
-    isSuccess: boolean;
+    data: AuditLogEntry[];
+    currentPageNumber: number;
+    pageSize: number;
+    totalPages: number;
+    totalCount: number;
 }
