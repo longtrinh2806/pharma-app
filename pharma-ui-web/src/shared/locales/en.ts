@@ -221,6 +221,7 @@ export const en = {
         toolDoneQuery: (query: string) => `Searched: ${query}`,
         toolGroupRunning: (n: number) => `Searching ${n} drugs...`,
         toolGroupDone: (n: number) => `Searched ${n} drugs`,
+        toolNoResults: 'No new results for this search',
     },
     twoFactor: {
         title: 'Two-Factor Authentication',
