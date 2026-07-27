@@ -25,7 +25,7 @@
         "QDRANT_HOST": "localhost",
         "QDRANT_PORT": "6334",
         "QDRANT_API_KEY": "AndrewDangHocAI12345",
-        "OPENAI_EMBEDDING_MODEL": "text-embedding-3-small",
+        "OPENAI_EMBEDDING_MODEL": "text-embedding-3-large",
         "OPENAI_API_KEY": ""
       }
     },

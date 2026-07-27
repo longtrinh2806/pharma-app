@@ -12,6 +12,7 @@ using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
 using Pharma.AiAssistant.Application.Helpers;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
+using Pharma.AiAssistant.Infrastructure.Configurations;
 using Pharma.AiAssistant.Infrastructure.Services;
 using Pharma.AiAssistant.Infrastructure.Persistence;
 using Pharma.AiAssistant.Infrastructure.Tools;
@@ -205,6 +206,13 @@ public static class DependencyInjection
         ));
 
         services.AddSingleton<IVectorSearchService, QdrantVectorSearchService>();
+
+        var ragRelevanceThreshold = float.TryParse(Environment.GetEnvironmentVariable("RAG_RELEVANCE_THRESHOLD"), out var threshold) ? threshold : 0.5f;
+
+        services.AddSingleton(new VectorSearchOptions
+        {
+            RagRelevantThreshold = ragRelevanceThreshold
+        });
 
         #endregion
 

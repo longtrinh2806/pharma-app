@@ -2,12 +2,14 @@ using Grpc.Core;
 using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
+using Pharma.AiAssistant.Infrastructure.Configurations;
 using Qdrant.Client;
 
 namespace Pharma.AiAssistant.Infrastructure.Services;
 
 public class QdrantVectorSearchService(
     QdrantClient qdrantClient,
+    VectorSearchOptions vectorSearchOptions,
     ILogger<QdrantVectorSearchService> logger
 ) : IVectorSearchService
 {
@@ -36,6 +38,7 @@ public class QdrantVectorSearchService(
                     collectionName: col,
                     vector: vector,
                     limit: (ulong)topK,
+                    scoreThreshold: vectorSearchOptions.RagRelevantThreshold,
                     cancellationToken: cancellationToken
                 );
 
