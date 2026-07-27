@@ -68,6 +68,7 @@ class ConversationService {
             onSources?: (sources: Source[]) => void;
             onDone?: () => void;
         },
+        signal?: AbortSignal,
     ): Promise<void> {
         const baseUrl = import.meta.env.VITE_AI_ASSISTANT_API_URL as string;
         const url = `${baseUrl}${API_ENDPOINTS.CONVERSATION.STREAM_MESSAGE(conversationId)}`;
@@ -81,6 +82,7 @@ class ConversationService {
                 ...(token ? {Authorization: `Bearer ${token}`} : {}),
             },
             body: JSON.stringify({message}),
+            signal,
         });
 
         let response = await doFetch(authStorageService.getAccessToken());

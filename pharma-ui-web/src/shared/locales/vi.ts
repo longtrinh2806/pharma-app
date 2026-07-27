@@ -205,6 +205,7 @@ export const vi: Translation = {
         howCanIHelp: 'Tôi có thể giúp gì cho bạn hôm nay?',
         messagePlaceholder: 'Viết tin nhắn...',
         send: 'Gửi',
+        stop: 'Dừng',
         today: 'Hôm nay',
         yesterday: 'Hôm qua',
         lastWeek: '7 ngày qua',

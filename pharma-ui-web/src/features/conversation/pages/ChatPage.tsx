@@ -200,6 +200,7 @@ export default function ChatPage() {
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const userScrolledUp = useRef(false);
     const justCreatedConversationIdRef = useRef<string | null>(null);
+    const abortControllerRef = useRef<AbortController | null>(null);
 
     const {phase, messages, conversationId, chatStarted, needsServerLoad} = state;
     const isLoading = phase === 'loading';
@@ -273,6 +274,9 @@ export default function ChatPage() {
 
         dispatch({type: 'SEND', text});
 
+        const controller = new AbortController();
+        abortControllerRef.current = controller;
+
         try {
             let convId = conversationId;
             const isNewConversation = !convId;
@@ -291,15 +295,25 @@ export default function ChatPage() {
                 onToolUse: (toolName, input) => dispatch({type: 'TOOL_USE', toolName, input}),
                 onSources: sources => dispatch({type: 'SOURCES', sources}),
                 onDone: () => dispatch({type: 'TOOL_DONE'}),
-            });
+            }, controller.signal);
 
             dispatch({type: 'STREAM_DONE'});
             queryClient.invalidateQueries({queryKey: conversationKeys.detail(convId)});
             if (isNewConversation) queryClient.invalidateQueries({queryKey: conversationKeys.list});
-        } catch {
-            dispatch({type: 'ERROR'});
+        } catch (err) {
+            if (err instanceof DOMException && err.name === 'AbortError') {
+                dispatch({type: 'STREAM_DONE'});
+            } else {
+                dispatch({type: 'ERROR'});
+            }
+        } finally {
+            abortControllerRef.current = null;
         }
     }, [phase, conversationId, navigate, queryClient]);
+
+    const handleStop = useCallback(() => {
+        abortControllerRef.current?.abort();
+    }, []);
 
     const inputBox = (
         <div
@@ -325,14 +339,20 @@ export default function ChatPage() {
             />
             <div className="flex items-center justify-end px-3 pb-3">
                 <button
-                    disabled={!hasContent || phase !== 'idle'}
-                    onClick={handleSend}
+                    disabled={phase === 'idle' && !hasContent}
+                    onClick={phase === 'idle' ? handleSend : handleStop}
                     className="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors"
-                    title={tr.chat.send}
+                    title={phase === 'idle' ? tr.chat.send : tr.chat.stop}
                 >
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
-                    </svg>
+                    {phase === 'idle' ? (
+                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    ) : (
+                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="4" y="4" width="16" height="16" rx="2"/>
+                        </svg>
+                    )}
                 </button>
             </div>
         </div>

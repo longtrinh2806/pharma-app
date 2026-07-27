@@ -203,6 +203,7 @@ export const en = {
         howCanIHelp: 'How can I help you today?',
         messagePlaceholder: 'Write a message...',
         send: 'Send',
+        stop: 'Stop',
         today: 'Today',
         yesterday: 'Yesterday',
         lastWeek: 'Last 7 days',
