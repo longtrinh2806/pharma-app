@@ -1,6 +1,7 @@
 <Solution>
   <Project Path="Pharma.AiAssistant.API/Pharma.AiAssistant.API.csproj" />
   <Project Path="Pharma.AiAssistant.Application/Pharma.AiAssistant.Application.csproj" />
+  <Project Path="Pharma.AiAssistant.Domain.Tests/Pharma.AiAssistant.Domain.Tests.csproj" />
   <Project Path="Pharma.AiAssistant.Domain/Pharma.AiAssistant.Domain.csproj" />
   <Project Path="Pharma.AiAssistant.Infrastructure/Pharma.AiAssistant.Infrastructure.csproj" />
 </Solution>
