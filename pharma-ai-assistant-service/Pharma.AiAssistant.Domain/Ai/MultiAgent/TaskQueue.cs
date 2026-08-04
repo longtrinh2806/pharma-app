@@ -4,11 +4,14 @@ public class TaskQueue
 {
     private readonly Dictionary<string, AgentTask> _tasks = new();
     private readonly Lock _lock = new();
+    private readonly TaskCompletionSource _allTasksCompletedSource = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     public event Action<AgentTask>? TaskReady;
     public event Action<AgentTask>? TaskCompleted;
     public event Action<AgentTask>? TaskFailed;
     public event Action? AllTasksCompleted;
+
+    public Task WaitAllAsync() => _allTasksCompletedSource.Task;
 
     public void Add(IEnumerable<AgentTask> tasks)
     {
@@ -47,10 +50,7 @@ public class TaskQueue
         lock (_lock)
         {
             var found = _tasks.GetValueOrDefault(taskId);
-            if (found == null)
-            {
-                return;
-            }
+            if (found == null) return;
 
             task = found;
 
@@ -81,7 +81,50 @@ public class TaskQueue
 
         if (allDone)
         {
-            AllTasksCompleted?.Invoke();
+            RaiseAllTasksCompleted();
+        }
+    }
+
+    public void Fail(string taskId, string error)
+    {
+        AgentTask task;
+        bool allDone;
+
+        lock (_lock)
+        {
+            var found = _tasks.GetValueOrDefault(taskId);
+            if (found == null) return;
+
+            task = found;
+            task.Status = AgentTaskStatus.Failed;
+            task.Result = error;
+
+            // cascade skip: lặp lại tới khi 1 vòng quét không skip thêm được ai nữa
+            bool changed;
+            do
+            {
+                changed = false;
+
+                foreach (var candidate in _tasks.Values.Where(t => t.Status == AgentTaskStatus.Blocked))
+                {
+                    if (HasFailedOrSkippedDependency(candidate))
+                    {
+                        candidate.Status = AgentTaskStatus.Skipped;
+                        changed = true;
+                    }
+                }
+            } while (changed);
+
+            // check if all tasks are done, done can be either completed, failed or skipped
+            allDone = _tasks.Values.All(t => t.Status is AgentTaskStatus.Completed or AgentTaskStatus.Failed or AgentTaskStatus.Skipped);
+        }
+
+        // invoke the event handlers outside the lock to avoid potential deadlocks
+        TaskFailed?.Invoke(task);
+
+        if (allDone)
+        {
+            RaiseAllTasksCompleted();
         }
     }
 
@@ -103,6 +146,26 @@ public class TaskQueue
         }
 
         return true;
+    }
+
+    private void RaiseAllTasksCompleted()
+    {
+        AllTasksCompleted?.Invoke();
+        _allTasksCompletedSource.TrySetResult();
+    }
+
+    private bool HasFailedOrSkippedDependency(AgentTask task)
+    {
+        foreach (var dependTaskId in task.DependsOn)
+        {
+            if (_tasks.TryGetValue(dependTaskId, out var dependTask) &&
+                dependTask.Status is AgentTaskStatus.Failed or AgentTaskStatus.Skipped)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     #endregion
