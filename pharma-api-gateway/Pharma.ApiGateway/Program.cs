@@ -17,6 +17,7 @@ builder.Services.AddCors(options =>
               .AllowCredentials()));
 
 builder.Services.AddPharmaJwtAuthentication();
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
