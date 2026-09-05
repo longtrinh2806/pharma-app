@@ -1,14 +1,11 @@
-using System.Text;
 using Amazon.Runtime;
 using OpenAI.Embeddings;
 using Qdrant.Client;
 using Amazon.S3;
 using MassTransit;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
 using Pharma.Document.Application.Features.Documents.Consumers;
 using Pharma.Document.Application.Features.Documents.Messages;
 using Pharma.Document.Application.Services;
@@ -17,6 +14,7 @@ using Pharma.Document.Infrastructure.Persistence;
 using Pharma.Document.Infrastructure.Services;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure;
+using Pharma.SharedKernel.Infrastructure.Authentication;
 using Pharma.SharedKernel.Infrastructure.Configurations;
 using Pharma.SharedKernel.Infrastructure.Persistence.Interceptors;
 using Serilog;
@@ -67,29 +65,7 @@ public static class DependencyInjection
 
         #region JWT Configuration
 
-        var jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY")!;
-        var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")!;
-        var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")!;
-
-        services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidIssuer = jwtIssuer,
-                ValidateAudience = true,
-                ValidAudience = jwtAudience,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey)),
-                ClockSkew = TimeSpan.Zero
-            };
-        });
+        services.AddPharmaJwtAuthentication();
 
         #endregion
 
