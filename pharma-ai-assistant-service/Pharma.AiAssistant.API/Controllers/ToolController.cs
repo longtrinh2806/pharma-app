@@ -22,6 +22,6 @@ public class ToolController(IMediator mediator) : ControllerBase
             cancellationToken
         );
 
-        return result.ToResult();
+        return result.ToResult(); 
     }
 }
