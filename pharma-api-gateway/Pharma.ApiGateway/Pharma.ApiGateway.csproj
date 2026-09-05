@@ -10,6 +10,17 @@
   <ItemGroup>
     <PackageReference Include="Yarp.ReverseProxy" Version="2.3.0" />
     <PackageReference Include="Microsoft.Extensions.ServiceDiscovery.Yarp" Version="9.3.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.6" />
+  </ItemGroup>
+
+  <!-- NuGet package (default: CI / published builds) -->
+  <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
+    <PackageReference Include="Pharma.SharedKernel.Infrastructure" Version="1.0.9" />
+  </ItemGroup>
+
+  <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->
+  <ItemGroup Condition="'$(UseLocalSharedKernel)' == 'true'">
+    <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Infrastructure\Pharma.SharedKernel.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
