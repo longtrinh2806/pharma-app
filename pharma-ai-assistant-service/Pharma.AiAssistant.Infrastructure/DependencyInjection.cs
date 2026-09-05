@@ -1,10 +1,7 @@
 #pragma warning disable OPENAI001 // OpenAI.Responses is still marked experimental by the SDK.
-using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
 using OpenAI.Embeddings;
 using OpenAI.Responses;
 using Pharma.AiAssistant.Application.Features.Chat.Commands;
@@ -18,6 +15,7 @@ using Pharma.AiAssistant.Infrastructure.Persistence;
 using Pharma.AiAssistant.Infrastructure.Tools;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure;
+using Pharma.SharedKernel.Infrastructure.Authentication;
 using Pharma.SharedKernel.Infrastructure.Configurations;
 using Pharma.SharedKernel.Infrastructure.Persistence.Interceptors;
 using Qdrant.Client;
@@ -44,45 +42,7 @@ public static class DependencyInjection
 
         #region JWT Configuration
 
-        var jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY")!;
-        var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")!;
-        var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")!;
-
-        services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = jwtIssuer,
-                    ValidateAudience = true,
-                    ValidAudience = jwtAudience,
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecretKey)),
-                    ClockSkew = TimeSpan.FromSeconds(30)
-                };
-
-                options.Events = new JwtBearerEvents
-                {
-                    OnTokenValidated = context =>
-                    {
-                        var tokenTypeClaim = context.Principal?.FindFirst("tokenType")?.Value;
-
-                        if (tokenTypeClaim != "access")
-                        {
-                            context.Fail("Invalid token type. Only access tokens are allowed.");
-                        }
-
-                        return Task.CompletedTask;
-                    }
-                };
-            });
+        services.AddPharmaJwtAuthentication();
 
         #endregion
 
