@@ -42,11 +42,16 @@ var documentApi = builder.AddProject<Projects.Pharma_Document_API>("document-api
 // 4. Add Notification Service
 builder.AddProject<Projects.Pharma_Notification_API>("notification-api");
 
-// 5. Add API Gateway
+// 5. Add AI Assistant Service
+var aiAssistantApi = builder.AddProject<Projects.Pharma_AiAssistant_API>("ai-assistant-api");
+
+// 6. Add API Gateway
 builder.AddProject<Projects.Pharma_ApiGateway>("api-gateway")
     .WithReference(identityApi)
     .WithReference(documentApi)
+    .WithReference(aiAssistantApi)
     .WaitFor(identityApi)
-    .WaitFor(documentApi);
+    .WaitFor(documentApi)
+    .WaitFor(aiAssistantApi);
 
 builder.Build().Run();

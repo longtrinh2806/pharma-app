@@ -28,5 +28,12 @@
     <Project Path="../pharma-document-service/Pharma.Document.Domain/Pharma.Document.Domain.csproj" />
     <Project Path="../pharma-document-service/Pharma.Document.Infrastructure/Pharma.Document.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/2. Services/AiAssistant/">
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.API/Pharma.AiAssistant.API.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Application/Pharma.AiAssistant.Application.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Domain/Pharma.AiAssistant.Domain.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Domain.Tests/Pharma.AiAssistant.Domain.Tests.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Infrastructure/Pharma.AiAssistant.Infrastructure.csproj" />
+  </Folder>
   <Project Path="../pharma-api-gateway/Pharma.ApiGateway/Pharma.ApiGateway.csproj" />
 </Solution>
