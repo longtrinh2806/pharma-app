@@ -7,6 +7,7 @@ using Pharma.Notification.Application.Features.Authentication.Consumers;
 using Pharma.Notification.Application.Features.Authentication.Messages;
 using Pharma.Notification.Application.Interfaces;
 using Pharma.Notification.Infrastructure.Services;
+using Pharma.SharedKernel.Infrastructure.Authentication;
 using Serilog;
 
 namespace Pharma.Notification.Infrastructure;
@@ -51,6 +52,12 @@ public static class DependencyInjection
                 config.ConfigureEndpoints(context);
             });
         });
+
+        #endregion
+
+        #region JWT Configuration
+
+        services.AddPharmaJwtAuthentication();
 
         #endregion
 

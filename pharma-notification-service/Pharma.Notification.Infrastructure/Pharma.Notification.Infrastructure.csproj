@@ -10,6 +10,7 @@
         <PackageReference Include="FluentEmail.Core" Version="3.0.2" />
         <PackageReference Include="FluentEmail.MailKit" Version="3.0.2" />
         <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.8" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.6" />
         <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
         <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
         <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
@@ -18,6 +19,16 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Pharma.Notification.Application\Pharma.Notification.Application.csproj" />
+    </ItemGroup>
+
+    <!-- NuGet package (default: CI / published builds) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
+        <PackageReference Include="Pharma.SharedKernel.Infrastructure" Version="1.0.9" />
+    </ItemGroup>
+
+    <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' == 'true'">
+        <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Infrastructure\Pharma.SharedKernel.Infrastructure.csproj" />
     </ItemGroup>
 
 </Project>
