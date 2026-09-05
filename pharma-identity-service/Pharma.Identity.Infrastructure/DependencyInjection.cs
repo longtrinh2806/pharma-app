@@ -1,6 +1,6 @@
+using System.Security.Cryptography;
 using System.Text;
 using MassTransit;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,6 +12,7 @@ using Pharma.Identity.Infrastructure.Persistence;
 using Pharma.Identity.Infrastructure.Services;
 using Pharma.SharedKernel.Application.Interfaces;
 using Pharma.SharedKernel.Infrastructure;
+using Pharma.SharedKernel.Infrastructure.Authentication;
 using Pharma.SharedKernel.Infrastructure.Configurations;
 using Pharma.SharedKernel.Infrastructure.Persistence.Interceptors;
 using Serilog;
@@ -78,8 +79,9 @@ public static class DependencyInjection
         #endregion
 
         #region Jwt Configuration
-        
-        var jwtSecretKey = Environment.GetEnvironmentVariable("JWT_SECRET_KEY")!;
+
+        var jwtPrivateKeyBase64 = Environment.GetEnvironmentVariable("JWT_PRIVATE_KEY")!;
+        var jwtPrivateKeyPem = Encoding.UTF8.GetString(Convert.FromBase64String(jwtPrivateKeyBase64));
         var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER")!;
         var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")!;
         var jwtAccessTokenExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("JWT_ACCESS_TOKEN_EXPIRATION_MINUTES"), out var accessTokenExp) ? accessTokenExp : 60;
@@ -90,49 +92,18 @@ public static class DependencyInjection
         {
             Audience = jwtAudience,
             Issuer = jwtIssuer,
-            SecretKey = jwtSecretKey,
             AccessTokenExpirationMinutes = jwtAccessTokenExpirationMinutes,
             RefreshTokenExpirationDays = jwtRefreshTokenExpirationDays,
             RefreshTokenCookiePath = refreshTokenCookiePath
         };
 
         services.AddSingleton<IJwtTokenConfiguration>(jwtConfiguration);
-        
-        services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer(options =>
-        {
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                ValidateIssuer = true,
-                ValidIssuer = jwtConfiguration.Issuer,
-                ValidateAudience = true,
-                ValidAudience = jwtConfiguration.Audience,
-                ValidateLifetime = true,
-                ValidateIssuerSigningKey = true,
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtConfiguration.SecretKey)),
-                ClockSkew = TimeSpan.Zero
-            };
-            
-            options.Events = new JwtBearerEvents
-            {
-                OnTokenValidated = context =>
-                {
-                    var tokenTypeClaim = context.Principal?.FindFirst("tokenType")?.Value;
 
-                    if (tokenTypeClaim != "access")
-                    {
-                        context.Fail("Invalid token type. Only access tokens are allowed.");
-                    }
+        var jwtSigningRsa = RSA.Create();
+        jwtSigningRsa.ImportFromPem(jwtPrivateKeyPem);
+        services.AddSingleton(new RsaSecurityKey(jwtSigningRsa));
 
-                    return Task.CompletedTask;
-                }
-            };
-        });
+        services.AddPharmaJwtAuthentication();
 
         #endregion
 
@@ -181,7 +152,7 @@ public static class DependencyInjection
 
         services.AddScoped<IHasher, Hasher>();
         services.AddScoped<IEmailOtpService, EmailOtpService>();
-        services.AddScoped<IJwtTokenService, JwtTokenService>();
+        services.AddSingleton<IJwtTokenService, JwtTokenService>();
         services.AddScoped<ITotpService, TotpService>();
         services.AddScoped<IClientInfoService, ClientInfoService>();
         services.AddSingleton<IGeoLocationService, GeoLocationService>();

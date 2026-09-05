@@ -1,19 +1,17 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 using Microsoft.IdentityModel.Tokens;
 using Pharma.Identity.Application.Services;
 
 namespace Pharma.Identity.Infrastructure.Services;
 
-public class JwtTokenService(IJwtTokenConfiguration jwtTokenConfiguration) : IJwtTokenService
+public class JwtTokenService(IJwtTokenConfiguration jwtTokenConfiguration, RsaSecurityKey signingKey) : IJwtTokenService
 {
     private readonly JwtSecurityTokenHandler _tokenHandler = new();
 
     public string GenerateAccessToken(Ulid userId, string email)
     {
-        var secretKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtTokenConfiguration.SecretKey));
-        var signingCredentials = new SigningCredentials(secretKey, SecurityAlgorithms.HmacSha512);
+        var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.RsaSha256);
 
         var claims = new[]
         {
@@ -38,8 +36,7 @@ public class JwtTokenService(IJwtTokenConfiguration jwtTokenConfiguration) : IJw
 
     public string GenerateRefreshToken(Ulid userId, string email, string jti, TimeSpan? expiration = null)
     {
-        var secretKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtTokenConfiguration.SecretKey));
-        var signingCredentials = new SigningCredentials(secretKey, SecurityAlgorithms.HmacSha512);
+        var signingCredentials = new SigningCredentials(signingKey, SecurityAlgorithms.RsaSha256);
 
         var claims = new[]
         {
@@ -75,7 +72,7 @@ public class JwtTokenService(IJwtTokenConfiguration jwtTokenConfiguration) : IJw
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwtTokenConfiguration.Issuer,
             ValidAudience = jwtTokenConfiguration.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtTokenConfiguration.SecretKey)),
+            IssuerSigningKey = signingKey,
             ClockSkew = TimeSpan.Zero // No tolerance for expired tokens
         };
 
@@ -91,7 +88,7 @@ public class JwtTokenService(IJwtTokenConfiguration jwtTokenConfiguration) : IJw
             }
 
             if (validatedToken is not JwtSecurityToken jwtToken ||
-                !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha512, StringComparison.InvariantCultureIgnoreCase))
+                !jwtToken.Header.Alg.Equals(SecurityAlgorithms.RsaSha256, StringComparison.InvariantCultureIgnoreCase))
             {
                 return null;
             }

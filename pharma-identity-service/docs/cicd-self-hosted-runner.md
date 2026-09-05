@@ -46,7 +46,8 @@ Set machine-level values for at least:
 - `READONLY_DB_CONNECTION_STRING`
 - `REDIS_CONNECTION_STRING`
 - `RABBITMQ_CONNECTION_STRING`
-- `JWT_SECRET_KEY`
+- `JWT_PRIVATE_KEY` (base64-encoded PEM; signs tokens — this service only)
+- `JWT_PUBLIC_KEY` (base64-encoded PEM; verifies tokens)
 - `JWT_ISSUER`
 - `JWT_AUDIENCE`
 - `JWT_ACCESS_TOKEN_EXPIRATION_MINUTES`
