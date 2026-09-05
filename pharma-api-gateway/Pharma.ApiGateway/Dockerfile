@@ -7,6 +7,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 
+COPY ["nuget.config", "."]
 COPY ["Pharma.ApiGateway/Pharma.ApiGateway.csproj", "Pharma.ApiGateway/"]
 RUN dotnet restore "Pharma.ApiGateway/Pharma.ApiGateway.csproj"
 

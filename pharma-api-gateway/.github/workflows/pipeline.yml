@@ -31,6 +31,12 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nuget-
 
+      - name: Create nuget.config
+        shell: bash
+        run: echo "$NUGET_CONFIG_CONTENT" > nuget.config
+        env:
+          NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
+
       - name: Restore
         run: dotnet restore pharma-api-gateway.slnx -p:Configuration=Release
 
@@ -67,6 +73,12 @@ jobs:
           echo "$API_ENV_CONTENT" > .env.api
         env:
           API_ENV_CONTENT: ${{ vars.API_ENV }}
+
+      - name: Create nuget.config
+        shell: bash
+        run: echo "$NUGET_CONFIG_CONTENT" > nuget.config
+        env:
+          NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
 
       - name: Build Docker Image
         run: |
