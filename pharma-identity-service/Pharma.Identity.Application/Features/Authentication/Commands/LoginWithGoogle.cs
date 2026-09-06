@@ -47,8 +47,7 @@ public static class LoginWithGoogle
                 return OperationResult.BadRequest("Google email not verified");
             }
 
-            var user = await userRepository.GetFirstOrDefaultAsync(u => u.ExternalId == googleUser.Subject,
-                           cancellationToken) ??
+            var user = await userRepository.GetFirstOrDefaultAsync(u => u.ExternalId == googleUser.Subject, cancellationToken) ??
                        await userRepository.GetFirstOrDefaultAsync(u => u.Email == googleUser.Email, cancellationToken);
 
             if (user is null)
