@@ -1,8 +1,8 @@
 import { useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { GoogleLogin } from '@react-oauth/google';
 import { Button, Input, Card, Alert, LanguageSwitcher } from '@/shared/components/ui';
-import { GoogleSignInButton } from '@/features/auth/components/GoogleSignInButton';
 import { getApiErrorMessage, isApiError } from '@/shared/api';
 import { useLoginMutation } from '@/features/auth/hooks/useLoginMutation';
 import { useVerifyTwoFactorMutation } from '@/features/auth/hooks/useVerifyTwoFactorMutation';
@@ -322,10 +322,15 @@ export default function LoginPage() {
                             <span className="h-px flex-1 bg-slate-200" />
                         </div>
 
-                        <GoogleSignInButton
-                            onSuccess={handleGoogleSuccess}
-                            onError={() => setServerError(tr.errors.loginFailed)}
-                        />
+                        <div className="flex justify-center">
+                            <GoogleLogin
+                                text="continue_with"
+                                shape="rectangular"
+                                size="large"
+                                onSuccess={cred => handleGoogleSuccess(cred.credential)}
+                                onError={() => setServerError(tr.errors.loginFailed)}
+                            />
+                        </div>
 
                         <div className="mt-6 text-center">
                             <p className="text-slate-500">
