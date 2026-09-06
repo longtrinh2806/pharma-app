@@ -40,6 +40,7 @@ export function GoogleSignInButton({ onSuccess, onError }: GoogleSignInButtonPro
                     text="continue_with"
                     shape="rectangular"
                     size="large"
+                    logo_alignment="center"
                     width={String(width)}
                     onSuccess={cred => onSuccess(cred.credential)}
                     onError={onError}
