@@ -201,6 +201,8 @@ public static class DependencyInjection
             apiKey: Environment.GetEnvironmentVariable("OPENAI_API_KEY") ?? string.Empty
         ));
 
+        services.AddSharedEmbedding();
+
         #endregion
 
         services.AddScoped<IAgentRunner, AgentRunner>();
