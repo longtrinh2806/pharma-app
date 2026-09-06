@@ -66,6 +66,59 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
         )).ToResult();
     }
 
+    [HttpPost("login/google")]
+    public async Task<IResult> LoginWithGoogleAsync(
+        [FromBody] GoogleLoginRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(new LoginWithGoogle.Command(request.Credential), cancellationToken);
+
+        if (!result.IsSuccess)
+        {
+            return result.ToResult();
+        }
+
+        if (result.Value?.RefreshToken is not null)
+        {
+            SetRefreshTokenCookie(result.Value.RefreshToken);
+        }
+
+        return OperationResult.Ok(new HttpGoogleLoginResponse(
+            RequiresPasswordSetup: result.Value!.RequiresPasswordSetup,
+            SetupToken: result.Value.SetupToken,
+            RequiresTwoFactor: result.Value.RequiresTwoFactor,
+            AccessToken: result.Value.AccessToken,
+            TwoFactorToken: result.Value.TwoFactorToken
+        )).ToResult();
+    }
+
+    [HttpPost("google/complete-signup")]
+    public async Task<IResult> CompleteGoogleSignupAsync(
+        [FromBody] CompleteGoogleSignupRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await mediator.Send(
+            new CompleteGoogleSignup.Command(request.SetupToken, request.Password, request.ConfirmPassword),
+            cancellationToken
+        );
+
+        if (!result.IsSuccess)
+        {
+            return result.ToResult();
+        }
+
+        if (result.Value?.RefreshToken is not null)
+        {
+            SetRefreshTokenCookie(result.Value.RefreshToken);
+        }
+
+        return OperationResult.Ok(new HttpLoginResponse(
+            RequiresTwoFactor: false,
+            AccessToken: result.Value!.AccessToken,
+            TwoFactorToken: null)
+        ).ToResult();
+    }
+
     [HttpPost("login/two-factor")]
     public async Task<IResult> VerifyTwoFactorLogin([FromBody] VerifyTwoFactorLoginRequest request, CancellationToken cancellationToken)
     {
@@ -163,6 +216,13 @@ public class AuthenticationController(IMediator mediator, IJwtTokenConfiguration
     }
 
     private record HttpLoginResponse(bool RequiresTwoFactor, string? AccessToken, string? TwoFactorToken);
+
+    private record HttpGoogleLoginResponse(
+        bool RequiresPasswordSetup,
+        string? SetupToken,
+        bool RequiresTwoFactor,
+        string? AccessToken,
+        string? TwoFactorToken);
 
     #endregion
 }

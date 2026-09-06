@@ -135,6 +135,14 @@ public static class DependencyInjection
 
         #endregion
 
+        #region Google Auth Configuration
+
+        var googleClientId = Environment.GetEnvironmentVariable("GOOGLE_CLIENT_ID")!;
+
+        services.AddSingleton(new GoogleAuthConfiguration { ClientId = googleClientId });
+
+        #endregion
+
         #region Encryption Configuration
 
         var encryptionKey = Environment.GetEnvironmentVariable("ENCRYPTION_KEY")!;
@@ -154,6 +162,7 @@ public static class DependencyInjection
         services.AddScoped<IEmailOtpService, EmailOtpService>();
         services.AddSingleton<IJwtTokenService, JwtTokenService>();
         services.AddScoped<ITotpService, TotpService>();
+        services.AddScoped<IGoogleTokenValidator, GoogleTokenValidator>();
         services.AddScoped<IClientInfoService, ClientInfoService>();
         services.AddSingleton<IGeoLocationService, GeoLocationService>();
 
