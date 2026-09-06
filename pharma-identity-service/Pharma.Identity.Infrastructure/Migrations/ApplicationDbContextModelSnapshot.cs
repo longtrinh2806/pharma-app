@@ -86,6 +86,14 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnType("varchar(26)")
                         .HasColumnName("user_id");
 
+                    b.Property<string>("AuthProvider")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Local")
+                        .HasColumnName("auth_provider");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -100,6 +108,11 @@ namespace Pharma.Identity.Infrastructure.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("email");
 
+                    b.Property<string>("ExternalId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("external_id");
+
                     b.Property<string>("FirstName")
                         .HasColumnType("text")
                         .HasColumnName("first_name");
@@ -111,6 +124,10 @@ namespace Pharma.Identity.Infrastructure.Migrations
                     b.Property<bool>("IsAccountLocked")
                         .HasColumnType("boolean")
                         .HasColumnName("is_account_locked");
+
+                    b.Property<bool>("IsEmailVerified")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_email_verified");
 
                     b.Property<bool>("IsTwoFactorEnabled")
                         .HasColumnType("boolean")
@@ -143,6 +160,11 @@ namespace Pharma.Identity.Infrastructure.Migrations
 
                     b.HasKey("UserId")
                         .HasName("pk_user");
+
+                    b.HasIndex("ExternalId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_external_id")
+                        .HasFilter("external_id IS NOT NULL");
 
                     b.ToTable("user", "pharma_identity");
                 });

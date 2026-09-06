@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using Pharma.Identity.Domain.Enums;
 using Pharma.SharedKernel.Domain;
 
 namespace Pharma.Identity.Domain.Entities;
@@ -14,6 +15,12 @@ public class User : AuditableEntity
     public string? FirstName { get; set; }
 
     public string? LastName { get; set; }
+
+    public AuthProvider AuthProvider { get; set; }
+
+    public string? ExternalId { get; set; }
+
+    public bool IsEmailVerified { get; set; }
 
     public bool IsTwoFactorEnabled { get; set; }
 

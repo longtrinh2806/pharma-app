@@ -53,6 +53,8 @@ public static class ValidateEmailOtp
                 return OperationResult.BadRequest("No pending registration found for the provided email.");
             }
 
+            pendingUser.IsEmailVerified = true;
+
             await userRepository.AddAsync(pendingUser, cancellationToken);
             await cachingService.RemoveAsync(pendingUserCacheKey, cancellationToken);
 
