@@ -155,6 +155,8 @@ public static class DependencyInjection
 
         services.AddSingleton(new EmbeddingOptions(embeddingVectorSize));
 
+        services.AddSharedEmbedding();
+
         #endregion
 
         #region Qdrant Configuration
