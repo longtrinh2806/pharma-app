@@ -5,6 +5,9 @@ import type {
     LoginResult,
     ValidateOtpRequest,
     VerifyTwoFactorRequest,
+    GoogleLoginRequest,
+    GoogleLoginResult,
+    CompleteGoogleSignupRequest,
 } from '@/features/auth/types';
 
 export const authService = {
@@ -23,6 +26,16 @@ export const authService = {
 
     verifyTwoFactor: async (data: VerifyTwoFactorRequest): Promise<LoginResult> => {
         const response = await api.post<LoginResult>(API_ENDPOINTS.AUTH.VERIFY_TWO_FACTOR, data);
+        return response.data;
+    },
+
+    loginWithGoogle: async (data: GoogleLoginRequest): Promise<GoogleLoginResult> => {
+        const response = await api.post<GoogleLoginResult>(API_ENDPOINTS.AUTH.LOGIN_GOOGLE, data);
+        return response.data;
+    },
+
+    completeGoogleSignup: async (data: CompleteGoogleSignupRequest): Promise<LoginResult> => {
+        const response = await api.post<LoginResult>(API_ENDPOINTS.AUTH.GOOGLE_COMPLETE_SIGNUP, data);
         return response.data;
     },
 

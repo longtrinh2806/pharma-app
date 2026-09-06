@@ -51,6 +51,11 @@ export const vi: Translation = {
         backupCodeLabel: 'Mã dự phòng',
         backupCodePlaceholder: 'Nhập mã dự phòng',
         backToLogin: 'Quay lại đăng nhập',
+        orContinueWith: 'hoặc',
+        googlePasswordSetupTitle: 'Đặt Mật Khẩu',
+        googlePasswordSetupSubtitle: (email: string) => `Tạo mật khẩu cho ${email}`,
+        googleSetupSubmit: 'Tạo Tài Khoản',
+        googleSetupLoading: 'Đang tạo tài khoản...',
     },
     register: {
         title: 'Tạo Tài Khoản',

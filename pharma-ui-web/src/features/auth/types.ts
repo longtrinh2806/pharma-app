@@ -24,6 +24,21 @@ export interface LoginResult {
     userRole?: string;
 }
 
+export interface GoogleLoginRequest {
+    credential: string;
+}
+
+export interface GoogleLoginResult extends LoginResult {
+    requiresPasswordSetup?: boolean;
+    setupToken?: string;
+}
+
+export interface CompleteGoogleSignupRequest {
+    setupToken: string;
+    password: string;
+    confirmPassword: string;
+}
+
 export interface VerifyTwoFactorRequest {
     twoFactorToken: string;
     code: string;

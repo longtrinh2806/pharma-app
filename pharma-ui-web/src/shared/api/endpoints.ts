@@ -1,6 +1,8 @@
 export const API_ENDPOINTS = {
   AUTH: {
     LOGIN: `/authentication/login`,
+    LOGIN_GOOGLE: `/authentication/login/google`,
+    GOOGLE_COMPLETE_SIGNUP: `/authentication/google/complete-signup`,
     VERIFY_TWO_FACTOR: `/authentication/login/two-factor`,
     REGISTER: `/authentication/register`,
     REFRESH: `/authentication/refresh-token`,

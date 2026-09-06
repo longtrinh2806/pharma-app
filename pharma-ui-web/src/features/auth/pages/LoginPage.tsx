@@ -1,14 +1,29 @@
 import { useState, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
+import { GoogleLogin } from '@react-oauth/google';
 import { Button, Input, Card, Alert, LanguageSwitcher } from '@/shared/components/ui';
 import { getApiErrorMessage, isApiError } from '@/shared/api';
 import { useLoginMutation } from '@/features/auth/hooks/useLoginMutation';
 import { useVerifyTwoFactorMutation } from '@/features/auth/hooks/useVerifyTwoFactorMutation';
+import { useGoogleLoginMutation } from '@/features/auth/hooks/useGoogleLoginMutation';
+import { useCompleteGoogleSignupMutation } from '@/features/auth/hooks/useCompleteGoogleSignupMutation';
 import { useAuth, useTranslation } from '@/shared/hooks';
 import type { LoginFormData, LoginFormErrors } from '@/features/auth/types';
 
-type Step = 'credentials' | 'twoFactor';
+type Step = 'credentials' | 'twoFactor' | 'googlePasswordSetup';
+
+type GooglePasswordErrors = { password?: string; confirmPassword?: string };
+
+/** Reads the `email` claim from a Google ID token, for display and local auth state only. */
+function getEmailFromCredential(credential: string): string {
+    try {
+        const base64 = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(atob(base64)).email ?? '';
+    } catch {
+        return '';
+    }
+}
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -28,9 +43,18 @@ export default function LoginPage() {
     const [twoFactorCode, setTwoFactorCode] = useState('');
     const [useBackupCode, setUseBackupCode] = useState(false);
 
+    // Step 3: Google password setup (new user)
+    const [googleEmail, setGoogleEmail] = useState('');
+    const [setupToken, setSetupToken] = useState('');
+    const [googlePassword, setGooglePassword] = useState('');
+    const [googleConfirmPassword, setGoogleConfirmPassword] = useState('');
+    const [googlePasswordErrors, setGooglePasswordErrors] = useState<GooglePasswordErrors>({});
+
     const loginMutation = useLoginMutation();
     const verifyTwoFactorMutation = useVerifyTwoFactorMutation();
-    const isLoading = loginMutation.isPending || verifyTwoFactorMutation.isPending;
+    const googleLoginMutation = useGoogleLoginMutation();
+    const completeGoogleSignupMutation = useCompleteGoogleSignupMutation();
+    const isLoading = loginMutation.isPending || verifyTwoFactorMutation.isPending || googleLoginMutation.isPending;
 
     const tr = t();
 
@@ -102,6 +126,90 @@ export default function LoginPage() {
         }
     };
 
+    // ─── Google handlers ────────────────────────────────────────────────────
+
+    const handleGoogleSuccess = async (credential?: string) => {
+        if (!credential) {
+            setServerError(tr.errors.loginFailed);
+            return;
+        }
+        setServerError(null);
+
+        const email = getEmailFromCredential(credential);
+        setGoogleEmail(email);
+
+        try {
+            const response = await googleLoginMutation.mutateAsync(credential);
+
+            if (response.requiresPasswordSetup && response.setupToken) {
+                setSetupToken(response.setupToken);
+                setStep('googlePasswordSetup');
+                return;
+            }
+
+            if (response.requiresTwoFactor && response.twoFactorToken) {
+                setTwoFactorToken(response.twoFactorToken);
+                setStep('twoFactor');
+                return;
+            }
+
+            if (response.accessToken) {
+                login(response.accessToken, { email, role: response.userRole ?? '' });
+                toast.success(tr.login.success);
+                navigate('/home');
+            }
+        } catch (error) {
+            setServerError(getApiErrorMessage(error));
+        }
+    };
+
+    const validateGooglePassword = (): boolean => {
+        const errors: GooglePasswordErrors = {};
+
+        if (!googlePassword) {
+            errors.password = tr.errors.required;
+        } else if (googlePassword.length < 12) {
+            errors.password = tr.errors.passwordTooShort;
+        } else if (!/[A-Z]/.test(googlePassword)) {
+            errors.password = tr.errors.passwordNoUppercase;
+        } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(googlePassword)) {
+            errors.password = tr.errors.passwordNoSpecial;
+        }
+
+        if (!googleConfirmPassword) {
+            errors.confirmPassword = tr.errors.required;
+        } else if (googlePassword !== googleConfirmPassword) {
+            errors.confirmPassword = tr.errors.passwordMismatch;
+        }
+
+        setGooglePasswordErrors(errors);
+        return Object.keys(errors).length === 0;
+    };
+
+    const handleGooglePasswordSetupSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        setServerError(null);
+        if (!validateGooglePassword()) return;
+
+        try {
+            const response = await completeGoogleSignupMutation.mutateAsync({
+                setupToken,
+                password: googlePassword,
+                confirmPassword: googleConfirmPassword,
+            });
+
+            if (response.accessToken) {
+                login(response.accessToken, { email: googleEmail, role: response.userRole ?? '' });
+                toast.success(tr.login.success);
+                navigate('/home');
+            }
+        } catch (error) {
+            setServerError(getApiErrorMessage(error));
+            setGooglePassword('');
+            setGoogleConfirmPassword('');
+        }
+    };
+
     // ─── Step 2 handlers ────────────────────────────────────────────────────
 
     const submitTwoFactor = useCallback(async (code: string) => {
@@ -118,13 +226,13 @@ export default function LoginPage() {
                 return;
             }
 
-            login(response.accessToken, { email: formData.email, role: response.userRole ?? '' });
+            login(response.accessToken, { email: formData.email || googleEmail, role: response.userRole ?? '' });
             toast.success(tr.login.success);
             navigate('/home');
         } catch {
             setServerError(tr.errors.loginFailed);
         }
-    }, [twoFactorToken, formData.email, tr, login, navigate, verifyTwoFactorMutation]);
+    }, [twoFactorToken, formData.email, googleEmail, tr, login, navigate, verifyTwoFactorMutation]);
 
     const handleTwoFactorSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -136,6 +244,11 @@ export default function LoginPage() {
         setTwoFactorToken('');
         setTwoFactorCode('');
         setUseBackupCode(false);
+        setSetupToken('');
+        setGoogleEmail('');
+        setGooglePassword('');
+        setGoogleConfirmPassword('');
+        setGooglePasswordErrors({});
         setServerError(null);
     };
 
@@ -203,6 +316,19 @@ export default function LoginPage() {
                             </Button>
                         </form>
 
+                        <div className="my-6 flex items-center gap-3">
+                            <span className="h-px flex-1 bg-slate-200" />
+                            <span className="text-xs text-slate-400 uppercase">{tr.login.orContinueWith}</span>
+                            <span className="h-px flex-1 bg-slate-200" />
+                        </div>
+
+                        <div className="flex justify-center">
+                            <GoogleLogin
+                                onSuccess={cred => handleGoogleSuccess(cred.credential)}
+                                onError={() => setServerError(tr.errors.loginFailed)}
+                            />
+                        </div>
+
                         <div className="mt-6 text-center">
                             <p className="text-slate-500">
                                 {tr.login.noAccount}{' '}
@@ -212,7 +338,7 @@ export default function LoginPage() {
                             </p>
                         </div>
                     </>
-                ) : (
+                ) : step === 'twoFactor' ? (
                     <>
                         {/* 2FA step */}
                         <div className="text-center mb-8">
@@ -288,6 +414,73 @@ export default function LoginPage() {
                                 type="button"
                                 onClick={handleBackToLogin}
                                 className="text-sm text-slate-400 hover:text-slate-600 transition-colors flex items-center gap-1"
+                            >
+                                <span aria-hidden="true">&larr;</span> {tr.login.backToLogin}
+                            </button>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        {/* Google password setup step (new user) */}
+                        <div className="text-center mb-8">
+                            <h1 className="text-2xl font-bold text-slate-800 mb-2">{tr.login.googlePasswordSetupTitle}</h1>
+                            <p className="text-slate-500 text-sm">{tr.login.googlePasswordSetupSubtitle(googleEmail)}</p>
+                        </div>
+
+                        {serverError && (
+                            <Alert variant="error" className="mb-6">{serverError}</Alert>
+                        )}
+
+                        <form onSubmit={handleGooglePasswordSetupSubmit}>
+                            <Input
+                                label={tr.register.passwordLabel}
+                                type="password"
+                                name="googlePassword"
+                                placeholder={tr.register.passwordPlaceholder}
+                                value={googlePassword}
+                                onChange={e => {
+                                    setGooglePassword(e.target.value);
+                                    setGooglePasswordErrors(prev => ({ ...prev, password: undefined }));
+                                    setServerError(null);
+                                }}
+                                error={googlePasswordErrors.password}
+                                autoComplete="new-password"
+                            />
+                            <p className="text-xs text-slate-400 mb-4 -mt-2">
+                                {tr.register.passwordHint}
+                            </p>
+                            <Input
+                                label={tr.register.confirmPasswordLabel}
+                                type="password"
+                                name="googleConfirmPassword"
+                                placeholder={tr.register.confirmPasswordPlaceholder}
+                                value={googleConfirmPassword}
+                                onChange={e => {
+                                    setGoogleConfirmPassword(e.target.value);
+                                    setGooglePasswordErrors(prev => ({ ...prev, confirmPassword: undefined }));
+                                    setServerError(null);
+                                }}
+                                error={googlePasswordErrors.confirmPassword}
+                                autoComplete="new-password"
+                            />
+
+                            <Button
+                                type="submit"
+                                fullWidth
+                                isLoading={completeGoogleSignupMutation.isPending}
+                                disabled={completeGoogleSignupMutation.isPending}
+                            >
+                                {completeGoogleSignupMutation.isPending
+                                    ? tr.login.googleSetupLoading
+                                    : tr.login.googleSetupSubmit}
+                            </Button>
+                        </form>
+
+                        <div className="mt-6 text-center">
+                            <button
+                                type="button"
+                                onClick={handleBackToLogin}
+                                className="text-sm text-slate-400 hover:text-slate-600 transition-colors inline-flex items-center gap-1"
                             >
                                 <span aria-hidden="true">&larr;</span> {tr.login.backToLogin}
                             </button>

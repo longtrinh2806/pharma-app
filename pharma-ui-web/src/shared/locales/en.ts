@@ -49,6 +49,11 @@ export const en = {
         backupCodeLabel: 'Backup Code',
         backupCodePlaceholder: 'Enter backup code',
         backToLogin: 'Back to login',
+        orContinueWith: 'or',
+        googlePasswordSetupTitle: 'Set Your Password',
+        googlePasswordSetupSubtitle: (email: string) => `Create a password for ${email}`,
+        googleSetupSubmit: 'Create Account',
+        googleSetupLoading: 'Creating account...',
     },
     register: {
         title: 'Create Account',
