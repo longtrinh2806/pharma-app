@@ -8,8 +8,10 @@ using Pharma.AiAssistant.Application.Features.Chat.Commands;
 using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
 using Pharma.AiAssistant.Application.Helpers;
 using Pharma.AiAssistant.Application.Models;
+using Pharma.AiAssistant.Application.MultiAgent;
 using Pharma.AiAssistant.Application.Services;
 using Pharma.AiAssistant.Infrastructure.Configurations;
+using Pharma.AiAssistant.Infrastructure.MultiAgent;
 using Pharma.AiAssistant.Infrastructure.Services;
 using Pharma.AiAssistant.Infrastructure.Persistence;
 using Pharma.AiAssistant.Infrastructure.Tools;
@@ -207,6 +209,9 @@ public static class DependencyInjection
 
         services.AddScoped<IAgentRunner, AgentRunner>();
         services.AddScoped<IStreamMessageHandler, StreamMessageHandler>();
+
+        services.AddSingleton(new AgentDefinitionRegistry([]));
+        services.AddScoped<IAgentPool, AgentPool>();
 
         services.AddSharedInfrastructure();
         services.AddHttpContextAccessor();
