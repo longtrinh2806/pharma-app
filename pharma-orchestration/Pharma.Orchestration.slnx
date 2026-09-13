@@ -33,6 +33,7 @@
     <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Application/Pharma.AiAssistant.Application.csproj" />
     <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Domain/Pharma.AiAssistant.Domain.csproj" />
     <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Domain.Tests/Pharma.AiAssistant.Domain.Tests.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Infrastructure.Tests/Pharma.AiAssistant.Infrastructure.Tests.csproj" />
     <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Infrastructure/Pharma.AiAssistant.Infrastructure.csproj" />
   </Folder>
   <Project Path="../pharma-api-gateway/Pharma.ApiGateway/Pharma.ApiGateway.csproj" />
