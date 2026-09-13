@@ -149,7 +149,7 @@ public sealed class StreamMessageHandler(
             summaryOptions,
             cancellationToken);
 
-        return response.Content.OfType<TextBlock>().FirstOrDefault()?.Text?.Trim()
+        return response.Content.OfType<TextBlock>().FirstOrDefault()?.Text.Trim()
                ?? existingSummary
                ?? string.Empty;
     }
@@ -165,7 +165,7 @@ public sealed class StreamMessageHandler(
             titleOptions,
             cancellationToken);
 
-        var title = titleResponse.Content.OfType<TextBlock>().FirstOrDefault()?.Text?.Trim();
+        var title = titleResponse.Content.OfType<TextBlock>().FirstOrDefault()?.Text.Trim();
 
         if (!string.IsNullOrWhiteSpace(title))
         {

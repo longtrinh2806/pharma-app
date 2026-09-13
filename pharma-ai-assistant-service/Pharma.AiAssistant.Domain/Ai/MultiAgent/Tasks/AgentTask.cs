@@ -1,4 +1,4 @@
-namespace Pharma.AiAssistant.Domain.Ai.MultiAgent;
+namespace Pharma.AiAssistant.Domain.Ai.MultiAgent.Tasks;
 
 public class AgentTask
 {
@@ -12,7 +12,7 @@ public class AgentTask
 
     public IReadOnlyList<string> DependsOn { get; set; } = [];
 
-    public AgentTaskStatus Status { get; set; }
+    public AgentTaskStatus Status { get; internal set; }
 
-    public string? Result { get; set; }
+    public string? Result { get; internal set; }
 }

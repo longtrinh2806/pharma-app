@@ -1,4 +1,4 @@
-namespace Pharma.AiAssistant.Domain.Ai.MultiAgent;
+namespace Pharma.AiAssistant.Domain.Ai.MultiAgent.Tasks;
 
 public enum AgentTaskStatus
 {
