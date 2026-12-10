@@ -55,17 +55,17 @@ public static class LoginWithGoogle
                 return await StartPasswordSetupAsync(googleUser, cancellationToken);
             }
 
+            if (user.IsAccountLocked)
+            {
+                return OperationResult.BadRequest("Account is locked");
+            }
+
             // Auto-link a pre-existing Local account to this Google identity.
             // Guard on ExternalId == null so an already-linked account can't be re-pointed.
             if (user.ExternalId is null)
             {
                 user.ExternalId = googleUser.Subject;
                 await userRepository.UpdateAsync(user, cancellationToken);
-            }
-
-            if (user.IsAccountLocked)
-            {
-                return OperationResult.BadRequest("Account is locked");
             }
 
             var loginResult = user.IsTwoFactorEnabled
