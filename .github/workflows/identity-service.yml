@@ -90,7 +90,7 @@ jobs:
       - name: Create .env.api
         shell: bash
         run: |
-          echo "$API_ENV_CONTENT" > .env.api
+          printf '%s' "$API_ENV_CONTENT" | tr -d '\r' > .env.api
         env:
           API_ENV_CONTENT: ${{ secrets.API_ENV }}
 
@@ -103,6 +103,8 @@ jobs:
         run: docker images pharma-identity-api
         
       - name: Deploy Container
+        env:
+          GEOIPUPDATE_LICENSE_KEY: ${{ secrets.GEOIPUPDATE_LICENSE_KEY }}
         run: |
           docker compose up -d pharma-identity-api
         

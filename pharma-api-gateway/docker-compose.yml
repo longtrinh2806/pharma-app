@@ -8,6 +8,8 @@ services:
       - "8082:8082"
     env_file:
       - .env.api
+    environment:
+      ASPNETCORE_URLS: "http://+:8082"
     networks:
       - pharma-network
 
