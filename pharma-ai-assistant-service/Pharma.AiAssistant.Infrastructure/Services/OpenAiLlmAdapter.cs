@@ -88,10 +88,11 @@ public sealed class OpenAiLlmAdapter(
         // GPT-5 reasons internally regardless of whether ReasoningOptions is set — omitting it
         // does NOT disable reasoning, it just leaves effort at the API default (medium), which
         // silently eats the MaxOutputTokenCount budget before any visible text is produced.
-        // Must explicitly request Minimal effort to actually get a fast, non-reasoning response.
+        // Must explicitly request None effort to actually get a fast, non-reasoning response
+        // ('minimal' is rejected by newer models such as gpt-6-luna).
         var reasoningOptions = new ResponseReasoningOptions
         {
-            ReasoningEffortLevel = options.ThinkingEnabled ? ResponseReasoningEffortLevel.Medium : ResponseReasoningEffortLevel.Minimal
+            ReasoningEffortLevel = options.ThinkingEnabled ? ResponseReasoningEffortLevel.Medium : ResponseReasoningEffortLevel.None
         };
 
         if (options.ThinkingEnabled)

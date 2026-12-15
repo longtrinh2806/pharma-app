@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text;
+using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
 using Pharma.AiAssistant.Application.Helpers;
 using Pharma.AiAssistant.Application.Models;
@@ -17,7 +18,8 @@ public sealed class StreamMessageHandler(
     IAgentRunner agentRunner,
     ChatOptions chatOptions,
     IGenericRepository<Message> messageRepository,
-    IGenericRepository<Conversation> conversationRepository
+    IGenericRepository<Conversation> conversationRepository,
+    ILogger<StreamMessageHandler> logger
 ) : IStreamMessageHandler
 {
     private const int WindowSize = 20;
@@ -106,7 +108,15 @@ public sealed class StreamMessageHandler(
 
         if (totalCount == 2)
         {
-            await GenerateTitleAsync(conversation, message, CancellationToken.None);
+            try
+            {
+                await GenerateTitleAsync(conversation, message, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                // The answer is already saved and streamed; a title failure must not abort the response.
+                logger.LogError(ex, "Failed to generate title for conversation {ConversationId}", conversationId);
+            }
         }
     }
 

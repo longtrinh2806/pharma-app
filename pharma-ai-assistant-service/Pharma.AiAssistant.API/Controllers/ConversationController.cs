@@ -70,7 +70,7 @@ public class ConversationController(IMediator mediator, IStreamMessageHandler st
                 await Response.Body.FlushAsync(cancellationToken);
             }
 
-            await Response.WriteAsync("data: [done]\n", cancellationToken);
+            await Response.WriteAsync("data: [DONE]\n\n", cancellationToken);
             await Response.Body.FlushAsync(cancellationToken);
         }
         catch (OperationCanceledException)
