@@ -1,0 +1,61 @@
+name: "Pipeline: Pharma UI Web"
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened]
+
+jobs:
+  validate:
+    name: CI - Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+  deploy:
+    name: CD - Docker Build & Deploy
+    needs: validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: [self-hosted, docker, linux]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Uncomment if you need to pass environment variables from Github Secrets
+      # - name: Create .env
+      #   shell: bash
+      #   run: |
+      #     echo "$UI_ENV_CONTENT" > .env
+      #   env:
+      #     UI_ENV_CONTENT: ${{ secrets.UI_ENV }}
+
+      - name: Build Docker Image
+        run: docker build -t pharma-ui-web:latest .
+          
+      - name: Verify Images
+        run: docker images pharma-ui-web
+        
+      - name: Deploy Container
+        run: |
+          docker compose up -d pharma-ui-web
+        
+      - name: Cleanup old images
+        run: docker image prune -f

@@ -1,0 +1,19 @@
+services:
+  pharma-ui-web:
+    image: pharma-ui-web:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - VITE_IDENTITY_API_URL=${VITE_IDENTITY_API_URL:-/api}
+        - VITE_DOCUMENT_API_URL=${VITE_DOCUMENT_API_URL:-/document-api}
+    container_name: pharma-ui-web
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    networks:
+      - pharma-network
+
+networks:
+  pharma-network:
+    external: true
