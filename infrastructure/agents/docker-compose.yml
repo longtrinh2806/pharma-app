@@ -1,8 +1,9 @@
-# Self-hosted GitHub Actions runners — one per service repo
-# Labels match: [self-hosted, docker, linux] used in all pipeline.yml deploy jobs
+# Self-hosted GitHub Actions runners for the pharma-app monorepo
+# Labels match: [self-hosted, docker, linux] used in all deploy jobs under .github/workflows
 #
 # Ephemeral: each runner registers fresh, runs one job, then deregisters cleanly.
 # No persistent runner state → no stale "session already exists" conflicts.
+# Each runner handles one job at a time, so N runners = N parallel deploys.
 #
 # Prerequisites:
 #   1. Create a GitHub PAT with scope: repo (Settings → Developer settings → PATs)
@@ -14,6 +15,7 @@ x-runner-base: &runner-base
   restart: unless-stopped
   environment: &runner-env
     ACCESS_TOKEN: ${ACCESS_TOKEN}
+    REPO_URL: https://github.com/longtrinh2806/pharma-app
     LABELS: self-hosted,docker,linux
     RUNNER_WORKDIR: /tmp/runner/work
     DISABLE_AUTO_UPDATE: true
@@ -23,50 +25,23 @@ x-runner-base: &runner-base
 
 services:
 
-  runner-identity:
+  runner-1:
     <<: *runner-base
-    container_name: runner-pharma-identity
+    container_name: runner-pharma-app-1
     environment:
       <<: *runner-env
-      REPO_URL: https://github.com/andrew-personal-project/pharma-identity-service
-      RUNNER_NAME: runner-pharma-identity
+      RUNNER_NAME: runner-pharma-app-1
 
-  runner-ai-assistant:
+  runner-2:
     <<: *runner-base
-    container_name: runner-pharma-ai-assistant
+    container_name: runner-pharma-app-2
     environment:
       <<: *runner-env
-      REPO_URL: https://github.com/andrew-personal-project/pharma-ai-assistant-service
-      RUNNER_NAME: runner-pharma-ai-assistant
+      RUNNER_NAME: runner-pharma-app-2
 
-  runner-api-gateway:
+  runner-3:
     <<: *runner-base
-    container_name: runner-pharma-api-gateway
+    container_name: runner-pharma-app-3
     environment:
       <<: *runner-env
-      REPO_URL: https://github.com/andrew-personal-project/pharma-api-gateway
-      RUNNER_NAME: runner-pharma-api-gateway
-
-  runner-document-service:
-    <<: *runner-base
-    container_name: runner-pharma-document-service
-    environment:
-      <<: *runner-env
-      REPO_URL: https://github.com/andrew-personal-project/pharma-document-service
-      RUNNER_NAME: runner-pharma-document-service
-
-  runner-notification-service:
-    <<: *runner-base
-    container_name: runner-pharma-notification-service
-    environment:
-      <<: *runner-env
-      REPO_URL: https://github.com/andrew-personal-project/pharma-notification-service
-      RUNNER_NAME: runner-pharma-notification-service
-
-  runner-ui-web:
-    <<: *runner-base
-    container_name: runner-pharma-ui-web
-    environment:
-      <<: *runner-env
-      REPO_URL: https://github.com/andrew-personal-project/pharma-ui-web
-      RUNNER_NAME: runner-pharma-ui-web
+      RUNNER_NAME: runner-pharma-app-3
