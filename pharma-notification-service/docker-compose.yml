@@ -1,0 +1,15 @@
+services:
+  pharma-notification-api:
+    image: pharma-notification-api:latest
+    container_name: pharma-notification-api
+    restart: always
+    ports:
+      - "8081:8080"
+    env_file:
+      - .env.api
+    networks:
+      - pharma-network
+
+networks:
+  pharma-network:
+    external: true

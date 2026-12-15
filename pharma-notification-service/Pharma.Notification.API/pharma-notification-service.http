@@ -1,0 +1,6 @@
+@pharma_notification_service_HostAddress = http://localhost:5231
+
+GET {{pharma_notification_service_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
