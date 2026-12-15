@@ -4,11 +4,17 @@ on:
   push:
     branches:
       - develop
+    paths:
+      - 'pharma-shared-kernel/**'
+      - '.github/workflows/shared-kernel-publish.yml'
 
 jobs:
   publish:
     name: Build, Pack, and Publish
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pharma-shared-kernel
     permissions:
       contents: read
       packages: write

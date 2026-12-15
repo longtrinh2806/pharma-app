@@ -3,14 +3,23 @@ name: "Pipeline: Pharma UI Web"
 on:
   push:
     branches: [develop]
+    paths:
+      - 'pharma-ui-web/**'
+      - '.github/workflows/ui-web.yml'
   pull_request:
     branches: [develop]
+    paths:
+      - 'pharma-ui-web/**'
+      - '.github/workflows/ui-web.yml'
     types: [opened, synchronize, reopened]
 
 jobs:
   validate:
     name: CI - Validation
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pharma-ui-web
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -20,6 +29,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
+          cache-dependency-path: pharma-ui-web/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -35,6 +45,9 @@ jobs:
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: [self-hosted, docker, linux]
+    defaults:
+      run:
+        working-directory: pharma-ui-web
     steps:
       - name: Checkout
         uses: actions/checkout@v4

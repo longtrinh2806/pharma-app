@@ -1,16 +1,25 @@
-﻿name: "Pipeline: Pharma AI Assistant Service"
+name: "Pipeline: Pharma AI Assistant Service"
 
 on:
   push:
     branches: [develop]
+    paths:
+      - 'pharma-ai-assistant-service/**'
+      - '.github/workflows/ai-assistant-service.yml'
   pull_request:
     branches: [develop]
+    paths:
+      - 'pharma-ai-assistant-service/**'
+      - '.github/workflows/ai-assistant-service.yml'
     types: [opened, synchronize, reopened]
 
 jobs:
   validate:
     name: CI - Validation
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pharma-ai-assistant-service
     env:
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
       DOTNET_NOLOGO: "true"
@@ -34,7 +43,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('pharma-ai-assistant-service/**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
@@ -64,6 +73,9 @@ jobs:
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: [self-hosted, docker, linux]
+    defaults:
+      run:
+        working-directory: pharma-ai-assistant-service
     steps:
       - name: Checkout
         uses: actions/checkout@v4

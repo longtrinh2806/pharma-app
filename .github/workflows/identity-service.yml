@@ -1,22 +1,38 @@
-﻿name: "Pipeline: Pharma API Gateway"
+name: "Pipeline: Pharma Identity Service"
 
 on:
   push:
     branches: [develop]
+    paths:
+      - 'pharma-identity-service/**'
+      - '.github/workflows/identity-service.yml'
   pull_request:
     branches: [develop]
+    paths:
+      - 'pharma-identity-service/**'
+      - '.github/workflows/identity-service.yml'
     types: [opened, synchronize, reopened]
 
 jobs:
   validate:
     name: CI - Validation
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pharma-identity-service
     env:
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
       DOTNET_NOLOGO: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Create nuget.config
+        shell: bash
+        run: |
+          echo "$NUGET_CONFIG_CONTENT" > nuget.config
+        env:
+          NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -27,21 +43,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('pharma-identity-service/**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
-      - name: Create nuget.config
-        shell: bash
-        run: echo "$NUGET_CONFIG_CONTENT" > nuget.config
-        env:
-          NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
-
       - name: Restore
-        run: dotnet restore pharma-api-gateway.slnx -p:Configuration=Release
+        run: dotnet restore pharma-identity-service.sln -p:Configuration=Release
 
       - name: Build
-        run: dotnet build pharma-api-gateway.slnx --configuration Release --no-restore
+        run: dotnet build pharma-identity-service.sln --configuration Release --no-restore
 
       - name: Detect test projects
         id: find-tests
@@ -56,16 +66,26 @@ jobs:
 
       - name: Run tests (if any)
         if: steps.find-tests.outputs.found == 'true'
-        run: dotnet test pharma-api-gateway.slnx --configuration Release --no-build --verbosity normal
+        run: dotnet test pharma-identity-service.sln --configuration Release --no-build --verbosity normal
 
   deploy:
     name: CD - Docker Build & Deploy
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: [self-hosted, docker, linux]
+    defaults:
+      run:
+        working-directory: pharma-identity-service
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Create nuget.config
+        shell: bash
+        run: |
+          echo "$NUGET_CONFIG_CONTENT" > nuget.config
+        env:
+          NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
 
       - name: Create .env.api
         shell: bash
@@ -74,23 +94,17 @@ jobs:
         env:
           API_ENV_CONTENT: ${{ vars.API_ENV }}
 
-      - name: Create nuget.config
-        shell: bash
-        run: echo "$NUGET_CONFIG_CONTENT" > nuget.config
-        env:
-          NUGET_CONFIG_CONTENT: ${{ secrets.NUGET_CONFIG }}
-
       - name: Build Docker Image
         run: |
-          docker build -t pharma-api-gateway:latest \
-                       -f Pharma.ApiGateway/Dockerfile .
-
+          docker build -t pharma-identity-api:latest \
+                       -f Pharma.Identity.API/Dockerfile .
+          
       - name: Verify Images
-        run: docker images pharma-api-gateway
-
+        run: docker images pharma-identity-api
+        
       - name: Deploy Container
         run: |
-          docker compose up -d pharma-api-gateway
-
+          docker compose up -d pharma-identity-api
+        
       - name: Cleanup old images
         run: docker image prune -f

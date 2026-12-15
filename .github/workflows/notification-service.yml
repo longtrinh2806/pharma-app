@@ -1,16 +1,25 @@
-﻿name: "Pipeline: Pharma Identity Service"
+name: "Pipeline: Pharma Notification Service"
 
 on:
   push:
     branches: [develop]
+    paths:
+      - 'pharma-notification-service/**'
+      - '.github/workflows/notification-service.yml'
   pull_request:
     branches: [develop]
+    paths:
+      - 'pharma-notification-service/**'
+      - '.github/workflows/notification-service.yml'
     types: [opened, synchronize, reopened]
 
 jobs:
   validate:
     name: CI - Validation
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pharma-notification-service
     env:
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
       DOTNET_NOLOGO: "true"
@@ -34,15 +43,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('pharma-notification-service/**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
       - name: Restore
-        run: dotnet restore pharma-identity-service.sln -p:Configuration=Release
+        run: dotnet restore pharma-notification-service.sln -p:Configuration=Release
 
       - name: Build
-        run: dotnet build pharma-identity-service.sln --configuration Release --no-restore
+        run: dotnet build pharma-notification-service.sln --configuration Release --no-restore
 
       - name: Detect test projects
         id: find-tests
@@ -57,13 +66,16 @@ jobs:
 
       - name: Run tests (if any)
         if: steps.find-tests.outputs.found == 'true'
-        run: dotnet test pharma-identity-service.sln --configuration Release --no-build --verbosity normal
+        run: dotnet test pharma-notification-service.sln --configuration Release --no-build --verbosity normal
 
   deploy:
     name: CD - Docker Build & Deploy
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: [self-hosted, docker, linux]
+    defaults:
+      run:
+        working-directory: pharma-notification-service
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -80,19 +92,19 @@ jobs:
         run: |
           echo "$API_ENV_CONTENT" > .env.api
         env:
-          API_ENV_CONTENT: ${{ vars.API_ENV }}
+          API_ENV_CONTENT: ${{ vars.NOTIFICATION_ENV }}
 
       - name: Build Docker Image
         run: |
-          docker build -t pharma-identity-api:latest \
-                       -f Pharma.Identity.API/Dockerfile .
+          docker build -t pharma-notification-api:latest \
+                       -f Pharma.Notification.API/Dockerfile .
           
       - name: Verify Images
-        run: docker images pharma-identity-api
+        run: docker images pharma-notification-api
         
       - name: Deploy Container
         run: |
-          docker compose up -d pharma-identity-api
+          docker compose up -d pharma-notification-api
         
       - name: Cleanup old images
         run: docker image prune -f

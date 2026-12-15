@@ -1,16 +1,25 @@
-﻿name: "Pipeline: Pharma Notification Service"
+name: "Pipeline: Pharma Document Service"
 
 on:
   push:
     branches: [develop]
+    paths:
+      - 'pharma-document-service/**'
+      - '.github/workflows/document-service.yml'
   pull_request:
     branches: [develop]
+    paths:
+      - 'pharma-document-service/**'
+      - '.github/workflows/document-service.yml'
     types: [opened, synchronize, reopened]
 
 jobs:
   validate:
     name: CI - Validation
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pharma-document-service
     env:
       DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
       DOTNET_NOLOGO: "true"
@@ -34,15 +43,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('pharma-document-service/**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-
 
       - name: Restore
-        run: dotnet restore pharma-notification-service.sln -p:Configuration=Release
+        run: dotnet restore pharma-document-service.sln -p:Configuration=Release
 
       - name: Build
-        run: dotnet build pharma-notification-service.sln --configuration Release --no-restore
+        run: dotnet build pharma-document-service.sln --configuration Release --no-restore
 
       - name: Detect test projects
         id: find-tests
@@ -57,13 +66,16 @@ jobs:
 
       - name: Run tests (if any)
         if: steps.find-tests.outputs.found == 'true'
-        run: dotnet test pharma-notification-service.sln --configuration Release --no-build --verbosity normal
+        run: dotnet test pharma-document-service.sln --configuration Release --no-build --verbosity normal
 
   deploy:
     name: CD - Docker Build & Deploy
     needs: validate
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: [self-hosted, docker, linux]
+    defaults:
+      run:
+        working-directory: pharma-document-service
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -78,21 +90,21 @@ jobs:
       - name: Create .env.api
         shell: bash
         run: |
-          echo "$API_ENV_CONTENT" > .env.api
+          printf '%s' "$API_ENV_CONTENT" | tr -d '\r' > .env.api
         env:
-          API_ENV_CONTENT: ${{ vars.NOTIFICATION_ENV }}
+          API_ENV_CONTENT: ${{ vars.API_ENV }}
 
       - name: Build Docker Image
         run: |
-          docker build -t pharma-notification-api:latest \
-                       -f Pharma.Notification.API/Dockerfile .
-          
+          docker build -t pharma-document-api:latest \
+                       -f Pharma.Document.API/Dockerfile .
+
       - name: Verify Images
-        run: docker images pharma-notification-api
-        
+        run: docker images pharma-document-api
+
       - name: Deploy Container
         run: |
-          docker compose up -d pharma-notification-api
-        
+          docker compose up -d pharma-document-api
+
       - name: Cleanup old images
         run: docker image prune -f
