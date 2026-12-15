@@ -1,0 +1,76 @@
+using System.Text.Json;
+using FluentValidation;
+using MediatR;
+using Pharma.Identity.Application.Features.TwoFactor.DTOs;
+using Pharma.Identity.Application.Services;
+using Pharma.Identity.Domain.Entities;
+using Pharma.SharedKernel.Application.Interfaces;
+using Pharma.SharedKernel.Application.OperationResult;
+
+namespace Pharma.Identity.Application.Features.TwoFactor.Commands;
+
+public static class Verify2FaSetup
+{
+    public record Command(string Totp) : IRequest<OperationResult>;
+
+    internal sealed class Verify2FaSetupValidator : AbstractValidator<Command>
+    {
+        public Verify2FaSetupValidator()
+        {
+            RuleFor(x => x.Totp)
+                .NotEmpty()
+                .WithMessage("TOTP code is required")
+                .Length(6)
+                .WithMessage("TOTP code must be 6 digits");
+        }
+    }
+
+    internal sealed class Verify2FaSetupHandler(
+        ICurrentUser currentUser,
+        ITotpService totpService,
+        ICachingService cachingService,
+        IGenericRepository<User> userRepository
+    ) : IRequestHandler<Command, OperationResult>
+    {
+        public async Task<OperationResult> Handle(Command request, CancellationToken cancellationToken)
+        {
+            var cacheKey = Constant.CacheKeys.TwoFactorSetup(currentUser.UserId);
+
+            var twoFactorSetupCache = await cachingService.GetAsync<TwoFactorSetupCacheDto>(cacheKey, cancellationToken);
+
+            if (twoFactorSetupCache == null)
+            {
+                return OperationResult.BadRequest("2FA setup data not found or expired.");
+            }
+
+            var existingUser = await userRepository.GetFirstOrDefaultAsync(
+                user => user.UserId == currentUser.UserId,
+                cancellationToken
+            );
+
+            if (existingUser == null)
+            {
+                return OperationResult.NotFound("User not found.");
+            }
+
+            var decryptedSecretKey = await totpService.DecryptSecretKeyAsync(twoFactorSetupCache.EncryptedSecretKey, cancellationToken);
+
+            var isTotpValid = totpService.ValidateTotp(decryptedSecretKey, request.Totp);
+
+            if (!isTotpValid)
+            {
+                return OperationResult.BadRequest("Invalid TOTP code.");
+            }
+
+            existingUser.IsTwoFactorEnabled = true;
+            existingUser.TotpSecretEncrypted = twoFactorSetupCache.EncryptedSecretKey;
+            existingUser.HashedBackupCodes = JsonSerializer.Serialize(twoFactorSetupCache.HashedBackupCodes);
+
+            await userRepository.UpdateAsync(existingUser, cancellationToken);
+
+            await cachingService.RemoveAsync(cacheKey, cancellationToken);
+
+            return OperationResult.Ok();
+        }
+    }
+}

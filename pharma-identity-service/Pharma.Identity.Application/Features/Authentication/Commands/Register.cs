@@ -1,0 +1,83 @@
+using FluentValidation;
+using MediatR;
+using Pharma.Identity.Application.Features.Authentication.DomainEvents;
+using Pharma.Identity.Application.Services;
+using Pharma.Identity.Domain.Entities;
+using Pharma.SharedKernel.Application.Interfaces;
+using Pharma.SharedKernel.Application.OperationResult;
+
+namespace Pharma.Identity.Application.Features.Authentication.Commands;
+
+public static class Register
+{
+    public record Command(string Email, string Password, string ConfirmPassword) : IRequest<OperationResult>;
+
+    public sealed class Validator : AbstractValidator<Command>
+    {
+        public Validator()
+        {
+            RuleFor(x => x.Email)
+                .NotEmpty()
+                .WithMessage("Email is required")
+                .EmailAddress()
+                .WithMessage("Email format is invalid");
+
+            RuleFor(x => x.Password)
+                .NotEmpty()
+                .WithMessage("Password is required")
+                .MinimumLength(12)
+                .WithMessage("Password must be at least 12 characters");
+
+            RuleFor(x => x.ConfirmPassword)
+                .NotEmpty()
+                .WithMessage("Confirm password is required")
+                .Equal(x => x.Password)
+                .WithMessage("Passwords do not match");
+        }
+    }
+
+    internal sealed class Handler(
+        IMediator mediator,
+        IHasher hasher,
+        ICachingService cachingService,
+        IGenericRepository<User> userRepository
+    ) : IRequestHandler<Command, OperationResult>
+    {
+        public async Task<OperationResult> Handle(Command request, CancellationToken cancellationToken)
+        {
+            User? existingUser;
+            var cachedUserKey = Constant.CacheKeys.PendingUser(request.Email);
+
+            try
+            {
+                existingUser = await cachingService.GetAsync<User>(cachedUserKey, cancellationToken);
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e);
+                throw;
+            }
+
+            existingUser ??= await userRepository.GetFirstOrDefaultAsync(
+                user => user.Email == request.Email,
+                cancellationToken: cancellationToken
+            );
+
+            if (existingUser is not null)
+            {
+                return OperationResult.BadRequest("User with the given email already exists.");
+            }
+
+            var newUser = new User
+            {
+                UserId = Ulid.NewUlid(),
+                Email = request.Email,
+                Password = hasher.HashValue(request.Password)
+            };
+
+            await mediator.Publish(new UserRegisteredEvent(newUser), cancellationToken);
+
+            return OperationResult.Ok();
+        }
+    }
+}
