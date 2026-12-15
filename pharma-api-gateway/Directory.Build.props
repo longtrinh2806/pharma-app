@@ -1,0 +1,4 @@
+<Project>
+  <!-- Import local overrides if present (git-ignored, never commit this file) -->
+  <Import Project="local.props" Condition="Exists('local.props')" />
+</Project>
