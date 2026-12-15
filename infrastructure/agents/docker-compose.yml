@@ -1,0 +1,72 @@
+# Self-hosted GitHub Actions runners — one per service repo
+# Labels match: [self-hosted, docker, linux] used in all pipeline.yml deploy jobs
+#
+# Ephemeral: each runner registers fresh, runs one job, then deregisters cleanly.
+# No persistent runner state → no stale "session already exists" conflicts.
+#
+# Prerequisites:
+#   1. Create a GitHub PAT with scope: repo (Settings → Developer settings → PATs)
+#   2. Copy .env.example → .env and fill in ACCESS_TOKEN
+#   3. docker compose up -d
+
+x-runner-base: &runner-base
+  image: myoung34/github-runner:latest
+  restart: unless-stopped
+  environment: &runner-env
+    ACCESS_TOKEN: ${ACCESS_TOKEN}
+    LABELS: self-hosted,docker,linux
+    RUNNER_WORKDIR: /tmp/runner/work
+    DISABLE_AUTO_UPDATE: true
+    EPHEMERAL: "true"
+  volumes:
+    - /var/run/docker.sock:/var/run/docker.sock
+
+services:
+
+  runner-identity:
+    <<: *runner-base
+    container_name: runner-pharma-identity
+    environment:
+      <<: *runner-env
+      REPO_URL: https://github.com/andrew-personal-project/pharma-identity-service
+      RUNNER_NAME: runner-pharma-identity
+
+  runner-ai-assistant:
+    <<: *runner-base
+    container_name: runner-pharma-ai-assistant
+    environment:
+      <<: *runner-env
+      REPO_URL: https://github.com/andrew-personal-project/pharma-ai-assistant-service
+      RUNNER_NAME: runner-pharma-ai-assistant
+
+  runner-api-gateway:
+    <<: *runner-base
+    container_name: runner-pharma-api-gateway
+    environment:
+      <<: *runner-env
+      REPO_URL: https://github.com/andrew-personal-project/pharma-api-gateway
+      RUNNER_NAME: runner-pharma-api-gateway
+
+  runner-document-service:
+    <<: *runner-base
+    container_name: runner-pharma-document-service
+    environment:
+      <<: *runner-env
+      REPO_URL: https://github.com/andrew-personal-project/pharma-document-service
+      RUNNER_NAME: runner-pharma-document-service
+
+  runner-notification-service:
+    <<: *runner-base
+    container_name: runner-pharma-notification-service
+    environment:
+      <<: *runner-env
+      REPO_URL: https://github.com/andrew-personal-project/pharma-notification-service
+      RUNNER_NAME: runner-pharma-notification-service
+
+  runner-ui-web:
+    <<: *runner-base
+    container_name: runner-pharma-ui-web
+    environment:
+      <<: *runner-env
+      REPO_URL: https://github.com/andrew-personal-project/pharma-ui-web
+      RUNNER_NAME: runner-pharma-ui-web

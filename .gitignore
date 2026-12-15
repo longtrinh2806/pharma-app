@@ -1,0 +1,11 @@
+bin/
+obj/
+node_modules/
+dist/
+.vs/
+*.user
+.env
+.env.*
+!.env.example
+# Contains credentials locally; CI writes it from the NUGET_CONFIG secret.
+nuget.config
