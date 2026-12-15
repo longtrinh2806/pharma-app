@@ -417,3 +417,5 @@ FodyWeavers.xsd
 .idea/**/uiDesigner.xml
 .idea/**/dbnavigator.xml
 
+# Local shared-kernel override (see Directory.Build.props), never commit
+local.props
