@@ -1,0 +1,40 @@
+<Solution>
+  <Folder Name="/0. Orchestration/">
+    <Project Path="Pharma.AppHost/Pharma.AppHost.csproj" />
+    <Project Path="Pharma.ServiceDefaults/Pharma.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/1. Shared Kernel/">
+    <Project Path="../pharma-shared-kernel/Pharma.SharedKernel.Domain/Pharma.SharedKernel.Domain.csproj" />
+    <Project Path="../pharma-shared-kernel/Pharma.SharedKernel.Application/Pharma.SharedKernel.Application.csproj" />
+    <Project Path="../pharma-shared-kernel/Pharma.SharedKernel.Infrastructure/Pharma.SharedKernel.Infrastructure.csproj" />
+    <Project Path="../pharma-shared-kernel/Pharma.SharedKernel.Presentation/Pharma.SharedKernel.Presentation.csproj" />
+  </Folder>
+  <Folder Name="/2. Services/Identity/">
+    <Project Path="../pharma-identity-service/Pharma.Identity.API/Pharma.Identity.API.csproj" />
+    <Project Path="../pharma-identity-service/Pharma.Identity.Application/Pharma.Identity.Application.csproj" />
+    <Project Path="../pharma-identity-service/Pharma.Identity.Domain/Pharma.Identity.Domain.csproj" />
+    <Project Path="../pharma-identity-service/Pharma.Identity.Infrastructure/Pharma.Identity.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/2. Services/Notification/">
+    <Project Path="../pharma-notification-service/Pharma.Notification.API/Pharma.Notification.API.csproj" />
+    <Project Path="../pharma-notification-service/Pharma.Notification.Application/Pharma.Notification.Application.csproj" />
+    <Project Path="../pharma-notification-service/Pharma.Notification.Domain/Pharma.Notification.Domain.csproj" />
+    <Project Path="../pharma-notification-service/Pharma.Notification.Infrastructure/Pharma.Notification.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/2. Services/" />
+  <Folder Name="/2. Services/Document/">
+    <Project Path="../pharma-document-service/Pharma.Document.API/Pharma.Document.API.csproj" />
+    <Project Path="../pharma-document-service/Pharma.Document.Application/Pharma.Document.Application.csproj" />
+    <Project Path="../pharma-document-service/Pharma.Document.Domain/Pharma.Document.Domain.csproj" />
+    <Project Path="../pharma-document-service/Pharma.Document.Infrastructure/Pharma.Document.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/2. Services/AiAssistant/">
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.API/Pharma.AiAssistant.API.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Application/Pharma.AiAssistant.Application.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Domain/Pharma.AiAssistant.Domain.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Domain.Tests/Pharma.AiAssistant.Domain.Tests.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Infrastructure.Tests/Pharma.AiAssistant.Infrastructure.Tests.csproj" />
+    <Project Path="../pharma-ai-assistant-service/Pharma.AiAssistant.Infrastructure/Pharma.AiAssistant.Infrastructure.csproj" />
+  </Folder>
+  <Project Path="../pharma-api-gateway/Pharma.ApiGateway/Pharma.ApiGateway.csproj" />
+</Solution>
