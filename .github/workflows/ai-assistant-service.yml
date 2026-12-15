@@ -92,7 +92,7 @@ jobs:
         run: |
           printf '%s' "$API_ENV_CONTENT" | tr -d '\r' > .env.api
         env:
-          API_ENV_CONTENT: ${{ vars.API_ENV }}
+          API_ENV_CONTENT: ${{ secrets.API_ENV }}
 
       - name: Build Docker Image
         run: |
