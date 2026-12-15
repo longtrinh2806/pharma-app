@@ -1,0 +1,13 @@
+<Project>
+  <!-- Import local overrides if present (git-ignored, never commit this file) -->
+  <Import Project="local.props" Condition="Exists('local.props')" />
+
+  <!--
+    Local development switch.
+    To activate: create a local.props file in this directory (see local.props.example).
+    Or via CLI:  dotnet build -p:UseLocalSharedKernel=true
+  -->
+  <PropertyGroup>
+    <UseLocalSharedKernel Condition="'$(UseLocalSharedKernel)' == ''">false</UseLocalSharedKernel>
+  </PropertyGroup>
+</Project>

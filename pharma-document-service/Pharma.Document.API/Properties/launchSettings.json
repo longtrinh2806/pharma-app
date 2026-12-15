@@ -1,0 +1,38 @@
+﻿{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "scalar/v1",
+      "applicationUrl": "http://localhost:8083",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DB_CONNECTION_STRING": "Host=localhost;Port=5432;Database=pharma-db;Username=longtk5;Password=12345;SSL Mode=Disable;Include Error Detail=true",
+        "READONLY_DB_CONNECTION_STRING": "Host=localhost;Port=5432;Database=pharma-db;Username=longtk5;Password=12345;SSL Mode=Disable;Include Error Detail=true",
+        "REDIS_CONNECTION_STRING": "localhost:6379",
+        "DEFAULT_CACHE_EXPIRATION_MINUTES": "15",
+        "RABBITMQ_CONNECTION_STRING": "amqp://longtk5:12345@localhost:5672",
+        "JWT_ISSUER": "Pharma.Identity",
+        "JWT_AUDIENCE": "Pharma.Clients",
+        "JWT_PUBLIC_KEY": "LS0tLS1CRUdJTiBQVUJMSUMgS0VZLS0tLS0KTUlJQklqQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FROEFNSUlCQ2dLQ0FRRUF1aXpXSjBsMXNlNDhmUGRTaVYyRgphQW42bTBMdjFZMG9pMEY5VWtJMklSbjMrMWlubXJqL2NGUmp3VlJqUlpaMXk4MzJqTVlVbEJvVGtvYVB4SFQ4CjZRZk5xeWxxZHdVdkRKQ2JkVDF2OUZZVStuai9pUE9ucTVBVHdYNnB1YkVyQlhwTWNnWEJoUld4bXlGK0M2MTEKcC9GWE4xT28reHBEMUMyOGF3OVBCN21WNnM1MXRaSmh4aWNaRkx5SHJuZ0V1NEhlbWdaSlVsaVdCV3lDcGJhegpzbWxaUlVIcnlYMVFkV3pLVU1pcisvOUFTdWNtZUpMSW5GNFJ4VXNqUWxuRWIwL011SDhCN1U4VnVJN0JiakdEClNPd1pnZkMwNmttOE82Q3k1RHcxcEl3UHhDbzcwZzJPZkY4ckhGVVlQMUdLOXpmdDJXWitsTGhXZmt2cnVXU3UKY1FJREFRQUIKLS0tLS1FTkQgUFVCTElDIEtFWS0tLS0t",
+        "JWT_ACCESS_TOKEN_EXPIRATION_MINUTES": "60",
+        "JWT_REFRESH_TOKEN_EXPIRATION_DAYS": "7",
+        "ENCRYPTION_KEY": "HQ6Q3Z0S1Ap9Iq+x4idcu/NGCTN1h4NpZt6o8wB6Cmw=",
+        "ENCRYPTION_IV": "5+ctVfuAm8eRXJJvnDa59g==",
+        "MINIO_ENDPOINT": "http://192.168.68.200:9000",
+        "MINIO_ACCESS_KEY": "longtk5",
+        "MINIO_SECRET_KEY": "12345678",
+        "MINIO_DOCUMENTS_BUCKET": "pharma-documents",
+        "OPENAI_EMBEDDING_MODEL": "text-embedding-3-large",
+        "OPENAI_EMBEDDING_VECTOR_SIZE": "3072",
+        "OPENAI_API_KEY": "",
+        "QDRANT_HOST": "192.168.68.200",
+        "QDRANT_PORT": "6334",
+        "QDRANT_API_KEY": "AndrewDangHocAI12345"
+        
+      }
+    }
+  }
+}

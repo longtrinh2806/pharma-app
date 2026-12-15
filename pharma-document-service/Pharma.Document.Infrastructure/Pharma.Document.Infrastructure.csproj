@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Pharma.Document.Application\Pharma.Document.Application.csproj" />
+        <ProjectReference Include="..\Pharma.Document.Domain\Pharma.Document.Domain.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="AWSSDK.S3" Version="3.7.414.1" />
+        <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
+        <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.6" />
+        <PackageReference Include="Microsoft.AspNetCore.Http" Version="2.3.9" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.6" />
+        <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.6" />
+        <PackageReference Include="Microsoft.SemanticKernel.Core" Version="1.77.0" />
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.1" />
+        <PackageReference Include="OpenAI" Version="2.12.0" />
+        <PackageReference Include="Qdrant.Client" Version="1.18.1" />
+        <PackageReference Include="PdfPig" Version="0.1.14" />
+        <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
+        <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
+        <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.0" />
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+        <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.8" />
+    </ItemGroup>
+
+    <!-- NuGet package (default: CI / published builds) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' != 'true'">
+        <PackageReference Include="Pharma.SharedKernel.Infrastructure" Version="1.0.10" />
+    </ItemGroup>
+
+    <!-- Project reference (local dev: set UseLocalSharedKernel=true) -->
+    <ItemGroup Condition="'$(UseLocalSharedKernel)' == 'true'">
+        <ProjectReference Include="..\..\pharma-shared-kernel\Pharma.SharedKernel.Infrastructure\Pharma.SharedKernel.Infrastructure.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Seeds\*.sql" />
+    </ItemGroup>
+
+</Project>
