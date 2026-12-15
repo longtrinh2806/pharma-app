@@ -8,5 +8,5 @@ public abstract class BaseOperationResult
 
     public HttpStatusCode StatusCode { get; set; }
 
-    public IDictionary<string, string?> Errors { get; set; } = new Dictionary<string, string?>();
+    public IDictionary<string, string?> Errors { get; set; } = new Dictionary<string, string?>(); 
 }
