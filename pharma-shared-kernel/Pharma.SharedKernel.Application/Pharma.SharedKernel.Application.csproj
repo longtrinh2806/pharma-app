@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pharma.SharedKernel.Domain\Pharma.SharedKernel.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.1.1" />
+    <PackageReference Include="MediatR" Version="13.1.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.6" />
+    <PackageReference Include="Ulid" Version="1.4.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!-- Project Settings -->
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- NuGet Packing Properties -->
+    <IsPackable>true</IsPackable>
+    <Version>1.0.6</Version>
+    <Authors>Andrew</Authors>
+    <Company>Andrew</Company>
+    <Description>Application layer shared logic, interfaces, and behaviors for Pharma application.</Description>
+    <PackageId>Pharma.SharedKernel.Application</PackageId>
+    <PackageProjectUrl>https://github.com/longtrinh2806/pharma-shared-kernel</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/longtrinh2806/pharma-shared-kernel</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+</PropertyGroup>
+
+</Project>
