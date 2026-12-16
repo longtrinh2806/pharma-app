@@ -49,15 +49,18 @@ public static class UploadDrugDocument
                 return OperationResult.BadRequest("A document with the same name already exists for this drug class.");
             }
 
+            var documentId = Guid.CreateVersion7();
+
+            // Prefixed with the document id so equal file names in other drug classes don't overwrite each other.
             var storageKey = await fileStorageService.UploadAsync(
-                request.FileName,
+                $"{documentId}/{request.FileName}",
                 request.FileStream,
                 cancellationToken
             );
 
             var drugDocument = new DrugDocument
             {
-                DocumentId = Guid.CreateVersion7(),
+                DocumentId = documentId,
                 DrugClassId = request.DrugClassId,
                 FileName = request.FileName,
                 DrugName = request.DrugName,

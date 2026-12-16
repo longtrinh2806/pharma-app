@@ -31,7 +31,7 @@ export interface Source {
 
 export type ReasoningStep =
     | { kind: 'thinking'; text: string }
-    | { kind: 'tool'; toolName: string; status: 'running' | 'done'; query?: string; sources?: Source[] }
+    | { kind: 'tool'; toolUseId: string; toolName: string; status: 'running' | 'done'; query?: string; sources?: Source[] }
     | { kind: 'done' };
 
 export interface ChatMessage {

@@ -225,9 +225,10 @@ export const en = {
         toolDone: (label: string) => label,
         toolRunningQuery: (query: string) => `Searching: ${query}`,
         toolDoneQuery: (query: string) => `Searched: ${query}`,
-        toolGroupRunning: (n: number) => `Searching ${n} drugs...`,
-        toolGroupDone: (n: number) => `Searched ${n} drugs`,
-        toolNoResults: 'No new results for this search',
+        toolGroupRunning: (n: number) => `Running ${n} lookups...`,
+        toolGroupDone: (n: number) => `Ran ${n} lookups`,
+        toolNoResults: 'no results',
+        sourcePassages: (n: number) => `${n} ${n === 1 ? 'passage' : 'passages'}`,
     },
     twoFactor: {
         title: 'Two-Factor Authentication',

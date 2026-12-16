@@ -142,12 +142,12 @@ export function ReasoningTimeline({steps, isStreaming}: ReasoningTimelineProps) 
                                     </summary>
                                     <div className="mt-2 flex flex-col gap-2">
                                         {item.steps.map((s, si) => (
-                                            <div key={si} className="rounded-lg border border-bg-400 bg-bg-100/50 p-2.5">
-                                                <span className="font-medium text-text-200">{stepLabel(s, tr)}</span>
+                                            <div key={si}>
+                                                <span className="text-text-200">{s.query ?? stepLabel(s, tr)}</span>
                                                 {s.sources && s.sources.length > 0 ? (
                                                     <SourceChips sources={s.sources}/>
                                                 ) : s.status === 'done' && (
-                                                    <p className="mt-1 text-text-400">{tr.toolNoResults}</p>
+                                                    <span> · {tr.toolNoResults}</span>
                                                 )}
                                             </div>
                                         ))}

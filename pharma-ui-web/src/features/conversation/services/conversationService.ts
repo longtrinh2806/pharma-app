@@ -64,8 +64,8 @@ class ConversationService {
         callbacks: {
             onText: (text: string) => void;
             onThinking?: (thinking: string) => void;
-            onToolUse?: (toolName: string, input?: Record<string, unknown>) => void;
-            onSources?: (sources: Source[]) => void;
+            onToolUse?: (toolUseId: string, toolName: string, input?: Record<string, unknown>) => void;
+            onSources?: (toolUseId: string, sources: Source[]) => void;
             onDone?: () => void;
         },
         signal?: AbortSignal,
@@ -115,13 +115,14 @@ class ConversationService {
                     type: string;
                     text?: string;
                     thinking?: string;
-                    block?: { name: string; input?: Record<string, unknown> };
+                    block?: { id: string; name: string; input?: Record<string, unknown> };
+                    toolUseId?: string;
                     sources?: Source[];
                 };
                 if (evt.type === 'text' && evt.text) callbacks.onText(evt.text);
                 if (evt.type === 'thinking' && evt.thinking) callbacks.onThinking?.(evt.thinking);
-                if (evt.type === 'tool_use' && evt.block) callbacks.onToolUse?.(evt.block.name, evt.block.input);
-                if (evt.type === 'sources' && evt.sources) callbacks.onSources?.(evt.sources);
+                if (evt.type === 'tool_use' && evt.block) callbacks.onToolUse?.(evt.block.id, evt.block.name, evt.block.input);
+                if (evt.type === 'sources' && evt.toolUseId && evt.sources) callbacks.onSources?.(evt.toolUseId, evt.sources);
                 if (evt.type === 'done') callbacks.onDone?.();
             } catch (err) {
                 console.warn('Malformed SSE chunk — skipped:', raw, err);

@@ -50,7 +50,7 @@ public sealed record ToolResultEvent(ToolResultBlock Block) : StreamEvent;
 /// Emitted alongside ToolResultEvent — the LLM only sees the string in ToolResultBlock.Content,
 /// this event carries the structured data for the frontend to render as citation chips.
 /// </summary>
-public sealed record SourcesEvent(IReadOnlyList<Source> Sources) : StreamEvent;
+public sealed record SourcesEvent(string ToolUseId, IReadOnlyList<Source> Sources) : StreamEvent;
 
 public sealed record Source(string DrugName, string FileName, float Score, string ChunkText);
 

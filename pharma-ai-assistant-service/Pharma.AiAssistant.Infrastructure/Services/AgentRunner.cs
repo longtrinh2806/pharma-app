@@ -110,7 +110,7 @@ public sealed class AgentRunner(
 
                 if (result.Sources is { Count: > 0 })
                 {
-                    yield return new SourcesEvent(result.Sources);
+                    yield return new SourcesEvent(result.ToolUseId, result.Sources);
                 }
             }
 

@@ -227,9 +227,10 @@ export const vi: Translation = {
         toolDone: (label: string) => `Đã ${label}`,
         toolRunningQuery: (query: string) => `Đang tra cứu: ${query}`,
         toolDoneQuery: (query: string) => `Đã tra cứu: ${query}`,
-        toolGroupRunning: (n: number) => `Đang tra cứu ${n} loại thuốc...`,
-        toolGroupDone: (n: number) => `Đã tra cứu ${n} loại thuốc`,
-        toolNoResults: 'Không có kết quả mới cho lần tra cứu này',
+        toolGroupRunning: (n: number) => `Đang tra cứu ${n} lần...`,
+        toolGroupDone: (n: number) => `Đã tra cứu ${n} lần`,
+        toolNoResults: 'không có kết quả',
+        sourcePassages: (n: number) => `${n} đoạn`,
     },
     twoFactor: {
         title: 'Xác Thực Hai Yếu Tố',
