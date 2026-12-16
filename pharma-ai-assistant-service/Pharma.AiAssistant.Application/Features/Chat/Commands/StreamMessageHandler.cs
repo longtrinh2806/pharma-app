@@ -1,11 +1,11 @@
 using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.Json.Nodes;
 using Microsoft.Extensions.Logging;
 using Pharma.AiAssistant.Application.Features.Chat.Interfaces;
 using Pharma.AiAssistant.Application.Helpers;
 using Pharma.AiAssistant.Application.Models;
 using Pharma.AiAssistant.Application.Services;
-using Pharma.AiAssistant.Domain.Ai;
 using Pharma.AiAssistant.Domain.Ai.Messages;
 using Pharma.AiAssistant.Domain.Ai.Runtime;
 using Pharma.AiAssistant.Domain.Entities;
@@ -72,6 +72,7 @@ public sealed class StreamMessageHandler(
         );
 
         var fullText = new StringBuilder();
+        var toolCalls = new List<ToolCall>();
 
         await foreach (var streamEvent in agentRunner.StreamAsync(llmMessages, chatOptions, cancellationToken))
         {
@@ -80,6 +81,14 @@ public sealed class StreamMessageHandler(
                 case TextChunk textChunk:
                     fullText.Append(textChunk.Text);
                     break;
+                case ToolUseEvent { Block: var block }:
+                    var query = block.Input["query"] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+                    toolCalls.Add(new ToolCall(block.Id, block.Name, query, []));
+                    break;
+                case SourcesEvent sources:
+                    var index = toolCalls.FindIndex(c => c.ToolUseId == sources.ToolUseId);
+                    if (index >= 0) toolCalls[index] = toolCalls[index] with { Sources = sources.Sources };
+                    break;
                 case DoneEvent:
                 {
                     await messageRepository.AddAsync(new Message
@@ -87,6 +96,7 @@ public sealed class StreamMessageHandler(
                         MessageId = Guid.CreateVersion7(),
                         ConversationId = conversationId,
                         Content = fullText.ToString(),
+                        ToolCalls = toolCalls.Count > 0 ? toolCalls : null,
                         Role = "assistant",
                         Model = chatOptions.Model
                     }, CancellationToken.None);

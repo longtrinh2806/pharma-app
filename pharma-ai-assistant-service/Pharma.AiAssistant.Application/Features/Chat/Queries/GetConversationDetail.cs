@@ -26,7 +26,8 @@ public static class GetConversationDetail
                     m.MessageId,
                     m.Role,
                     m.Content,
-                    m.CreatedAt),
+                    m.CreatedAt,
+                    m.ToolCalls),
                 pageNumber: request.PageNumber,
                 pageSize: request.PageSize,
                 cancellationToken

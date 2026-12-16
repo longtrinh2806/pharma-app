@@ -3,7 +3,7 @@ import {API_ENDPOINTS} from '@/shared/api/endpoints';
 import {authStorageService} from '@/shared/services/authStorage.service';
 import {refreshAccessToken} from '@/shared/api/interceptors/response';
 import {AUTH_ROUTES} from '@/shared/constants';
-import type {ConversationPage, ConversationDetail, Source} from '@/features/conversation/types';
+import type {ConversationPage, ConversationDetail, Source, ToolCall} from '@/features/conversation/types';
 
 class ConversationService {
     private static instance: ConversationService;
@@ -37,7 +37,8 @@ class ConversationService {
             messageId: string;
             sender: string;
             text: string;
-            createdAt: string
+            createdAt: string;
+            toolCalls: ToolCall[] | null;
         }[] = value.messages?.data ?? [];
         return {
             conversationId: value.conversationId,
@@ -46,6 +47,7 @@ class ConversationService {
                 role: m.sender as 'user' | 'assistant',
                 content: m.text,
                 createdAt: m.createdAt,
+                toolCalls: m.toolCalls,
             })),
         };
     }

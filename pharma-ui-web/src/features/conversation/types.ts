@@ -15,6 +15,15 @@ export interface ChatMessageResponse {
     role: 'user' | 'assistant';
     content: string;
     createdAt: string;
+    toolCalls?: ToolCall[] | null;
+}
+
+/** A tool call as stored with an assistant message. */
+export interface ToolCall {
+    toolUseId: string;
+    toolName: string;
+    query: string | null;
+    sources: Source[];
 }
 
 export interface ConversationDetail {

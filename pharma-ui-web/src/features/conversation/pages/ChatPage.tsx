@@ -9,7 +9,7 @@ import {conversationService} from '@/features/conversation/services/conversation
 import {useConversationDetailQuery} from '@/features/conversation/hooks/useConversationDetailQuery';
 import {conversationKeys} from '@/features/conversation/queryKeys';
 import {ReasoningTimeline} from '@/features/conversation/components/ReasoningTimeline';
-import type {ChatMessage, Source} from '@/features/conversation/types';
+import type {ChatMessage, ReasoningStep, Source, ToolCall} from '@/features/conversation/types';
 import {PdfPreviewContext, type PdfPreviewTarget} from '@/features/documents/pdfPreviewContext';
 
 // pdf.js is large, so it is only downloaded when a preview is first opened.
@@ -27,6 +27,21 @@ function getGreeting(tr: { goodMorning: string; goodAfternoon: string; goodEveni
     if (hour < 12) return tr.goodMorning;
     if (hour < 18) return tr.goodAfternoon;
     return tr.goodEvening;
+}
+
+// Rebuilds the timeline of a stored answer in the shape the live stream produces.
+function toSteps(toolCalls: ToolCall[]): ReasoningStep[] {
+    return [
+        ...toolCalls.map(call => ({
+            kind: 'tool' as const,
+            toolUseId: call.toolUseId,
+            toolName: call.toolName,
+            status: 'done' as const,
+            query: call.query ?? undefined,
+            sources: call.sources.length > 0 ? call.sources : undefined,
+        })),
+        {kind: 'done'},
+    ];
 }
 
 // --- Chat state machine ---
@@ -235,7 +250,11 @@ export default function ChatPage() {
         if (conversationDetail) {
             dispatch({
                 type: 'LOAD_SUCCESS',
-                messages: conversationDetail.messages.map(m => ({role: m.role, content: m.content})),
+                messages: conversationDetail.messages.map(m => ({
+                    role: m.role,
+                    content: m.content,
+                    steps: m.toolCalls ? toSteps(m.toolCalls) : undefined,
+                })),
             });
             dispatch({type: 'LOAD_DONE'});
         } else if (isDetailError) {

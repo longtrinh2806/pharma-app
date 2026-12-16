@@ -17,4 +17,6 @@ public class Message : AuditableEntity
     public int? OutputTokens { get; set; }
 
     public string? Model { get; set; }
+
+    public List<ToolCall>? ToolCalls { get; set; }
 }
