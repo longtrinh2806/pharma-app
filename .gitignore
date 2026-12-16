@@ -9,3 +9,7 @@ dist/
 !.env.example
 # Contains credentials locally; CI writes it from the NUGET_CONFIG secret.
 nuget.config
+
+# Local run settings (contain credentials).
+pharma-ai-assistant-service/Pharma.AiAssistant.API/Properties/launchSettings.json
+pharma-identity-service/Pharma.Identity.API/Properties/launchSettings.json

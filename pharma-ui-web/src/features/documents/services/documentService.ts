@@ -42,6 +42,11 @@ class DocumentService {
     return response.data;
   }
 
+  async getDocumentFile(documentId: string): Promise<Blob> {
+    const response = await documentApi.get<Blob>(API_ENDPOINTS.DOCUMENT.FILE(documentId), { responseType: 'blob' });
+    return response.data;
+  }
+
   async uploadDocument(file: File, drugClassId?: string, drugName?: string): Promise<{ documentId: string }> {
     const formData = new FormData();
     formData.append('file', file);

@@ -46,7 +46,8 @@ public class QdrantVectorSearchService(
                     ChunkText: h.Payload["chunkText"].StringValue,
                     DrugName: h.Payload["drugName"].StringValue,
                     FileName: h.Payload["fileName"].StringValue,
-                    Score: h.Score))
+                    Score: h.Score,
+                    DocumentId: h.Payload["documentId"].StringValue))
                 );
             }
             catch (RpcException ex) when (ex.StatusCode == StatusCode.NotFound)

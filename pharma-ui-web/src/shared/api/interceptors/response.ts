@@ -38,7 +38,8 @@ export const refreshAccessToken = async (): Promise<string> => {
 };
 
 export const unwrapResponseData = (response: AxiosResponse) => {
-    response.data = response.data?.value;
+    // File downloads are not wrapped in an OperationResult.
+    if (response.config.responseType !== 'blob') response.data = response.data?.value;
     return response;
 };
 

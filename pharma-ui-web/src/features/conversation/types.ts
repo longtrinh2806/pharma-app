@@ -23,6 +23,7 @@ export interface ConversationDetail {
 }
 
 export interface Source {
+    documentId: string;
     drugName: string;
     fileName: string;
     score: number;

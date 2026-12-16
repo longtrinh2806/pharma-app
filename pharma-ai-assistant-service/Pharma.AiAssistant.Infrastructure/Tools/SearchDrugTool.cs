@@ -68,7 +68,7 @@ public sealed class SearchDrugTool(
             var context = string.Join("\n\n", results.Select(r =>
                 $"[{r.DrugName} — {r.FileName}] (score: {r.Score:F2})\n{r.ChunkText}"));
 
-            var sources = results.Select(r => new Source(r.DrugName, r.FileName, r.Score, r.ChunkText)).ToList();
+            var sources = results.Select(r => new Source(r.DrugName, r.FileName, r.Score, r.ChunkText, r.DocumentId)).ToList();
 
             logger.LogInformation("Tool execution completed: {ToolName} (ID: {ToolUseId})", Name, toolUseId);
 

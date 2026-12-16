@@ -230,6 +230,8 @@ export const vi: Translation = {
         toolGroupRunning: (n: number) => `Đang tra cứu ${n} lần...`,
         toolGroupDone: (n: number) => `Đã tra cứu ${n} lần`,
         toolNoResults: 'không có kết quả',
+        openPdf: 'Mở PDF',
+        openPdfFailed: 'Không mở được file PDF',
         sourcePassages: (n: number) => `${n} đoạn`,
     },
     twoFactor: {

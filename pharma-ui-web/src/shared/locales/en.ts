@@ -228,6 +228,8 @@ export const en = {
         toolGroupRunning: (n: number) => `Running ${n} lookups...`,
         toolGroupDone: (n: number) => `Ran ${n} lookups`,
         toolNoResults: 'no results',
+        openPdf: 'Open PDF',
+        openPdfFailed: 'Could not open the PDF',
         sourcePassages: (n: number) => `${n} ${n === 1 ? 'passage' : 'passages'}`,
     },
     twoFactor: {
