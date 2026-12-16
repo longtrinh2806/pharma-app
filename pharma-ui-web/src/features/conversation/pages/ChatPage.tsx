@@ -1,4 +1,4 @@
-import {useState, useReducer, useRef, useEffect, useCallback} from 'react';
+import {useState, useReducer, useRef, useEffect, useCallback, lazy, Suspense} from 'react';
 import {useParams, useNavigate} from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -10,6 +10,10 @@ import {useConversationDetailQuery} from '@/features/conversation/hooks/useConve
 import {conversationKeys} from '@/features/conversation/queryKeys';
 import {ReasoningTimeline} from '@/features/conversation/components/ReasoningTimeline';
 import type {ChatMessage, Source} from '@/features/conversation/types';
+import {PdfPreviewContext, type PdfPreviewTarget} from '@/features/documents/pdfPreviewContext';
+
+// pdf.js is large, so it is only downloaded when a preview is first opened.
+const PdfPreviewPanel = lazy(() => import('@/features/documents/components/PdfPreviewPanel'));
 
 const SUGGESTIONS = [
     {key: 'drugInteraction', icon: '💊', en: 'Drug interactions', vi: 'Tương tác thuốc'},
@@ -185,6 +189,7 @@ export default function ChatPage() {
 
     const [state, dispatch] = useReducer(chatReducer, initialState);
     const [hasContent, setHasContent] = useState(false);
+    const [preview, setPreview] = useState<PdfPreviewTarget & { conversationId: string | null } | null>(null);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -194,6 +199,14 @@ export default function ChatPage() {
     const abortControllerRef = useRef<AbortController | null>(null);
 
     const {phase, messages, conversationId, chatStarted, needsServerLoad} = state;
+    // Close the preview when the user moves to another conversation.
+    if (preview && preview.conversationId !== conversationId) setPreview(null);
+
+    const openPreview = useCallback(
+        (target: PdfPreviewTarget) => setPreview({...target, conversationId}),
+        [conversationId],
+    );
+
     const isLoading = phase === 'loading';
     const isStreaming = phase === 'streaming';
     const firstName = userProfile?.firstName || user?.email?.split('@')[0] || '';
@@ -385,66 +398,76 @@ export default function ChatPage() {
 
     /* ── Chat state ── */
     return (
-        <div className="flex-1 min-h-0 bg-bg-100 flex flex-col">
-            <div ref={scrollContainerRef} onScroll={handleScrollContainer}
-                 className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 sm:py-6">
-                <div className="max-w-3xl mx-auto space-y-6">
-                    {messages.map((msg, i) => {
-                        const isThisMessageStreaming = isStreaming && i === messages.length - 1;
-                        return (
-                            <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                                {msg.role === 'assistant' && (
+        <PdfPreviewContext value={openPreview}>
+            <div className="flex-1 min-h-0 bg-bg-100 flex">
+                <div className="flex-1 min-w-0 flex flex-col">
+                    <div ref={scrollContainerRef} onScroll={handleScrollContainer}
+                         className="flex-1 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 sm:py-6">
+                        <div className="max-w-3xl mx-auto space-y-6">
+                            {messages.map((msg, i) => {
+                                const isThisMessageStreaming = isStreaming && i === messages.length - 1;
+                                return (
+                                    <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                                        {msg.role === 'assistant' && (
+                                            <div
+                                                className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
+                                                <span className="text-white text-xs font-bold">AI</span>
+                                            </div>
+                                        )}
+                                        <div className={`text-sm leading-relaxed ${
+                                            msg.role === 'user'
+                                                ? 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-sm px-4 py-3 bg-bg-300 text-text-000 whitespace-pre-wrap wrap-break-word'
+                                                : 'min-w-0 w-full text-text-000 prose prose-sm prose-slate max-w-none wrap-anywhere'
+                                        }`}>
+                                            {msg.role === 'user' ? msg.content : (
+                                                <>
+                                                    {msg.steps && msg.steps.length > 0 && (
+                                                        <ReasoningTimeline steps={msg.steps}
+                                                                           isStreaming={isThisMessageStreaming}/>
+                                                    )}
+                                                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                                        {msg.content}
+                                                    </ReactMarkdown>
+                                                </>
+                                            )}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+
+                            {isLoading && (
+                                <div className="flex justify-start">
                                     <div
                                         className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
                                         <span className="text-white text-xs font-bold">AI</span>
                                     </div>
-                                )}
-                                <div className={`text-sm leading-relaxed ${
-                                    msg.role === 'user'
-                                        ? 'max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-br-sm px-4 py-3 bg-bg-300 text-text-000 whitespace-pre-wrap wrap-break-word'
-                                        : 'min-w-0 w-full text-text-000 prose prose-sm prose-slate max-w-none wrap-anywhere'
-                                }`}>
-                                    {msg.role === 'user' ? msg.content : (
-                                        <>
-                                            {msg.steps && msg.steps.length > 0 && (
-                                                <ReasoningTimeline steps={msg.steps}
-                                                                   isStreaming={isThisMessageStreaming}/>
-                                            )}
-                                            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                                                {msg.content}
-                                            </ReactMarkdown>
-                                        </>
-                                    )}
+                                    <div
+                                        className="px-1 py-3 flex gap-1 items-center">
+                                        <span
+                                            className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:0ms]"/>
+                                        <span
+                                            className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:150ms]"/>
+                                        <span
+                                            className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:300ms]"/>
+                                    </div>
                                 </div>
-                            </div>
-                        );
-                    })}
+                            )}
 
-                    {isLoading && (
-                        <div className="flex justify-start">
-                            <div
-                                className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center shrink-0 mr-2 mt-0.5">
-                                <span className="text-white text-xs font-bold">AI</span>
-                            </div>
-                            <div
-                                className="px-1 py-3 flex gap-1 items-center">
-                                <span
-                                    className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:0ms]"/>
-                                <span
-                                    className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:150ms]"/>
-                                <span
-                                    className="w-1.5 h-1.5 bg-text-400 rounded-full animate-bounce [animation-delay:300ms]"/>
-                            </div>
+                            <div ref={messagesEndRef}/>
                         </div>
-                    )}
+                    </div>
 
-                    <div ref={messagesEndRef}/>
+                    <div className="px-3 sm:px-4 pb-4 pt-2 max-w-2xl w-full mx-auto">
+                        {inputBox}
+                    </div>
                 </div>
-            </div>
 
-            <div className="px-3 sm:px-4 pb-4 pt-2 max-w-2xl w-full mx-auto">
-                {inputBox}
+                {preview && (
+                    <Suspense fallback={null}>
+                        <PdfPreviewPanel key={preview.documentId} target={preview} onClose={() => setPreview(null)}/>
+                    </Suspense>
+                )}
             </div>
-        </div>
+        </PdfPreviewContext>
     );
 }

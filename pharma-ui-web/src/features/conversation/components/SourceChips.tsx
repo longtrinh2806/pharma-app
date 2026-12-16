@@ -1,5 +1,5 @@
-import {toast} from 'sonner';
-import {documentService} from '@/features/documents/services/documentService';
+import {useContext} from 'react';
+import {PdfPreviewContext} from '@/features/documents/pdfPreviewContext';
 import {useTranslation} from '@/shared/hooks';
 import type {Source} from '@/features/conversation/types';
 
@@ -37,6 +37,7 @@ function cleanChunkText(text: string): string {
 export function SourceChips({sources}: SourceChipsProps) {
     const {t} = useTranslation();
     const tr = t().chat;
+    const openPreview = useContext(PdfPreviewContext);
 
     if (sources.length === 0) return null;
 
@@ -44,18 +45,6 @@ export function SourceChips({sources}: SourceChipsProps) {
     for (const source of sources) {
         byDocument.set(source.documentId, [...(byDocument.get(source.documentId) ?? []), source]);
     }
-
-    // The tab is opened inside the click so popup blockers allow it; a plain link would not send the JWT.
-    const openPdf = async (documentId: string) => {
-        const tab = window.open('', '_blank');
-        try {
-            const url = URL.createObjectURL(await documentService.getDocumentFile(documentId));
-            if (tab) tab.location.href = url;
-        } catch {
-            tab?.close();
-            toast.error(tr.openPdfFailed);
-        }
-    };
 
     return (
         <div className="not-prose mt-1 flex flex-col items-start gap-1">
@@ -78,15 +67,19 @@ export function SourceChips({sources}: SourceChipsProps) {
                         <ul className="mt-1.5 mb-1 ml-3 flex flex-col gap-2 border-l-2 border-bg-400 pl-3">
                             {chunks.map((chunk, i) => (
                                 <li key={i} title={`Score: ${chunk.score.toFixed(2)}`}>
-                                    <span className="font-medium text-text-200">{chunk.drugName}</span>
-                                    <p className="line-clamp-3">{cleanChunkText(chunk.chunkText)}</p>
+                                    <button type="button" title={tr.viewPassage}
+                                            className="block w-full cursor-pointer rounded-md px-1 text-left hover:bg-bg-200 transition-colors"
+                                            onClick={() => openPreview({documentId, fileName: chunk.fileName, passage: chunk.chunkText})}>
+                                        <span className="font-medium text-text-200">{chunk.drugName}</span>
+                                        <span className="line-clamp-3">{cleanChunkText(chunk.chunkText)}</span>
+                                    </button>
                                 </li>
                             ))}
                         </ul>
                     </details>
-                    <button type="button" onClick={() => openPdf(documentId)}
+                    <button type="button" onClick={() => openPreview({documentId, fileName: chunks[0].fileName})}
                             className="shrink-0 cursor-pointer py-1 underline hover:text-text-200 transition-colors">
-                        {tr.openPdf}
+                        {tr.viewPdf}
                     </button>
                 </div>
             ))}

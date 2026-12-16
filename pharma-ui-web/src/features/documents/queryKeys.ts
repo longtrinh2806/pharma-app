@@ -3,4 +3,5 @@ export const documentKeys = {
     list: (filters?: { drugName?: string; drugClassId?: string }) =>
         ['documents', 'list', filters ?? {}] as const,
     drugClasses: ['documents', 'drugClasses'] as const,
+    file: (documentId: string) => ['documents', 'file', documentId] as const,
 };

@@ -13,3 +13,7 @@ nuget.config
 # Local run settings (contain credentials).
 pharma-ai-assistant-service/Pharma.AiAssistant.API/Properties/launchSettings.json
 pharma-identity-service/Pharma.Identity.API/Properties/launchSettings.json
+pharma-api-gateway/Pharma.ApiGateway/Properties/launchSettings.json
+pharma-document-service/Pharma.Document.API/Properties/launchSettings.json
+pharma-notification-service/Pharma.Notification.API/Properties/launchSettings.json
+pharma-orchestration/Pharma.AppHost/Properties/launchSettings.json
